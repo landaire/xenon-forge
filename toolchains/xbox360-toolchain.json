@@ -1,0 +1,142 @@
+{
+  "archives": {
+    "aarch64-apple-darwin": {
+      "blake3": "0896e0594ccc202220a0d0bf52f3f3ba4dfb437f346b28d0e3824a47c9411632",
+      "format": "tar.xz",
+      "llvm_tools": [
+        "FileCheck",
+        "clang",
+        "clang++",
+        "clang-cpp",
+        "ld.lld",
+        "llc",
+        "lld",
+        "llvm-addr2line",
+        "llvm-ar",
+        "llvm-dwarfdump",
+        "llvm-mc",
+        "llvm-nm",
+        "llvm-objcopy",
+        "llvm-objdump",
+        "llvm-ranlib",
+        "llvm-readelf",
+        "llvm-readobj",
+        "llvm-size",
+        "llvm-strings",
+        "llvm-strip",
+        "llvm-symbolizer",
+        "opt",
+        "rust-lld"
+      ],
+      "name": "xbox360-toolchain-aarch64-apple-darwin.tar.xz",
+      "rust_tools": [
+        "clippy-driver",
+        "rustc",
+        "rustdoc"
+      ],
+      "sha256": "f2500d5e216619e3b7a37bbf8e2020822bff85b1fd8ae3faab42e761f11ae667",
+      "size": 245754832,
+      "strip_prefix": "xbox360-toolchain-aarch64-apple-darwin",
+      "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-aarch64-apple-darwin.tar.xz"
+    },
+    "x86_64-pc-windows-msvc": {
+      "blake3": "dfa99d419653e575da738301e0620c558acb55aa561391a716b115f614323c20",
+      "format": "tar.gz",
+      "llvm_tools": [
+        "FileCheck",
+        "clang",
+        "clang++",
+        "clang-cpp",
+        "ld.lld",
+        "llc",
+        "lld",
+        "llvm-addr2line",
+        "llvm-ar",
+        "llvm-dwarfdump",
+        "llvm-mc",
+        "llvm-nm",
+        "llvm-objcopy",
+        "llvm-objdump",
+        "llvm-ranlib",
+        "llvm-readelf",
+        "llvm-readobj",
+        "llvm-size",
+        "llvm-strings",
+        "llvm-strip",
+        "llvm-symbolizer",
+        "opt",
+        "rust-lld"
+      ],
+      "name": "xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz",
+      "rust_tools": [
+        "clippy-driver",
+        "rustc",
+        "rustdoc"
+      ],
+      "sha256": "44376faa306ae74cf1e531f14f711f5cc3b05e8de3d405ff7a29f36abaede21a",
+      "size": 355011458,
+      "strip_prefix": "xbox360-toolchain-x86_64-pc-windows-msvc",
+      "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "blake3": "c4eb0eb961297748e45b508be3fa07186e3e5a83deec8c67f6999de82aafbd31",
+      "format": "tar.xz",
+      "llvm_tools": [
+        "FileCheck",
+        "clang",
+        "clang++",
+        "clang-cpp",
+        "ld.lld",
+        "llc",
+        "lld",
+        "llvm-addr2line",
+        "llvm-ar",
+        "llvm-dwarfdump",
+        "llvm-mc",
+        "llvm-nm",
+        "llvm-objcopy",
+        "llvm-objdump",
+        "llvm-ranlib",
+        "llvm-readelf",
+        "llvm-readobj",
+        "llvm-size",
+        "llvm-strings",
+        "llvm-strip",
+        "llvm-symbolizer",
+        "opt",
+        "rust-lld"
+      ],
+      "name": "xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz",
+      "rust_tools": [
+        "clippy-driver",
+        "rustc",
+        "rustdoc"
+      ],
+      "sha256": "24a7945a20961c5cc0ba656a854535875f9114a5e13bd74e0d7d95a3431e1bd3",
+      "size": 318446312,
+      "strip_prefix": "xbox360-toolchain-x86_64-unknown-linux-gnu",
+      "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz"
+    }
+  },
+  "bootstrap_commit": "0f3bd7d8097fbdba637f7b1315a9cdda1376636b",
+  "llvm_commit": "7bdf5288f7257ac288023a63181a13bbca06d264",
+  "rust_commit": "84970982dfad2db574f6aaaf199ac21511ad1de7",
+  "schema": 2,
+  "source_commit": "c250fb9892827382461d2597189dd8d9fd8cda38",
+  "target_spec": "share/xbox360/targets/powerpc64-unknown-xbox360-ilp32.json",
+  "toolchain_inputs": {
+    "bootstrap_commit": "0f3bd7d8097fbdba637f7b1315a9cdda1376636b",
+    "files": {
+      "buck/custom_toolchain.bzl": "9e69ceb4c0e84db5cbe50d4cd421dbef85b582b63ed256bbb2e5177d7e472101",
+      "buck/toolchains.bzl": "bed21031dc7a66b9bf336022d7ae608e2f68ddbbb2cec7dbcc3f50d95e05935d",
+      "src/tools/package_toolchain.py": "05f0b9cb6a1c689bcca33478544427eb77de54e116f1d7f48da8ed2df25c8d98",
+      "src/tools/toolchain_fingerprint.py": "86869ae4d4561658ea63f707afcb6ca16b3f4580beea74ef04a6cb68c12025c7",
+      "targets/powerpc64-unknown-xbox360-ilp32.json": "bf3c79009dac0fa09e7b58f128f0deebea8bec01c67d0a388c1e716dd5aa25cf"
+    },
+    "llvm_commit": "7bdf5288f7257ac288023a63181a13bbca06d264",
+    "rust_commit": "84970982dfad2db574f6aaaf199ac21511ad1de7",
+    "schema": 1,
+    "toolchain_key": "ffef118373d87f69273b41c760dfd53a872e35311285f560a5b160c8c4476ac5"
+  },
+  "toolchain_key": "ffef118373d87f69273b41c760dfd53a872e35311285f560a5b160c8c4476ac5"
+}

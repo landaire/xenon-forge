@@ -1,0 +1,43 @@
+#!/usr/bin/env dotslash
+
+{
+  "name": "xbox360-llvm-mc",
+  "platforms": {
+    "linux-x86_64": {
+      "digest": "c4eb0eb961297748e45b508be3fa07186e3e5a83deec8c67f6999de82aafbd31",
+      "format": "tar.xz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-x86_64-unknown-linux-gnu/bin/llvm-mc",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz"
+        }
+      ],
+      "size": 318446312
+    },
+    "macos-aarch64": {
+      "digest": "0896e0594ccc202220a0d0bf52f3f3ba4dfb437f346b28d0e3824a47c9411632",
+      "format": "tar.xz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-aarch64-apple-darwin/bin/llvm-mc",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-aarch64-apple-darwin.tar.xz"
+        }
+      ],
+      "size": 245754832
+    },
+    "windows-x86_64": {
+      "digest": "dfa99d419653e575da738301e0620c558acb55aa561391a716b115f614323c20",
+      "format": "tar.gz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-x86_64-pc-windows-msvc/bin/llvm-mc.exe",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-ffef118373d8/xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz"
+        }
+      ],
+      "size": 355011458
+    }
+  }
+}
