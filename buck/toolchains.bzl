@@ -83,7 +83,9 @@ def xbox360_toolchains(
         rustc_binary_flags = [],
         rustdoc_flags: list[str] = [],
         xbox360_rustc_flags = [],
-        xbox360_rustc_binary_flags = []):
+        xbox360_rustc_binary_flags = [],
+        windows_cxx_tools: str | None = None,
+        ppc32_clang: str | None = None):
     """Declares the toolchains.
 
     `rustc_flags` and `rustc_binary_flags` (for binaries and tests) apply
@@ -91,6 +93,11 @@ def xbox360_toolchains(
     to console crates, after the flags of buck/flags.bzl. Console flags also
     apply to the standard library crates. `rustdoc_flags` apply to every
     rustdoc run.
+
+    `windows_cxx_tools` names a target with the prelude's CxxToolsInfo for
+    Windows hosts, in place of the installed MSVC that vswhere finds.
+    `ppc32_clang` names the executable clang of the PPC32 console C, in place
+    of clang from PATH.
 
     The `xbox360//platforms:codegen` constraint selects the target compiler.
     With its default, `ppc32`, the Rust release and its LLVM tools build every
@@ -182,9 +189,15 @@ def xbox360_toolchains(
         visibility = ["PUBLIC"],
     )
 
-    path_clang(
-        name = "clang-ppc32",
-    )
+    if ppc32_clang == None:
+        path_clang(
+            name = "clang-ppc32",
+        )
+    else:
+        native.alias(
+            name = "clang-ppc32",
+            actual = ppc32_clang,
+        )
 
     release_tool(
         name = "clang-ppc64",
@@ -286,7 +299,7 @@ def xbox360_toolchains(
         name = "cxx-host",
         cxx_tools_info = select({
             "prelude//os:linux": ":linux-cxx-tools",
-            "prelude//os:windows": "prelude//toolchains/msvc:msvc_tools",
+            "prelude//os:windows": windows_cxx_tools or "prelude//toolchains/msvc:msvc_tools",
             "DEFAULT": "prelude//toolchains/cxx/clang:path_clang_tools",
         }),
     )
