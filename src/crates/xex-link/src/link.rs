@@ -3,6 +3,7 @@ use rootcause::IntoReport;
 use xenon_types::VirtualAddress;
 use xex2::builder::EncryptionTarget;
 use xex2::builder::Xex2Builder;
+use xex2::opt::ModuleFlags;
 use xex2::opt::TlsInfo;
 
 use crate::args::Config;
@@ -117,6 +118,7 @@ pub fn link(config: Config) -> Result<()> {
         file_alignment: page,
         sections,
         exception_directory,
+        dll: manifest.module_flags.contains(ModuleFlags::DLL),
     };
     let pe_bytes = image.build()?;
 

@@ -22,6 +22,11 @@ pub const SCN_MEM_EXECUTE: u32 = 0x2000_0000;
 pub const SCN_MEM_READ: u32 = 0x4000_0000;
 pub const SCN_MEM_WRITE: u32 = 0x8000_0000;
 
+// File header characteristics.
+const IMAGE_FILE_EXECUTABLE_IMAGE: u16 = 0x0002;
+const IMAGE_FILE_32BIT_MACHINE: u16 = 0x0100;
+const IMAGE_FILE_DLL: u16 = 0x2000;
+
 const DOS_HEADER_LEN: u32 = 0x40;
 const OPT_HEADER_LEN: u32 = 0xE0; // IMAGE_SIZEOF_NT_OPTIONAL_HEADER (PE32, 16 dirs)
 
@@ -50,6 +55,8 @@ pub struct PeImage {
     pub sections: Vec<Section>,
     /// The function table (`.pdata`).
     pub exception_directory: Option<DataDirectory>,
+    /// Sets IMAGE_FILE_DLL in the file header.
+    pub dll: bool,
 }
 
 impl PeImage {
@@ -149,7 +156,11 @@ impl PeImage {
         w32(&mut headers, 0); // PointerToSymbolTable
         w32(&mut headers, 0); // NumberOfSymbols
         w16(&mut headers, OPT_HEADER_LEN as u16); // SizeOfOptionalHeader
-        w16(&mut headers, 0x0102); // EXECUTABLE_IMAGE | 32BIT_MACHINE
+        let mut characteristics = IMAGE_FILE_EXECUTABLE_IMAGE | IMAGE_FILE_32BIT_MACHINE;
+        if self.dll {
+            characteristics |= IMAGE_FILE_DLL;
+        }
+        w16(&mut headers, characteristics);
 
         // Optional header (PE32).
         w16(&mut headers, 0x010B); // magic PE32
@@ -229,4 +240,41 @@ fn w16(bytes: &mut Vec<u8>, value: u16) {
 
 fn w32(bytes: &mut Vec<u8>, value: u32) {
     bytes.write_u32::<LittleEndian>(value).ok();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn characteristics(dll: bool) -> u16 {
+        let image = PeImage {
+            image_base: 0x8200_0000,
+            entry_rva: 0x1000,
+            section_alignment: 0x1000,
+            file_alignment: 0x1000,
+            sections: vec![Section {
+                name: *b".text\0\0\0",
+                rva: 0x1000,
+                virtual_size: 4,
+                data: vec![0; 4],
+                characteristics: SCN_CODE | SCN_MEM_EXECUTE | SCN_MEM_READ,
+            }],
+            exception_directory: None,
+            dll,
+        };
+        let bytes = image.build().unwrap();
+        // e_lfanew + "PE\0\0" + 18 bytes into the file header.
+        let offset = DOS_HEADER_LEN as usize + 4 + 18;
+        u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
+    }
+
+    #[test]
+    fn title_characteristics() {
+        assert_eq!(characteristics(false), 0x0102);
+    }
+
+    #[test]
+    fn dll_characteristics() {
+        assert_eq!(characteristics(true), 0x2102);
+    }
 }
