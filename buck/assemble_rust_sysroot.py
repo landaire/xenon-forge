@@ -28,9 +28,16 @@ def move_entry(source, destination):
         raise SystemExit(f"error: {destination} is provided by more than one component")
 
 
+def extraction_filter(member, path):
+    """The `data` filter, with the separators of the host: the extended form
+    of a Windows path (long_path) takes no `/`."""
+    member = tarfile.data_filter(member, path)
+    return member.replace(name=member.name.replace("/", os.sep), deep=False)
+
+
 def install_archive(archive, extract_dir, sysroot):
     with tarfile.open(archive, mode="r|xz") as tar:
-        tar.extractall(extract_dir, filter="data")
+        tar.extractall(extract_dir, filter=extraction_filter)
     (package,) = extract_dir.iterdir()
     for component in (package / "components").read_text(encoding="utf-8").split():
         component_dir = package / component
@@ -62,10 +69,23 @@ def link_rust_lld_llvm(sysroot):
         link.symlink_to(os.path.relpath(library, link.parent))
 
 
+def long_path(path):
+    """`path`, absolute and on Windows in the extended form, which has no limit
+    of 260 characters: the archives nest their files deeply."""
+    path = os.path.abspath(path)
+    if os.name == "nt" and not path.startswith("\\\\?\\"):
+        if path.startswith("\\\\"):
+            # A share \\server\share takes the form \\?\UNC\server\share.
+            path = "\\\\?\\UNC\\" + path[2:]
+        else:
+            path = "\\\\?\\" + path
+    return Path(path)
+
+
 def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__.strip())
-    sysroot = Path(sys.argv[1])
+    sysroot = long_path(sys.argv[1])
     sysroot.mkdir(parents=True)
     # Extraction stays inside the output so that moves are renames.
     extract_dir = sysroot / ".extract"

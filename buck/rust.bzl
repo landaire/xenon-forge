@@ -95,13 +95,22 @@ def rust_release(
         visibility = visibility,
     )
 
+def release_path(release: RustReleaseInfo, path: str) -> cmd_args:
+    """`path` in the release directory, which is an input as a whole.
+
+    The path is a projection rather than a formatted string, so that it takes
+    the separators of the host: a command interpreter of Windows reads a `/`
+    in a program path as the start of an option.
+    """
+    return cmd_args(release.sysroot.project(path), hidden = release.sysroot)
+
 def _release_tool_impl(ctx: AnalysisContext) -> list[Provider]:
     release = ctx.attrs.release[RustReleaseInfo]
     path = ctx.attrs.path.format(host_triple = release.host_triple)
     return [
         DefaultInfo(),
         RunInfo(args = cmd_args(
-            cmd_args(release.sysroot, format = "{}/" + path + release.executable_suffix),
+            release_path(release, path + release.executable_suffix),
             ctx.attrs.args,
         )),
     ]
@@ -123,7 +132,7 @@ def _rust_release_toolchain_impl(ctx: AnalysisContext) -> list[Provider]:
     release = ctx.attrs.release[RustReleaseInfo]
 
     def tool(name):
-        return RunInfo(args = cmd_args(release.sysroot, format = "{}/bin/" + name + release.executable_suffix))
+        return RunInfo(args = release_path(release, "bin/" + name + release.executable_suffix))
 
     explicit_sysroot_deps = None
     if ctx.attrs.explicit_sysroot:

@@ -56,7 +56,7 @@ def _archive_tool_impl(ctx: AnalysisContext) -> list[Provider]:
     directory = ctx.attrs.archive[DefaultInfo].default_outputs[0]
     return [
         DefaultInfo(default_output = directory),
-        RunInfo(args = cmd_args(directory, format = "{}/" + ctx.attrs.executable)),
+        RunInfo(args = cmd_args(directory.project(ctx.attrs.executable), hidden = directory)),
     ]
 
 _archive_tool = rule(

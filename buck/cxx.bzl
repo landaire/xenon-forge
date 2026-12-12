@@ -2,7 +2,7 @@
 
 load("@prelude//cxx:cxx_toolchain_types.bzl", "CxxPlatformInfo", "CxxToolchainInfo", "LinkerInfo", "LinkerType")
 load("@prelude//toolchains:cxx.bzl", "CxxToolsInfo")
-load(":rust.bzl", "RustReleaseInfo")
+load(":rust.bzl", "RustReleaseInfo", "release_path")
 
 def _copy(constructor, provider, **changes):
     """Returns `constructor` applied to the fields of `provider`, some replaced."""
@@ -69,10 +69,7 @@ host_cxx_tools = rule(
 
 def _rust_lld_impl(ctx: AnalysisContext) -> list[Provider]:
     release = ctx.attrs.release[RustReleaseInfo]
-    lld = cmd_args(
-        release.sysroot,
-        format = "{}/lib/rustlib/" + release.host_triple + "/bin/rust-lld" + release.executable_suffix,
-    )
+    lld = release_path(release, "lib/rustlib/" + release.host_triple + "/bin/rust-lld" + release.executable_suffix)
     return [DefaultInfo(), RunInfo(args = lld)]
 
 # rust-lld from the Rust release. rustc passes `-flavor gnu` itself because
