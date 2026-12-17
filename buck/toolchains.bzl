@@ -8,7 +8,7 @@ load("@prelude//toolchains:cxx.bzl", "cxx_tools_info_toolchain")
 load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
 load("@prelude//toolchains:python.bzl", "remote_python_toolchain")
 load("@prelude//toolchains:remote_test_execution.bzl", "remote_test_execution_toolchain")
-load(":custom_toolchain.bzl", "bootstrap_dist", "path_clang", "prebuilt_toolchain_archive", "xbox360_clang")
+load(":custom_toolchain.bzl", "bootstrap_dist", "prebuilt_toolchain_archive", "xbox360_clang")
 load(":cxx.bzl", "host_cxx_tools", "linker_override_toolchain", "rust_lld")
 load(":flags.bzl", _mode_rustc_flags = "xbox360_rustc_flags")
 load(":nightly_toolchain.bzl", "DEFAULT_PPC64_TOOLCHAIN", "NIGHTLY_TOOLCHAIN")
@@ -97,7 +97,7 @@ def xbox360_toolchains(
     `windows_cxx_tools` names a target with the prelude's CxxToolsInfo for
     Windows hosts, in place of the installed MSVC that vswhere finds.
     `ppc32_clang` names the executable clang of the PPC32 console C, in place
-    of clang from PATH.
+    of the clang of the PPC64 LLVM, for hosts that the pin has no archive for.
 
     The `xbox360//platforms:codegen` constraint selects the target compiler.
     With its default, `ppc32`, the Rust release and its LLVM tools build every
@@ -189,15 +189,12 @@ def xbox360_toolchains(
         visibility = ["PUBLIC"],
     )
 
-    if ppc32_clang == None:
-        path_clang(
-            name = "clang-ppc32",
-        )
-    else:
-        native.alias(
-            name = "clang-ppc32",
-            actual = ppc32_clang,
-        )
+    # The clang of the PPC64 LLVM compiles the PPC32 console C as well, so
+    # that no clang from PATH is needed.
+    native.alias(
+        name = "clang-ppc32",
+        actual = ppc32_clang or ":clang-ppc64",
+    )
 
     release_tool(
         name = "clang-ppc64",

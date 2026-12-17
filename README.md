@@ -46,7 +46,6 @@ On Windows:
 - Long paths enabled
 - PowerShell
 - Internet access for the first build
-- `clang.exe` in your `$PATH` if you wish to use C
 
 > [!CAUTION]
 > Running any of the build commands will likely download hash-pinned dependencies. See the [bootstrap scripts](/bootstrap.ps1), the [`buck2` dotdlash config](/toolchains/buck2), and [prebuilt toolchain download](https://github.com/landaire/xenon-forge/blob/c936579923a06ce3b2338cf205b4f40308c8e23c/buck/custom_toolchain.bzl#L42-L55).
@@ -88,6 +87,8 @@ xbox360_modifiers()
 ### C and C++
 
 C and C++ titles are `xbox360_c_title` targets with `//src/sdk:crt` in `deps` and `int main(int argc, char **argv)`; DLLs use `//src/sdk:crt-dll` and `DllMain`. `compiler_flags` add to the flags of the mode. Titles get the link script that xex-link derives from their `xex.toml` unless they set `link_script`. See [`src/examples/chello`](/src/examples/chello).
+
+C and C++ compile with the clang of the pinned LLVM, which Buck2 downloads on x86_64 Linux, arm64 macOS and x86_64 Windows; clang from `PATH` is not used. On other hosts, name a clang with the PowerPC target with the `ppc32_clang` argument of `xbox360_toolchains`.
 
 C titles of the ILP32 code generation (`?ppc64-ilp32`) can use `__try` and `__except` with `-fborland-extensions`: clang emits a function table entry per function, xex-link writes them sorted as the image's exception directory and `//src/sdk:crt` provides the language handler. A guarded block catches exceptions of the functions it calls, not of its own instructions. See [`src/examples/cseh`](/src/examples/cseh).
 

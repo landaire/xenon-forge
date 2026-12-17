@@ -1,7 +1,5 @@
 """The optional PPC64 compiler distributions and console C compilers."""
 
-load("@prelude//decls:toolchains_common.bzl", "toolchains_common")
-load("@prelude//python_bootstrap:python_bootstrap.bzl", "PythonBootstrapToolchainInfo")
 load(":rust.bzl", "RustReleaseInfo")
 
 Xbox360ClangInfo = provider(fields = {
@@ -12,7 +10,11 @@ Xbox360ClangInfo = provider(fields = {
 
 def _bootstrap_dist_impl(ctx: AnalysisContext) -> list[Provider]:
     if ctx.attrs.host_triple == None:
-        fail("the PPC64 toolchain runs only on x86_64 Linux, arm64 macOS and x86_64 Windows hosts; use the default PPC32 toolchain")
+        fail(
+            "the PPC64 LLVM runs only on x86_64 Linux, arm64 macOS and x86_64 Windows hosts; " +
+            "console Rust can use the default PPC32 toolchain, and console C needs a clang " +
+            "named by the `ppc32_clang` of xbox360_toolchains",
+        )
     if ctx.attrs.dist == None:
         fail(
             "the nightly toolchain pin has no archive for {}; set ".format(ctx.attrs.host_triple) +
@@ -71,24 +73,6 @@ def prebuilt_toolchain_archive(name: str, url: str, sha256: str, strip_prefix: s
         strip_prefix = strip_prefix,
         urls = [url],
     )
-
-def _path_clang_impl(ctx: AnalysisContext) -> list[Provider]:
-    return [
-        DefaultInfo(),
-        RunInfo(args = cmd_args(
-            ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
-            ctx.attrs._runner,
-        )),
-    ]
-
-# clang from the PATH of the Buck2 daemon.
-path_clang = rule(
-    impl = _path_clang_impl,
-    attrs = {
-        "_python_bootstrap_toolchain": toolchains_common.python_bootstrap(),
-        "_runner": attrs.source(default = "xbox360//buck:run_clang.py"),
-    },
-)
 
 def _xbox360_clang_impl(ctx: AnalysisContext) -> list[Provider]:
     return [
