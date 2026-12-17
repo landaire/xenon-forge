@@ -187,6 +187,7 @@ External tools (hash-pinned downloads) include:
 - [dotslash](https://github.com/meta/dotslash): handles downloading of hash-pinned tools from GitHub releases
 - [buck2](https://github.com/facebook/buck2): our build system.
 - [openxbdm](https://github.com/landaire/openxbdm) (xeedee/openxbdm-kd etc.): for communicating with the console on deployments.
+- [acceleration](https://github.com/landaire/acceleration) (`xbox360//buck:xex2ool`, `shadowboot`, `xflash`, `fatxtool`, `xexpansion`, `acceleration`): prebuilt Xbox 360 file format and packaging CLI tools downloaded on Linux x86_64, macOS arm64, and Windows x86_64.
 - LLVM fork IF `ppc64` is targeted
 - [Various Rust crates](/third-party/rust/BUCK) for 1P crates / other tooling
 

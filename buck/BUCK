@@ -1,5 +1,8 @@
+load(":acceleration_tools.bzl", "acceleration_host_tools")
 load(":openxbdm_tools.bzl", "openxbdm_host_tools")
 load(":xex.bzl", "xbox360_devkit")
+
+acceleration_host_tools()
 
 openxbdm_host_tools()
 
