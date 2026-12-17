@@ -58,11 +58,11 @@ pub struct OptionError(pub i32);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct StartupError(pub i32);
 
-/// `NetDll_XNetStartupVersion(XNCALLER_TITLE, params, version)`, the
+/// `NetDll_XNetStartupEx(XNCALLER_TITLE, params, version)`, the
 /// startup the 2.0.6717 dashboard makes on system versions from 2.0.2610.
 pub fn startup(params: &XnetStartupParams, version: u32) -> Result<(), StartupError> {
     // SAFETY: XAM reads one startup block from `params`.
-    match unsafe { xam::NetDll_XNetStartupVersion(XnCaller::Title, params, version) } {
+    match unsafe { xam::NetDll_XNetStartupEx(XnCaller::Title, params, version) } {
         0 => Ok(()),
         result => Err(StartupError(result)),
     }
@@ -170,8 +170,9 @@ pub fn option_command(option: XnetOption) -> Result<(), OptionError> {
     }
 }
 
-/// `NetDll_XnpLoadConfigParams`: reads the saved configuration.
-pub fn load_config_params(params: &mut [u8; CONFIG_PARAMS_BYTES]) -> Hresult {
+/// `NetDll_XnpLoadConfigParams`: reads the saved configuration; without one, a zeroed record,
+/// which it saves.
+pub fn load_config_params(params: &mut [u8; CONFIG_PARAMS_BYTES]) {
     // SAFETY: XAM writes one record to `params`.
     unsafe { xam::NetDll_XnpLoadConfigParams(XnCaller::Title, params.as_mut_ptr()) }
 }

@@ -24,7 +24,7 @@ params = ["XNCALLER Caller", "WORD VersionRequested", "PWSADATA Data"]
 ordinal = 0x002
 name = "NetDll_WSACleanup"
 returns = "INT"
-params = ["unsigned int Caller"]
+params = ["XNCALLER Caller"]
 
 [[export]]
 ordinal = 0x003
@@ -525,7 +525,7 @@ ordinal = 0x04E
 name = "NetDll_XNetGetOpt"
 doc = "Reads a network stack option (XNET_OPTID_*)."
 returns = "INT"
-params = ["XNCALLER Caller", "DWORD OptionId", "PBYTE Value", "PINT ValueLength"]
+params = ["XNCALLER Caller", "DWORD OptionId", "PBYTE Value", "PDWORD ValueLength"]
 
 [[export]]
 ordinal = 0x04F
@@ -536,7 +536,7 @@ params = ["XNCALLER Caller", "DWORD OptionId", "PCBYTE Value", "DWORD ValueLengt
 
 [[export]]
 ordinal = 0x050
-name = "NetDll_XNetStartupVersion"
+name = "NetDll_XNetStartupEx"
 doc = """
 NetDll_XNetStartup with a third argument. The 2.0.6717 dashboard calls it
 in place of NetDll_XNetStartup when XamGetSystemVersion is 0x200A3200 or
@@ -581,7 +581,7 @@ name = "NetDll_XNetDnsReverseRelease"
 ordinal = 0x065
 name = "NetDll_XnpLoadConfigParams"
 doc = "Reads the saved network configuration, a 0x1EC-byte record, into Params."
-returns = "HRESULT"
+returns = "VOID"
 params = ["XNCALLER Caller", "PXNetConfigParams Params"]
 
 [[export]]
@@ -591,7 +591,7 @@ doc = """
 Saves the 0x1EC-byte network configuration record Params. Returns
 E_PENDING while the save has not finished; the 2.0.6717 dashboard calls it
 again until it does."""
-returns = "HRESULT"
+returns = "INT"
 params = ["XNCALLER Caller", "const XNetConfigParams *Params"]
 
 [[export]]
@@ -856,7 +856,7 @@ params = ["unsigned int Caller", "const struct _XNTOOLCALLBACKS *Callbacks", "UL
 ordinal = 0x08C
 name = "NetDll_XnpToolIpProxyInject"
 returns = "VOID"
-params = ["unsigned int Caller", "const struct _WSABUF *Buffers", "UINT Count", "ULONG Flags"]
+params = ["XNCALLER Caller", "const struct _WSABUF *Buffers", "UINT Count", "ULONG Flags"]
 
 [[export]]
 ordinal = 0x08D
@@ -925,7 +925,7 @@ params = ["XNCALLER Caller", "DWORD Reserved", "DWORD Parameters"]
 ordinal = 0x0CA
 name = "NetDll_XHttpShutdown"
 doc = "Shuts down the HTTP client."
-returns = "BOOL"
+returns = "VOID"
 params = ["XNCALLER Caller"]
 
 [[export]]
@@ -1615,7 +1615,7 @@ doc = """
 Sets the launch data the next title reads with XamLoaderGetLaunchData. Returns a Win32
 error code."""
 returns = "DWORD"
-params = ["PCVOID Data", "DWORD Size"]
+params = ["PVOID Data", "DWORD Size"]
 
 [[export]]
 ordinal = 0x1A7
@@ -1753,7 +1753,7 @@ params = ["ULONG UserIndex", "PULONG VibrationLevel"]
 ordinal = 0x1BB
 name = "XamIsSystemTitleId"
 doc = "Returns 1 when TitleId is a system title id."
-returns = "BOOLEAN"
+returns = "BOOL"
 params = ["DWORD TitleId"]
 
 [[export]]
@@ -1999,14 +1999,14 @@ Writes the time of the local FILETIME Time as NUL-terminated UTF-16, at most Len
 units. System software 2.0.16547.0 and 2.0.17559.0 take these three arguments.
 2.0.6717.0 takes a leading user index that it never reads, so a 6717 call passes Time
 as Buffer to a current export."""
-returns = "VOID"
+returns = "HRESULT"
 params = ["ULONGLONG Time", "PWSTR Buffer", "DWORD Length"]
 
 [[export]]
 ordinal = 0x1E8
 name = "XamFormatDateString"
 doc = "Writes the date of the local FILETIME Time as XamFormatTimeString writes the time."
-returns = "VOID"
+returns = "HRESULT"
 params = ["ULONGLONG Time", "PWSTR Buffer", "DWORD Length"]
 
 [[export]]
@@ -2076,7 +2076,7 @@ doc = """
 Calls a XAM application in the calling process. The meaning of the parameters depends
 on Message."""
 returns = "HRESULT"
-params = ["DWORD App", "DWORD Message", "PDWORD Parameter1", "PDWORD Parameter2"]
+params = ["HANDLE App", "DWORD Message", "ULONG_PTR Parameter1", "ULONG_PTR Parameter2"]
 
 [[export]]
 ordinal = 0x1F5
@@ -2096,7 +2096,7 @@ doc = """
 Calls a XAM application synchronously. The dashboard reports a language change with
 App 0xFE, Message 0x8000000D and no buffer."""
 returns = "HRESULT"
-params = ["DWORD App", "DWORD Message", "PVOID Buffer", "DWORD BufferLength"]
+params = ["HANDLE App", "DWORD Message", "PVOID Buffer", "DWORD BufferLength"]
 
 [[export]]
 ordinal = 0x1F7
@@ -2109,7 +2109,7 @@ HRESULT, so it reads as a success with facility 0. The outcome of the request is
 Overlapped."""
 returns = "HRESULT"
 params = [
-    "DWORD App",
+    "HANDLE App",
     "DWORD Message",
     "PXOVERLAPPED Overlapped",
     "PVOID Buffer",
@@ -2156,12 +2156,12 @@ Extended pointing to the words 0x20080002 and 0. Without Overlapped the call com
 before it returns; the dashboard then also takes a nonzero thread error as failure."""
 returns = "HRESULT"
 params = [
-    "DWORD App",
+    "HANDLE App",
     "DWORD Message",
     "PXOVERLAPPED Overlapped",
     "PVOID Buffer",
     "DWORD BufferLength",
-    "PDWORD Extended",
+    "struct _XAMTASKATTRIBUTES *Extended",
 ]
 
 [[export]]
@@ -2363,7 +2363,7 @@ params = [
     "DWORD SettingIdCount",
     "const DWORD *SettingIds",
     "PDWORD BufferSize",
-    "PBYTE Buffer",
+    "struct _XUSER_READ_PROFILE_SETTING_RESULT *Buffer",
     "PXOVERLAPPED Overlapped",
 ]
 
@@ -2423,7 +2423,7 @@ params = ["PXOVERLAPPED Overlapped"]
 ordinal = 0x221
 name = "XamUserIsOnlineEnabled"
 doc = "Returns nonzero when the profile of a user slot has an Xbox LIVE account."
-returns = "BOOLEAN"
+returns = "BOOL"
 params = ["DWORD UserIndex"]
 
 [[export]]
@@ -2596,7 +2596,7 @@ Mounts the dashboard settings of the profile Xuid as the drive MountName
 (NUL-terminated ASCII, such as DASHUSER). The 2.0.6717 dashboard passes 0 and NULL
 for Flags and ContentData. Returns a Win32 error code."""
 returns = "DWORD"
-params = ["XUID Xuid", "PCSTR MountName", "DWORD Flags", "PBYTE ContentData"]
+params = ["XUID Xuid", "PCSTR MountName", "DWORD Flags", "struct _XAM_PROFILE_CONTENT_DATA *ContentData"]
 
 [[export]]
 ordinal = 0x238
@@ -2738,7 +2738,7 @@ PrivateSize bytes for the application. The 2.0.6717 dashboard passes user -1 and
 returns = "DWORD"
 params = [
     "DWORD UserIndex",
-    "DWORD App",
+    "HANDLE App",
     "DWORD EnumerateMessage",
     "DWORD CloseMessage",
     "DWORD PrivateSize",
@@ -2754,9 +2754,9 @@ doc = """
 Stores the object of the private block of an enumeration Handle at Object, with a reference
 the caller releases with ObDereferenceObject. The 2.0.6717 dashboard zeroes PrivateSize bytes
 from the object's +0x18, passes that address in its start request and does not read the
-result, so none is declared."""
-returns = "VOID"
-params = ["HANDLE Handle", "PVOID *Object"]
+result."""
+returns = "DWORD"
+params = ["HANDLE Handle", "struct _XAMENUMERATOR **Object"]
 
 [[export]]
 ordinal = 0x250
@@ -2785,11 +2785,11 @@ params = ["HANDLE App", "BOOL Wait"]
 ordinal = 0x252
 name = "XamUnloadSysApp"
 doc = """
-Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Unknown 1
+Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Wait 1
 before a format, before it deletes the package named IptvClient, and in the IPTV client
-download (0x9228B9A0); the meaning of Unknown is not known and the result is not read."""
-returns = "DWORD"
-params = ["DWORD App", "DWORD Unknown"]
+download (0x9228B9A0), and does not read the result."""
+returns = "LONG"
+params = ["HANDLE App", "BOOL Wait"]
 
 [[export]]
 ordinal = 0x253
@@ -2894,7 +2894,7 @@ ordinal = 0x25E
 name = "XamContentGetDeviceData"
 doc = "Fills the 0x50-byte device record of DeviceId. Returns a Win32 error code."
 returns = "DWORD"
-params = ["DWORD DeviceId", "PBYTE DeviceData"]
+params = ["DWORD DeviceId", "struct _XDEVICE_DATA *DeviceData"]
 
 [[export]]
 ordinal = 0x25F
@@ -3098,7 +3098,7 @@ RootName, as XamContentCreate. The 2.0.6717 dashboard opens existing packages
 returns = "DWORD"
 params = [
     "PCSTR RootName",
-    "PCBYTE Content",
+    "const struct _XCONTENT_DATA_INTERNAL *Content",
     "DWORD Flags",
     "PDWORD Disposition",
     "PDWORD LicenseMask",
@@ -3163,7 +3163,7 @@ Writes the 0x24-byte attribute block of the package of the 0x200-byte aggregate 
 Content to Attributes; +0x4 holds the creation FILETIME. Returns a Win32 error code,
 or ERROR_IO_PENDING with an Overlapped."""
 returns = "DWORD"
-params = ["PCBYTE Content", "PBYTE Attributes", "PXOVERLAPPED Overlapped"]
+params = ["const struct _XCONTENT_DATA_INTERNAL *Content", "struct _WIN32_FILE_ATTRIBUTE_DATA *Attributes", "PXOVERLAPPED Overlapped"]
 
 [[export]]
 ordinal = 0x278
@@ -3350,7 +3350,7 @@ doc = """
 Takes the next queued notification of Listener and stores its id and parameter.
 A nonzero MatchId takes only notifications with that id.
 Returns nonzero when a notification was taken."""
-returns = "BOOLEAN"
+returns = "BOOL"
 params = ["HANDLE Listener", "DWORD MatchId", "PDWORD Id", "PDWORD Parameter"]
 
 [[export]]
@@ -3392,7 +3392,7 @@ ordinal = 0x291
 name = "XamNotifyCreateListenerInternal"
 doc = "Creates a notification listener for the notification areas in Mask. Returns the listener handle."
 returns = "HANDLE"
-params = ["ULONGLONG Mask", "DWORD IsSystem", "DWORD MaxVersion"]
+params = ["ULONGLONG Mask", "BOOL IsSystem", "DWORD MaxVersion"]
 
 [[export]]
 ordinal = 0x292
@@ -3569,7 +3569,7 @@ ordinal = 0x2B3
 name = "XamCacheFetchFile"
 returns = "ULONG"
 params = [
-    "unsigned int FileType",
+    "XAM_CACHE_FILE_TYPE FileType",
     "ULONG TitleId",
     "ULONGLONG Id",
     "ULONGLONG *Version",
@@ -3604,8 +3604,8 @@ name = "XamCacheReset"
 doc = """
 Clears XAM's content and title caches. The 2.0.6717 dashboard passes zero during storage
 maintenance and ignores the result."""
-returns = "DWORD"
-params = ["DWORD Flags"]
+returns = "BOOL"
+params = ["XAM_CACHE_FILE_TYPE FileType"]
 
 [[export]]
 ordinal = 0x2B8
@@ -4079,7 +4079,7 @@ params = [
     "DWORD Unknown1",
     "DWORD Unknown2",
     "DWORD Unknown3",
-    "DWORD Unknown4",
+    "ULONGLONG Unknown4",
     "DWORD TitleId",
 ]
 
@@ -4094,7 +4094,7 @@ params = [
     "ULONG ButtonCount",
     "const unsigned short *Buttons[]",
     "ULONG FocusButton",
-    "void (*Callback)(int, unsigned int *)",
+    "void (*Callback)(int, XHUDOPENSTATE *)",
     "ULONG Flags",
 ]
 
@@ -4115,7 +4115,7 @@ params = []
 ordinal = 0x2EC
 name = "XamIsUIActive"
 doc = "Returns nonzero while a system UI is shown."
-returns = "BOOLEAN"
+returns = "BOOL"
 params = []
 
 [[export]]
@@ -4195,7 +4195,7 @@ ordinal = 0x2F2
 name = "XamReadImage"
 returns = "HRESULT"
 params = [
-    "unsigned int Type",
+    "XTILETYPE Type",
     "ULONG TitleId",
     "ULONG UserIndex",
     "ULONGLONG ImageId",
@@ -5216,7 +5216,7 @@ params = ["ULONG dwUserIndex"]
 ordinal = 0x3C1
 name = "XamOverrideHudOpenType"
 returns = "HRESULT"
-params = ["unsigned int OpenType"]
+params = ["XHUDOPENSTATE OpenType"]
 
 [[export]]
 ordinal = 0x3C2
@@ -5802,8 +5802,8 @@ params = [
     "PCSTR FileName",
     "ACCESS_MASK DesiredAccess",
     "DWORD ShareMode",
-    "PVOID SecurityAttributes",
-    "CREATION_DISPOSITION CreationDisposition",
+    "struct _SECURITY_ATTRIBUTES *SecurityAttributes",
+    "DWORD CreationDisposition",
     "DWORD FlagsAndAttributes",
     "HANDLE TemplateFile",
 ]
@@ -7965,7 +7965,7 @@ params = ["ULONG DeviceId"]
 ordinal = 0x618
 name = "XamNetworkStorageGetStatus"
 returns = "LONG"
-params = ["ULONG UserIndex", "unsigned int *Configuration", "unsigned int *Status"]
+params = ["ULONG UserIndex", "XNETWORKSTORAGE_CONFIGURATION *Configuration", "XNETWORKSTORAGE_STATUS *Status"]
 
 [[export]]
 ordinal = 0x619
@@ -8334,7 +8334,7 @@ params = ["ULONG dwUserIndex", "ULONG dwFlags"]
 ordinal = 0x6A5
 name = "XamShowGoldUpgradeUI"
 returns = "ULONG"
-params = ["ULONG dwUserIndex", "unsigned int eReason", "ULONG dwTitleId"]
+params = ["ULONG dwUserIndex", "XGOLDUPGRADE_REASON eReason", "ULONG dwTitleId"]
 
 [[export]]
 ordinal = 0x6A6
@@ -8647,7 +8647,7 @@ name = "XamReadGameTileImage"
 returns = "HRESULT"
 params = [
     "PVOID TileCache",
-    "unsigned int Type",
+    "XTILETYPE Type",
     "ULONG TitleId",
     "ULONG UserIndex",
     "ULONGLONG ImageId",
@@ -9153,7 +9153,7 @@ params = []
 [[export]]
 ordinal = 0x86F
 name = "XamNuiCameraGetTiltControllerType"
-returns = "unsigned int"
+returns = "XAM_NUI_TILT_CONTROLLER"
 params = []
 
 [[export]]

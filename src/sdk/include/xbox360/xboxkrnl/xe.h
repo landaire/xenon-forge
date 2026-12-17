@@ -16,6 +16,22 @@ typedef struct _XECRYPT_DES_STATE {
 
 C_ASSERT(sizeof(XECRYPT_DES_STATE) == 0x80);
 
+/* Direction of an AES-GCM operation (XeCryptAesGcmInitialize). */
+typedef enum _XECRYPT_AESGCM_DIRECTION {
+    XeCryptAesGcmEncrypt = 0,
+    XeCryptAesGcmDecrypt = 1,
+} XECRYPT_AESGCM_DIRECTION;
+
+/* What XeCryptAesGcmUpdate takes in: the IV, additional data, the text, or the end. */
+typedef enum _XECRYPT_AESGCM_STAGE {
+    XeCryptAesGcmStageNone = 0,
+    XeCryptAesGcmStageInitialized = 1,
+    XeCryptAesGcmStageIv = 2,
+    XeCryptAesGcmStageAad = 3,
+    XeCryptAesGcmStageText = 4,
+    XeCryptAesGcmStageFinal = 5,
+} XECRYPT_AESGCM_STAGE;
+
 /* Key id of XeKeysGetKey: the 12-digit console serial number. */
 #define XEKEYS_KEY_CONSOLE_SERIAL_NUMBER 0x14
 

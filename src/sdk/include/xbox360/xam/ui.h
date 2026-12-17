@@ -31,6 +31,28 @@ typedef union _MESSAGEBOX_RESULT {
 
 C_ASSERT(sizeof(MESSAGEBOX_RESULT) == 8);
 
+/* The kind of a tile image (XamReadImage, XamReadGameTileImage). Its values are not established;
+ * the enumerator keeps the type a word wide. */
+typedef enum XTILETYPE {
+    XTILETYPE_FORCE_DWORD = 0x7FFFFFFF,
+} XTILETYPE;
+
+/* How the Guide opens (XamOverrideHudOpenType, the XamShowMessageBox callback). */
+typedef enum XHUDOPENSTATE {
+    XHUDOPENSTATE_UNKNOWN_0 = 0,
+    XHUDOPENSTATE_UNKNOWN_1 = 1,
+    XHUDOPENSTATE_UNKNOWN_2 = 2,
+    XHUDOPENSTATE_UNKNOWN_3 = 3,
+    XHUDOPENSTATE_UNKNOWN_4 = 4,
+    XHUDOPENSTATE_UNKNOWN_5 = 5,
+} XHUDOPENSTATE;
+
+/* Why XamShowGoldUpgradeUI offers a Gold membership. */
+typedef enum _XGOLDUPGRADE_REASON {
+    XGOLDUPGRADE_REASON_UNKNOWN_5 = 5,
+    XGOLDUPGRADE_REASON_UNKNOWN_6 = 6,
+} XGOLDUPGRADE_REASON;
+
 XBOX360_EXTERN_C_END
 
 #endif

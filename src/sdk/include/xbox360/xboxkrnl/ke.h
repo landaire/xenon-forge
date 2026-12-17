@@ -46,6 +46,18 @@ typedef enum _TIMER_TYPE {
     SynchronizationTimer = 1,
 } TIMER_TYPE;
 
+/* How an interrupt is triggered (KeInitializeInterrupt). */
+typedef enum _KINTERRUPT_MODE {
+    LevelSensitive = 0,
+} KINTERRUPT_MODE;
+
+/* The step of a page relocation that the KeSetPageRelocationCallback callback is called for. */
+typedef enum _KPAGE_RELOCATION_PHASE {
+    PageRelocationPrepare = 0,
+    PageRelocationCopied = 1,
+    PageRelocationComplete = 2,
+} KPAGE_RELOCATION_PHASE;
+
 /* How a wait on several objects ends. */
 typedef enum _WAIT_TYPE {
     /* When every object is signaled. */

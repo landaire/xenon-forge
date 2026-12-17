@@ -123,7 +123,7 @@ typedef enum _FILE_INFORMATION_CLASS {
 } FILE_INFORMATION_CLASS, *PFILE_INFORMATION_CLASS;
 
 /* Classes of NtQueryVolumeInformationFile. */
-typedef enum _FS_INFORMATION_CLASS {
+typedef enum _FSINFOCLASS {
     FileFsVolumeInformation = 1,
     FileFsLabelInformation = 2,
     FileFsSizeInformation = 3,

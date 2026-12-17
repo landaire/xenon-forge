@@ -82,7 +82,7 @@ C_ASSERT(sizeof(XMA_LOOP_DATA) == 0xC);
  * Initial state of a context for XMAInitializeContext. Buffers are virtual
  * addresses of physically contiguous memory.
  */
-typedef struct _XMA_CONTEXT_INIT {
+typedef struct XMACONTEXTINIT {
     PVOID InputBuffer0;
     DWORD InputBuffer0PacketCount;
     PVOID InputBuffer1;

@@ -1184,6 +1184,8 @@ pub type DWORD_PTR = ULONG;
 pub type PDWORD_PTR = *mut ULONG;
 pub type BOOLEAN = UCHAR;
 pub type PBOOLEAN = *mut UCHAR;
+pub type LOGICAL = ULONG;
+pub type PLOGICAL = *mut ULONG;
 pub type BOOL = core::ffi::c_int;
 pub type PBOOL = *mut core::ffi::c_int;
 pub type NTSTATUS = LONG;
@@ -1508,6 +1510,14 @@ pub const NotificationTimer: _TIMER_TYPE = 0;
 pub const SynchronizationTimer: _TIMER_TYPE = 1;
 pub type _TIMER_TYPE = core::ffi::c_uint;
 pub use self::_TIMER_TYPE as TIMER_TYPE;
+pub const LevelSensitive: _KINTERRUPT_MODE = 0;
+pub type _KINTERRUPT_MODE = core::ffi::c_uint;
+pub use self::_KINTERRUPT_MODE as KINTERRUPT_MODE;
+pub const PageRelocationPrepare: _KPAGE_RELOCATION_PHASE = 0;
+pub const PageRelocationCopied: _KPAGE_RELOCATION_PHASE = 1;
+pub const PageRelocationComplete: _KPAGE_RELOCATION_PHASE = 2;
+pub type _KPAGE_RELOCATION_PHASE = core::ffi::c_uint;
+pub use self::_KPAGE_RELOCATION_PHASE as KPAGE_RELOCATION_PHASE;
 pub const WaitAll: _WAIT_TYPE = 0;
 pub const WaitAny: _WAIT_TYPE = 1;
 pub type _WAIT_TYPE = core::ffi::c_uint;
@@ -3126,18 +3136,18 @@ pub const FileMaximumInformation: _FILE_INFORMATION_CLASS = 37;
 pub type _FILE_INFORMATION_CLASS = core::ffi::c_uint;
 pub use self::_FILE_INFORMATION_CLASS as FILE_INFORMATION_CLASS;
 pub type PFILE_INFORMATION_CLASS = *mut _FILE_INFORMATION_CLASS;
-pub const FileFsVolumeInformation: _FS_INFORMATION_CLASS = 1;
-pub const FileFsLabelInformation: _FS_INFORMATION_CLASS = 2;
-pub const FileFsSizeInformation: _FS_INFORMATION_CLASS = 3;
-pub const FileFsDeviceInformation: _FS_INFORMATION_CLASS = 4;
-pub const FileFsAttributeInformation: _FS_INFORMATION_CLASS = 5;
-pub const FileFsControlInformation: _FS_INFORMATION_CLASS = 6;
-pub const FileFsFullSizeInformation: _FS_INFORMATION_CLASS = 7;
-pub const FileFsObjectIdInformation: _FS_INFORMATION_CLASS = 8;
-pub const FileFsMaximumInformation: _FS_INFORMATION_CLASS = 9;
-pub type _FS_INFORMATION_CLASS = core::ffi::c_uint;
-pub use self::_FS_INFORMATION_CLASS as FS_INFORMATION_CLASS;
-pub type PFS_INFORMATION_CLASS = *mut _FS_INFORMATION_CLASS;
+pub const FileFsVolumeInformation: _FSINFOCLASS = 1;
+pub const FileFsLabelInformation: _FSINFOCLASS = 2;
+pub const FileFsSizeInformation: _FSINFOCLASS = 3;
+pub const FileFsDeviceInformation: _FSINFOCLASS = 4;
+pub const FileFsAttributeInformation: _FSINFOCLASS = 5;
+pub const FileFsControlInformation: _FSINFOCLASS = 6;
+pub const FileFsFullSizeInformation: _FSINFOCLASS = 7;
+pub const FileFsObjectIdInformation: _FSINFOCLASS = 8;
+pub const FileFsMaximumInformation: _FSINFOCLASS = 9;
+pub type _FSINFOCLASS = core::ffi::c_uint;
+pub use self::_FSINFOCLASS as FS_INFORMATION_CLASS;
+pub type PFS_INFORMATION_CLASS = *mut _FSINFOCLASS;
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct _FILE_NETWORK_OPEN_INFORMATION {
@@ -4903,6 +4913,18 @@ const _: () = {
 };
 pub type XECRYPT_DES_STATE = _XECRYPT_DES_STATE;
 pub type PXECRYPT_DES_STATE = *mut _XECRYPT_DES_STATE;
+pub const XeCryptAesGcmEncrypt: _XECRYPT_AESGCM_DIRECTION = 0;
+pub const XeCryptAesGcmDecrypt: _XECRYPT_AESGCM_DIRECTION = 1;
+pub type _XECRYPT_AESGCM_DIRECTION = core::ffi::c_uint;
+pub use self::_XECRYPT_AESGCM_DIRECTION as XECRYPT_AESGCM_DIRECTION;
+pub const XeCryptAesGcmStageNone: _XECRYPT_AESGCM_STAGE = 0;
+pub const XeCryptAesGcmStageInitialized: _XECRYPT_AESGCM_STAGE = 1;
+pub const XeCryptAesGcmStageIv: _XECRYPT_AESGCM_STAGE = 2;
+pub const XeCryptAesGcmStageAad: _XECRYPT_AESGCM_STAGE = 3;
+pub const XeCryptAesGcmStageText: _XECRYPT_AESGCM_STAGE = 4;
+pub const XeCryptAesGcmStageFinal: _XECRYPT_AESGCM_STAGE = 5;
+pub type _XECRYPT_AESGCM_STAGE = core::ffi::c_uint;
+pub use self::_XECRYPT_AESGCM_STAGE as XECRYPT_AESGCM_STAGE;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XE_CONSOLE_ID {
@@ -6722,7 +6744,7 @@ pub type XMA_LOOP_DATA = _XMA_LOOP_DATA;
 pub type PXMA_LOOP_DATA = *mut _XMA_LOOP_DATA;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XMA_CONTEXT_INIT {
+pub struct XMACONTEXTINIT {
     pub InputBuffer0: PVOID,
     pub InputBuffer0PacketCount: DWORD,
     pub InputBuffer1: PVOID,
@@ -6738,49 +6760,47 @@ pub struct _XMA_CONTEXT_INIT {
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of _XMA_CONTEXT_INIT"][::core::mem::size_of::<_XMA_CONTEXT_INIT>() - 56usize];
+    ["Size of XMACONTEXTINIT"][::core::mem::size_of::<XMACONTEXTINIT>() - 56usize];
+    ["Alignment of XMACONTEXTINIT"][::core::mem::align_of::<XMACONTEXTINIT>() - 4usize];
     [
-        "Alignment of _XMA_CONTEXT_INIT",
-    ][::core::mem::align_of::<_XMA_CONTEXT_INIT>() - 4usize];
+        "Offset of field: XMACONTEXTINIT::InputBuffer0",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, InputBuffer0) - 0usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::InputBuffer0",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, InputBuffer0) - 0usize];
+        "Offset of field: XMACONTEXTINIT::InputBuffer0PacketCount",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, InputBuffer0PacketCount) - 4usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::InputBuffer0PacketCount",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, InputBuffer0PacketCount) - 4usize];
+        "Offset of field: XMACONTEXTINIT::InputBuffer1",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, InputBuffer1) - 8usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::InputBuffer1",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, InputBuffer1) - 8usize];
+        "Offset of field: XMACONTEXTINIT::InputBuffer1PacketCount",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, InputBuffer1PacketCount) - 12usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::InputBuffer1PacketCount",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, InputBuffer1PacketCount) - 12usize];
+        "Offset of field: XMACONTEXTINIT::InputBufferReadOffset",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, InputBufferReadOffset) - 16usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::InputBufferReadOffset",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, InputBufferReadOffset) - 16usize];
+        "Offset of field: XMACONTEXTINIT::OutputBuffer",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, OutputBuffer) - 20usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::OutputBuffer",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, OutputBuffer) - 20usize];
+        "Offset of field: XMACONTEXTINIT::OutputBufferBlockCount",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, OutputBufferBlockCount) - 24usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::OutputBufferBlockCount",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, OutputBufferBlockCount) - 24usize];
+        "Offset of field: XMACONTEXTINIT::WorkBuffer",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, WorkBuffer) - 28usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::WorkBuffer",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, WorkBuffer) - 28usize];
+        "Offset of field: XMACONTEXTINIT::SubframeDecodeCount",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, SubframeDecodeCount) - 32usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::SubframeDecodeCount",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, SubframeDecodeCount) - 32usize];
+        "Offset of field: XMACONTEXTINIT::IsStereo",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, IsStereo) - 36usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::IsStereo",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, IsStereo) - 36usize];
+        "Offset of field: XMACONTEXTINIT::SampleRate",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, SampleRate) - 40usize];
     [
-        "Offset of field: _XMA_CONTEXT_INIT::SampleRate",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, SampleRate) - 40usize];
-    [
-        "Offset of field: _XMA_CONTEXT_INIT::LoopData",
-    ][::core::mem::offset_of!(_XMA_CONTEXT_INIT, LoopData) - 44usize];
+        "Offset of field: XMACONTEXTINIT::LoopData",
+    ][::core::mem::offset_of!(XMACONTEXTINIT, LoopData) - 44usize];
 };
-pub type XMA_CONTEXT_INIT = _XMA_CONTEXT_INIT;
-pub type PXMA_CONTEXT_INIT = *mut _XMA_CONTEXT_INIT;
+pub type XMA_CONTEXT_INIT = XMACONTEXTINIT;
+pub type PXMA_CONTEXT_INIT = *mut XMACONTEXTINIT;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XAUDIORENDERDRVCALLBACKDATA {
@@ -6805,27 +6825,26 @@ pub type PXAUDIORENDERDRVCALLBACK = ::core::option::Option<
 >;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XAUDIORENDERDRVCLIENT {
+pub struct XAUDIORENDERDRVCLIENT {
     pub Callback: PXAUDIORENDERDRVCALLBACK,
     pub Context: PVOID,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
     [
-        "Size of _XAUDIORENDERDRVCLIENT",
-    ][::core::mem::size_of::<_XAUDIORENDERDRVCLIENT>() - 8usize];
+        "Size of XAUDIORENDERDRVCLIENT",
+    ][::core::mem::size_of::<XAUDIORENDERDRVCLIENT>() - 8usize];
     [
-        "Alignment of _XAUDIORENDERDRVCLIENT",
-    ][::core::mem::align_of::<_XAUDIORENDERDRVCLIENT>() - 4usize];
+        "Alignment of XAUDIORENDERDRVCLIENT",
+    ][::core::mem::align_of::<XAUDIORENDERDRVCLIENT>() - 4usize];
     [
-        "Offset of field: _XAUDIORENDERDRVCLIENT::Callback",
-    ][::core::mem::offset_of!(_XAUDIORENDERDRVCLIENT, Callback) - 0usize];
+        "Offset of field: XAUDIORENDERDRVCLIENT::Callback",
+    ][::core::mem::offset_of!(XAUDIORENDERDRVCLIENT, Callback) - 0usize];
     [
-        "Offset of field: _XAUDIORENDERDRVCLIENT::Context",
-    ][::core::mem::offset_of!(_XAUDIORENDERDRVCLIENT, Context) - 4usize];
+        "Offset of field: XAUDIORENDERDRVCLIENT::Context",
+    ][::core::mem::offset_of!(XAUDIORENDERDRVCLIENT, Context) - 4usize];
 };
-pub type XAUDIORENDERDRVCLIENT = _XAUDIORENDERDRVCLIENT;
-pub type PXAUDIORENDERDRVCLIENT = *mut _XAUDIORENDERDRVCLIENT;
+pub type PXAUDIORENDERDRVCLIENT = *mut XAUDIORENDERDRVCLIENT;
 pub const NicFrameOther: _NIC_FRAME_CLASS = 0;
 pub const NicFramePrimaryUnicast: _NIC_FRAME_CLASS = 1;
 pub const NicFrameSecondaryUnicast: _NIC_FRAME_CLASS = 2;
@@ -6834,6 +6853,18 @@ pub const NicFrameBroadcast: _NIC_FRAME_CLASS = 4;
 pub const NicFrameClassCount: _NIC_FRAME_CLASS = 5;
 pub type _NIC_FRAME_CLASS = core::ffi::c_uint;
 pub use self::_NIC_FRAME_CLASS as NIC_FRAME_CLASS;
+pub const WifiAuthenticationOpen: _WIFI_AUTHENTICATION_MODE = 0;
+pub const WifiAuthenticationWep: _WIFI_AUTHENTICATION_MODE = 1;
+pub const WifiAuthenticationWpaPsk: _WIFI_AUTHENTICATION_MODE = 2;
+pub const WifiAuthenticationWpa2Psk: _WIFI_AUTHENTICATION_MODE = 3;
+pub const WifiAuthenticationUnsupported: _WIFI_AUTHENTICATION_MODE = 4;
+pub type _WIFI_AUTHENTICATION_MODE = core::ffi::c_uint;
+pub use self::_WIFI_AUTHENTICATION_MODE as WIFI_AUTHENTICATION_MODE;
+pub const WifiBand2GHz: _WIFI_BAND = 0;
+pub const WifiBand5GHz: _WIFI_BAND = 1;
+pub const WifiBandAny: _WIFI_BAND = 3;
+pub type _WIFI_BAND = core::ffi::c_uint;
+pub use self::_WIFI_BAND as WIFI_BAND;
 #[repr(C, packed(4))]
 #[derive(Debug, Copy, Clone)]
 pub struct _NIC_STATS {
@@ -7136,11 +7167,6 @@ pub struct _SEMAPHORE_BASIC_INFORMATION {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _SERENITY_REQUEST {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct _SHARE_ACCESS {
     _unused: [u8; 0],
 }
@@ -7421,11 +7447,11 @@ const _: () = {
 };
 pub type XOVERLAPPED = _XOVERLAPPED;
 pub type PXOVERLAPPED = *mut _XOVERLAPPED;
-pub const XNCALLER_TITLE: _XNCALLER = 1;
-pub const XNCALLER_SYSAPP: _XNCALLER = 2;
-pub const XNCALLER_XBDM: _XNCALLER = 3;
-pub type _XNCALLER = core::ffi::c_uint;
-pub use self::_XNCALLER as XNCALLER;
+pub const XNCALLER_TITLE: _XNCALLER_TYPE = 1;
+pub const XNCALLER_SYSAPP: _XNCALLER_TYPE = 2;
+pub const XNCALLER_XBDM: _XNCALLER_TYPE = 3;
+pub type _XNCALLER_TYPE = core::ffi::c_uint;
+pub use self::_XNCALLER_TYPE as XNCALLER;
 pub type SOCKET = ULONG;
 pub type PSOCKET = *mut ULONG;
 #[repr(C)]
@@ -7568,7 +7594,7 @@ pub type TIMEVAL = timeval;
 pub type PTIMEVAL = *mut timeval;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XNADDR {
+pub struct XNADDR {
     pub ina: IN_ADDR,
     pub inaOnline: IN_ADDR,
     pub wPortOnline: WORD,
@@ -7577,24 +7603,23 @@ pub struct _XNADDR {
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of _XNADDR"][::core::mem::size_of::<_XNADDR>() - 36usize];
-    ["Alignment of _XNADDR"][::core::mem::align_of::<_XNADDR>() - 4usize];
-    ["Offset of field: _XNADDR::ina"][::core::mem::offset_of!(_XNADDR, ina) - 0usize];
+    ["Size of XNADDR"][::core::mem::size_of::<XNADDR>() - 36usize];
+    ["Alignment of XNADDR"][::core::mem::align_of::<XNADDR>() - 4usize];
+    ["Offset of field: XNADDR::ina"][::core::mem::offset_of!(XNADDR, ina) - 0usize];
     [
-        "Offset of field: _XNADDR::inaOnline",
-    ][::core::mem::offset_of!(_XNADDR, inaOnline) - 4usize];
+        "Offset of field: XNADDR::inaOnline",
+    ][::core::mem::offset_of!(XNADDR, inaOnline) - 4usize];
     [
-        "Offset of field: _XNADDR::wPortOnline",
-    ][::core::mem::offset_of!(_XNADDR, wPortOnline) - 8usize];
+        "Offset of field: XNADDR::wPortOnline",
+    ][::core::mem::offset_of!(XNADDR, wPortOnline) - 8usize];
     [
-        "Offset of field: _XNADDR::abEnet",
-    ][::core::mem::offset_of!(_XNADDR, abEnet) - 10usize];
+        "Offset of field: XNADDR::abEnet",
+    ][::core::mem::offset_of!(XNADDR, abEnet) - 10usize];
     [
-        "Offset of field: _XNADDR::abOnline",
-    ][::core::mem::offset_of!(_XNADDR, abOnline) - 16usize];
+        "Offset of field: XNADDR::abOnline",
+    ][::core::mem::offset_of!(XNADDR, abOnline) - 16usize];
 };
-pub type XNADDR = _XNADDR;
-pub type PXNADDR = *mut _XNADDR;
+pub type PXNADDR = *mut XNADDR;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XNetStartupParams {
@@ -7668,7 +7693,7 @@ pub type XNetStartupParams = _XNetStartupParams;
 pub type PXNetStartupParams = *mut _XNetStartupParams;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XNetConfigParams {
+pub struct XNetConfigParams {
     pub Reserved0: [BYTE; 76usize],
     pub Flags: USHORT,
     pub Reserved1: [BYTE; 6usize],
@@ -7680,39 +7705,36 @@ pub struct _XNetConfigParams {
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
+    ["Size of XNetConfigParams"][::core::mem::size_of::<XNetConfigParams>() - 492usize];
     [
-        "Size of _XNetConfigParams",
-    ][::core::mem::size_of::<_XNetConfigParams>() - 492usize];
+        "Alignment of XNetConfigParams",
+    ][::core::mem::align_of::<XNetConfigParams>() - 4usize];
     [
-        "Alignment of _XNetConfigParams",
-    ][::core::mem::align_of::<_XNetConfigParams>() - 4usize];
+        "Offset of field: XNetConfigParams::Reserved0",
+    ][::core::mem::offset_of!(XNetConfigParams, Reserved0) - 0usize];
     [
-        "Offset of field: _XNetConfigParams::Reserved0",
-    ][::core::mem::offset_of!(_XNetConfigParams, Reserved0) - 0usize];
+        "Offset of field: XNetConfigParams::Flags",
+    ][::core::mem::offset_of!(XNetConfigParams, Flags) - 76usize];
     [
-        "Offset of field: _XNetConfigParams::Flags",
-    ][::core::mem::offset_of!(_XNetConfigParams, Flags) - 76usize];
+        "Offset of field: XNetConfigParams::Reserved1",
+    ][::core::mem::offset_of!(XNetConfigParams, Reserved1) - 78usize];
     [
-        "Offset of field: _XNetConfigParams::Reserved1",
-    ][::core::mem::offset_of!(_XNetConfigParams, Reserved1) - 78usize];
+        "Offset of field: XNetConfigParams::Address",
+    ][::core::mem::offset_of!(XNetConfigParams, Address) - 84usize];
     [
-        "Offset of field: _XNetConfigParams::Address",
-    ][::core::mem::offset_of!(_XNetConfigParams, Address) - 84usize];
+        "Offset of field: XNetConfigParams::Subnet",
+    ][::core::mem::offset_of!(XNetConfigParams, Subnet) - 88usize];
     [
-        "Offset of field: _XNetConfigParams::Subnet",
-    ][::core::mem::offset_of!(_XNetConfigParams, Subnet) - 88usize];
+        "Offset of field: XNetConfigParams::Gateway",
+    ][::core::mem::offset_of!(XNetConfigParams, Gateway) - 92usize];
     [
-        "Offset of field: _XNetConfigParams::Gateway",
-    ][::core::mem::offset_of!(_XNetConfigParams, Gateway) - 92usize];
+        "Offset of field: XNetConfigParams::Reserved2",
+    ][::core::mem::offset_of!(XNetConfigParams, Reserved2) - 96usize];
     [
-        "Offset of field: _XNetConfigParams::Reserved2",
-    ][::core::mem::offset_of!(_XNetConfigParams, Reserved2) - 96usize];
-    [
-        "Offset of field: _XNetConfigParams::HostName",
-    ][::core::mem::offset_of!(_XNetConfigParams, HostName) - 104usize];
+        "Offset of field: XNetConfigParams::HostName",
+    ][::core::mem::offset_of!(XNetConfigParams, HostName) - 104usize];
 };
-pub type XNetConfigParams = _XNetConfigParams;
-pub type PXNetConfigParams = *mut _XNetConfigParams;
+pub type PXNetConfigParams = *mut XNetConfigParams;
 pub const XCONTENTTYPE_SAVEDGAME: _XCONTENT_TYPE = 1;
 pub const XCONTENTTYPE_MARKETPLACE: _XCONTENT_TYPE = 2;
 pub const XCONTENTTYPE_PUBLISHER: _XCONTENT_TYPE = 3;
@@ -7780,6 +7802,11 @@ const _: () = {
 };
 pub type XCONTENT_DATA = _XCONTENT_DATA;
 pub type PXCONTENT_DATA = *mut _XCONTENT_DATA;
+pub const XNETWORKSTORAGE_CONFIGURATION_UNKNOWN_0: XNETWORKSTORAGE_CONFIGURATION = 0;
+pub const XNETWORKSTORAGE_CONFIGURATION_UNKNOWN_2: XNETWORKSTORAGE_CONFIGURATION = 2;
+pub type XNETWORKSTORAGE_CONFIGURATION = core::ffi::c_uint;
+pub const XNETWORKSTORAGE_STATUS_UNKNOWN_0: XNETWORKSTORAGE_STATUS = 0;
+pub type XNETWORKSTORAGE_STATUS = core::ffi::c_uint;
 pub const XUSER_INDEX_0: _XUSER_INDEX = 0;
 pub const XUSER_INDEX_1: _XUSER_INDEX = 1;
 pub const XUSER_INDEX_2: _XUSER_INDEX = 2;
@@ -7912,6 +7939,19 @@ const _: () = {
 };
 pub type MESSAGEBOX_RESULT = _MESSAGEBOX_RESULT;
 pub type PMESSAGEBOX_RESULT = *mut _MESSAGEBOX_RESULT;
+pub const XTILETYPE_FORCE_DWORD: XTILETYPE = 2147483647;
+pub type XTILETYPE = core::ffi::c_uint;
+pub const XHUDOPENSTATE_UNKNOWN_0: XHUDOPENSTATE = 0;
+pub const XHUDOPENSTATE_UNKNOWN_1: XHUDOPENSTATE = 1;
+pub const XHUDOPENSTATE_UNKNOWN_2: XHUDOPENSTATE = 2;
+pub const XHUDOPENSTATE_UNKNOWN_3: XHUDOPENSTATE = 3;
+pub const XHUDOPENSTATE_UNKNOWN_4: XHUDOPENSTATE = 4;
+pub const XHUDOPENSTATE_UNKNOWN_5: XHUDOPENSTATE = 5;
+pub type XHUDOPENSTATE = core::ffi::c_uint;
+pub const XGOLDUPGRADE_REASON_UNKNOWN_5: _XGOLDUPGRADE_REASON = 5;
+pub const XGOLDUPGRADE_REASON_UNKNOWN_6: _XGOLDUPGRADE_REASON = 6;
+pub type _XGOLDUPGRADE_REASON = core::ffi::c_uint;
+pub use self::_XGOLDUPGRADE_REASON as XGOLDUPGRADE_REASON;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XINPUT_GAMEPAD {
@@ -8081,6 +8121,11 @@ pub const VK_PAD_LTHUMB_RIGHT: _XINPUT_PAD_KEY = 22562;
 pub const VK_PAD_LTHUMB_LEFT: _XINPUT_PAD_KEY = 22563;
 pub type _XINPUT_PAD_KEY = core::ffi::c_uint;
 pub use self::_XINPUT_PAD_KEY as XINPUT_PAD_KEY;
+pub const XamNuiTiltControllerNone: _XAM_NUI_TILT_CONTROLLER = 0;
+pub const XamNuiTiltControllerDetroit: _XAM_NUI_TILT_CONTROLLER = 1;
+pub const XamNuiTiltControllerMca: _XAM_NUI_TILT_CONTROLLER = 2;
+pub type _XAM_NUI_TILT_CONTROLLER = core::ffi::c_uint;
+pub use self::_XAM_NUI_TILT_CONTROLLER as XAM_NUI_TILT_CONTROLLER;
 pub const CREATE_NEW: _CREATION_DISPOSITION = 1;
 pub const CREATE_ALWAYS: _CREATION_DISPOSITION = 2;
 pub const OPEN_EXISTING: _CREATION_DISPOSITION = 3;
@@ -8203,6 +8248,10 @@ const _: () = {
 };
 pub type XPLAY_TIMER_DATA = _XPLAY_TIMER_DATA;
 pub type PXPLAY_TIMER_DATA = *mut _XPLAY_TIMER_DATA;
+pub const XAM_CACHE_TICKETS: _XAM_CACHE_FILE_TYPE = 8;
+pub const XAM_CACHE_UNKNOWN_18: _XAM_CACHE_FILE_TYPE = 24;
+pub type _XAM_CACHE_FILE_TYPE = core::ffi::c_uint;
+pub use self::_XAM_CACHE_FILE_TYPE as XAM_CACHE_FILE_TYPE;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct CUpdateTask {
@@ -8495,6 +8544,11 @@ pub struct _PROFILEENUMRESULT {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct _SECURITY_ATTRIBUTES {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct _SGADDR {
     _unused: [u8; 0],
 }
@@ -8526,6 +8580,11 @@ pub struct _X509_CERTIFICATE {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XAMACCOUNTINFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMENUMERATOR {
     _unused: [u8; 0],
 }
 #[repr(C)]
@@ -8651,6 +8710,11 @@ pub struct _XAM_PLAYTO_PLAYBACK_STATE {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _XAM_PLAYTO_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_PROFILE_CONTENT_DATA {
     _unused: [u8; 0],
 }
 #[repr(C)]
@@ -8930,7 +8994,7 @@ unsafe extern "C" {
     pub fn ExCreateThread(
         ThreadHandle: PHANDLE,
         StackSize: SIZE_T,
-        ThreadId: PULONG,
+        ThreadId: PHANDLE,
         SystemRoutine: PKSYSTEM_ROUTINE,
         StartRoutine: PKSTART_ROUTINE,
         StartContext: PVOID,
@@ -8955,22 +9019,22 @@ unsafe extern "C" {
  and removes it otherwise. Registration must stay valid while registered.*/
     pub fn ExRegisterThreadNotification(
         Registration: PEX_THREAD_REGISTRATION,
-        Register: BOOLEAN,
+        Register: LOGICAL,
     );
     /** Registers a title termination callback when Register is true and removes
  it otherwise. Registration must stay valid while registered.*/
     pub fn ExRegisterTitleTerminateNotification(
         Registration: PEX_TITLE_TERMINATE_REGISTRATION,
-        Register: BOOLEAN,
+        Register: LOGICAL,
     );
     pub fn ExReleaseReadWriteLock(ReadWriteLock: *mut _ERWLOCK);
     pub static mut __imp_ExSemaphoreObjectType: *mut OBJECT_TYPE;
     /// Writes a configuration setting from Buffer.
     pub fn ExSetXConfigSetting(
-        Category: USHORT,
-        Setting: USHORT,
+        Category: SHORT,
+        Setting: SHORT,
         Buffer: PVOID,
-        BufferSize: USHORT,
+        BufferSize: SHORT,
     ) -> NTSTATUS;
     /// Ends the current thread with ExitStatus without unwinding its stack.
     pub fn ExTerminateThread(ExitStatus: NTSTATUS) -> !;
@@ -8989,9 +9053,12 @@ unsafe extern "C" {
         Certificate: *mut _XE_CONSOLE_CERTIFICATE,
     ) -> NTSTATUS;
     /// Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
-    pub fn FscGetCacheElementCount(ProcessType: ULONG) -> ULONG;
+    pub fn FscGetCacheElementCount(ProcessType: KPROCESS_TYPE) -> ULONG;
     /// Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
-    pub fn FscSetCacheElementCount(ProcessType: ULONG, ElementCount: ULONG) -> NTSTATUS;
+    pub fn FscSetCacheElementCount(
+        ProcessType: KPROCESS_TYPE,
+        ElementCount: ULONG,
+    ) -> NTSTATUS;
     /// Returns the AV pack value the hardware reports.
     pub fn HalGetCurrentAVPack() -> ULONG;
     pub fn HalGpioControl(Operation: LONG, Value: ULONG, Mask: ULONG) -> ULONG;
@@ -9015,7 +9082,7 @@ unsafe extern "C" {
  registered.*/
     pub fn HalRegisterSMCNotification(
         Registration: PHAL_SMC_REGISTRATION,
-        Register: BOOLEAN,
+        Register: LOGICAL,
     );
     /** Restarts or shuts down the console. Stock XBDM code continues after the
  call, so it is not declared to diverge.*/
@@ -9263,7 +9330,7 @@ unsafe extern "C" {
         >,
         ServiceContext: PVOID,
         BusIrql: UCHAR,
-        InterruptMode: core::ffi::c_uint,
+        InterruptMode: KINTERRUPT_MODE,
         TargetProcessors: KAFFINITY,
     );
     pub fn KeInitializeMutant(Mutant: *mut _KMUTANT, InitialOwner: BOOLEAN);
@@ -9272,7 +9339,11 @@ unsafe extern "C" {
     pub fn KeInitializeSemaphore(Semaphore: PKSEMAPHORE, Count: LONG, Limit: LONG);
     /** Initializes a timer object for processes of ProcessType. Stock XBDM
  passes PROCESS_TYPE_SYSTEM for its capture timer.*/
-    pub fn KeInitializeTimerEx(Timer: PKTIMER, Type: TIMER_TYPE, ProcessType: UCHAR);
+    pub fn KeInitializeTimerEx(
+        Timer: PKTIMER,
+        Type: TIMER_TYPE,
+        ProcessType: KPROCESS_TYPE,
+    );
     pub fn KeInsertByKeyDeviceQueue(
         DeviceQueue: *mut _KDEVICE_QUEUE,
         DeviceQueueEntry: *mut _KDEVICE_QUEUE_ENTRY,
@@ -9295,7 +9366,7 @@ unsafe extern "C" {
         Dpc: PKDPC,
         SystemArgument1: PVOID,
         SystemArgument2: PVOID,
-    ) -> BOOLEAN;
+    ) -> LOGICAL;
     /// Runs BroadcastFunction(Context) on every processor at IPI level.
     pub fn KeIpiGenericCall(
         BroadcastFunction: PKIPI_BROADCAST_WORKER,
@@ -9478,7 +9549,7 @@ unsafe extern "C" {
     /// Translates a mapped virtual address to its physical address.
     pub fn MmGetPhysicalAddress(BaseAddress: PVOID) -> ULONG;
     /// True when an address is mapped.
-    pub fn MmIsAddressValid(VirtualAddress: PVOID) -> BOOLEAN;
+    pub fn MmIsAddressValid(VirtualAddress: PVOID) -> LOGICAL;
     pub fn MmLockAndMapSegmentArray(
         MemoryRegionType: LONG,
         SegmentArray: *mut PVOID,
@@ -9552,7 +9623,7 @@ unsafe extern "C" {
         AllocationSize: PLARGE_INTEGER,
         FileAttributes: ULONG,
         ShareAccess: ULONG,
-        CreateDisposition: CREATE_DISPOSITION,
+        CreateDisposition: ULONG,
         CreateOptions: ULONG,
     ) -> NTSTATUS;
     pub fn NtCreateIoCompletion(
@@ -9665,7 +9736,7 @@ unsafe extern "C" {
         FileInformation: PVOID,
         Length: ULONG,
         FileName: POBJECT_STRING,
-        RestartScan: BOOLEAN,
+        RestartScan: LOGICAL,
     ) -> NTSTATUS;
     /// Reads one entry of an object directory. Context holds the enumeration position.
     pub fn NtQueryDirectoryObject(
@@ -9828,7 +9899,7 @@ unsafe extern "C" {
     /// Waits on several handles.
     pub fn NtWaitForMultipleObjectsEx(
         Count: ULONG,
-        Handles: *const HANDLE,
+        Handles: *mut HANDLE,
         WaitType: WAIT_TYPE,
         WaitMode: KPROCESSOR_MODE,
         Alertable: BOOLEAN,
@@ -10011,7 +10082,10 @@ unsafe extern "C" {
     /// Stores the low and high stack limits of the current thread.
     pub fn RtlGetStackLimits(StackLimit: PULONG_PTR, StackBase: PULONG_PTR);
     /// Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key.
-    pub fn RtlImageXexHeaderField(XexHeaderBase: PVOID, Key: ULONG) -> PVOID;
+    pub fn RtlImageXexHeaderField(
+        XexHeader: *mut _IMAGE_XEX_HEADER,
+        Key: ULONG,
+    ) -> PVOID;
     pub fn RtlInitAnsiString(DestinationString: PANSI_STRING, SourceString: PCSZ);
     pub fn RtlInitUnicodeString(
         DestinationString: PUNICODE_STRING,
@@ -10023,7 +10097,7 @@ unsafe extern "C" {
     pub fn RtlInitializeCriticalSectionAndSpinCount(
         CriticalSection: PRTL_CRITICAL_SECTION,
         SpinCount: ULONG,
-    ) -> NTSTATUS;
+    );
     /// Leaves a critical section.
     pub fn RtlLeaveCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
     pub fn RtlLookupFunctionEntry(ControlPc: ULONG_PTR) -> PRUNTIME_FUNCTION;
@@ -10078,7 +10152,7 @@ unsafe extern "C" {
         TimeFields: *mut _TIME_FIELDS,
     );
     /// Tries to enter a critical section. True when entered.
-    pub fn RtlTryEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION) -> BOOLEAN;
+    pub fn RtlTryEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION) -> LOGICAL;
     pub fn RtlUnicodeStringToAnsiString(
         DestinationString: PANSI_STRING,
         SourceString: *const UNICODE_STRING,
@@ -10567,7 +10641,7 @@ unsafe extern "C" {
     pub fn RtlImageDirectoryEntryToData(
         Base: PVOID,
         MappedAsImage: BOOLEAN,
-        DirectoryEntry: IMAGE_DIRECTORY_ENTRY,
+        DirectoryEntry: USHORT,
         Size: PULONG,
     ) -> PVOID;
     /// Returns the PE NT headers of an image, or NULL.
@@ -10734,7 +10808,7 @@ unsafe extern "C" {
     pub fn VdTurnDisplayOff();
     pub fn VdTurnDisplayOn();
     /// Writes a video encoder register.
-    pub fn VdWriteDVERegisterUlong(Register: ULONG, Value: ULONG) -> ULONG;
+    pub fn VdWriteDVERegisterUlong(Register: ULONG, Value: ULONG);
     pub fn XVoicedHeadsetPresent(VoiceObject: *mut XVOICE_OBJECT) -> BOOLEAN;
     pub fn XVoicedSubmitPacket(
         VoiceObject: *mut XVOICE_OBJECT,
@@ -10786,7 +10860,7 @@ unsafe extern "C" {
     pub fn XAudioRenderDriverInitialize() -> HRESULT;
     /// Registers an audio render client. The client handle is stored at Client.
     pub fn XAudioRegisterRenderDriverClient(
-        ClientData: *const XAUDIORENDERDRVCLIENT,
+        ClientData: *mut XAUDIORENDERDRVCLIENT,
         Client: *mut PVOID,
     ) -> HRESULT;
     /// Removes an audio render client.
@@ -10817,7 +10891,7 @@ unsafe extern "C" {
     pub fn XAudioGetRenderDriverThread() -> *mut _KTHREAD;
     pub fn XAudioGetSpeakerConfig(SpeakerConfig: PULONG) -> HRESULT;
     /// Sets the speaker configuration (the XConfig audio flags value).
-    pub fn XAudioSetSpeakerConfig(SpeakerConfig: ULONG, Reserved: ULONG) -> HRESULT;
+    pub fn XAudioSetSpeakerConfig(SpeakerConfig: ULONG) -> HRESULT;
     pub fn NicSetUnicastAddress(Devices: ULONG, Address: *mut CEnetAddr, Primary: BOOL);
     pub fn NicAttach(Info: *const NIC_ATTACH_INFO, UserOut: *mut *mut CNicUser);
     pub fn NicDetach(User: *mut CNicUser);
@@ -11047,7 +11121,7 @@ unsafe extern "C" {
     /// Returns the decoder's output ring write offset in 256-byte blocks.
     pub fn XMAGetOutputBufferWriteOffset(Context: PXMA_CONTEXT_DATA) -> DWORD;
     /// Sets the output ring read offset in 256-byte blocks.
-    pub fn XMASetOutputBufferReadOffset(Context: PXMA_CONTEXT_DATA, Offset: DWORD);
+    pub fn XMASetOutputBufferReadOffset(Context: PXMA_CONTEXT_DATA, Offset: BYTE);
     /// Returns the output ring read offset in 256-byte blocks.
     pub fn XMAGetOutputBufferReadOffset(Context: PXMA_CONTEXT_DATA) -> DWORD;
     /// Marks the output ring of an XMA decoder context valid.
@@ -11632,7 +11706,7 @@ unsafe extern "C" {
     pub fn WifiChooseAuthenCipherSetFromBSSID(
         Bss: *mut _WIFI_BSS_DESCRIPTION,
         CipherSet: *mut _WIFI_CIPHER_SET,
-    ) -> core::ffi::c_uint;
+    ) -> WIFI_AUTHENTICATION_MODE;
     pub fn WifiCompleteAuthentication(
         Context: *mut _WIFI_AUTHENTICATION_CONTEXT,
         Success: BOOL,
@@ -11657,11 +11731,8 @@ unsafe extern "C" {
         Language: ULONG,
         Country: UCHAR,
     ) -> ULONG;
-    pub fn WifiSelectAdHocChannel(
-        RegulatoryDomain: LONG,
-        Band: core::ffi::c_uint,
-    ) -> ULONG;
-    pub fn WifiChannelToFrequency(Band: core::ffi::c_uint, Channel: ULONG) -> ULONG;
+    pub fn WifiSelectAdHocChannel(RegulatoryDomain: LONG, Band: WIFI_BAND) -> ULONG;
+    pub fn WifiChannelToFrequency(Band: WIFI_BAND, Channel: ULONG) -> ULONG;
     pub fn MmGetPoolPagesType(VirtualAddress: PVOID) -> POOL_TYPE;
     /** Hands a signed expansion image to the hypervisor, which verifies and
  installs it. Fails with STATUS_INVALID_PARAMETER when ImageSize is above
@@ -11686,10 +11757,10 @@ unsafe extern "C" {
  expansion's.*/
     pub fn ExExpansionCall(
         ExpansionId: ULONG,
-        Argument1: ULONG_PTR,
-        Argument2: ULONG_PTR,
-        Argument3: ULONG_PTR,
-        Argument4: ULONG_PTR,
+        Argument1: LONG_PTR,
+        Argument2: LONG_PTR,
+        Argument3: LONG_PTR,
+        Argument4: LONG_PTR,
     ) -> NTSTATUS;
     pub fn PsCamDeviceRequest(Request: *mut _PSCAM_DEVICE_REQUEST) -> NTSTATUS;
     pub fn McaDeviceRequest(Request: *mut _MCA_REQUEST) -> NTSTATUS;
@@ -12068,12 +12139,11 @@ unsafe extern "C" {
             unsafe extern "C" fn(
                 arg1: *mut core::ffi::c_void,
                 arg2: core::ffi::c_ulong,
-                arg3: core::ffi::c_uint,
+                arg3: KPAGE_RELOCATION_PHASE,
                 arg4: *mut core::ffi::c_long,
             ),
         >,
     );
-    pub fn SerenityDongleRequest(Request: *mut _SERENITY_REQUEST) -> NTSTATUS;
     pub fn TitleDeviceAuthRequest(Request: *mut _TITLE_DEVICE_AUTH_REQUEST) -> NTSTATUS;
     pub fn XInputdGetFailedConnectionOrBind(Mask: PULONG) -> NTSTATUS;
     pub fn XInputdSetFailedConnectionOrBindCallback(
@@ -12125,12 +12195,12 @@ unsafe extern "C" {
     pub fn XeCryptAesGcmInitialize(
         pbKey: PCBYTE,
         cbKey: DWORD,
-        Direction: core::ffi::c_uint,
+        Direction: XECRYPT_AESGCM_DIRECTION,
         pGcmState: *mut _XECRYPT_AESGCM_STATE,
     ) -> LONG;
     pub fn XeCryptAesGcmUpdate(
         pGcmState: *mut _XECRYPT_AESGCM_STATE,
-        Stage: core::ffi::c_uint,
+        Stage: XECRYPT_AESGCM_STAGE,
         pbInp: PCBYTE,
         cbInp: QWORD,
         pbOut: PBYTE,
@@ -12189,7 +12259,7 @@ unsafe extern "C" {
         VersionRequested: WORD,
         Data: PWSADATA,
     ) -> INT;
-    pub fn NetDll_WSACleanup(Caller: core::ffi::c_uint) -> INT;
+    pub fn NetDll_WSACleanup(Caller: XNCALLER) -> INT;
     /// Creates a socket. Returns the socket or INVALID_SOCKET.
     pub fn NetDll_socket(
         Caller: XNCALLER,
@@ -12516,7 +12586,7 @@ unsafe extern "C" {
         Caller: XNCALLER,
         OptionId: DWORD,
         Value: PBYTE,
-        ValueLength: PINT,
+        ValueLength: PDWORD,
     ) -> INT;
     /// Writes a network stack option (XNET_OPTID_*).
     pub fn NetDll_XNetSetOpt(
@@ -12529,7 +12599,7 @@ unsafe extern "C" {
  in place of NetDll_XNetStartup when XamGetSystemVersion is 0x200A3200 or
  more, with Version 0x2017F400, and treats the result as that of
  NetDll_XNetStartup.*/
-    pub fn NetDll_XNetStartupVersion(
+    pub fn NetDll_XNetStartupEx(
         Caller: XNCALLER,
         Params: *const XNetStartupParams,
         Version: DWORD,
@@ -12550,17 +12620,14 @@ unsafe extern "C" {
     ) -> INT;
     pub fn NetDll_XNetSetSystemLinkPort(Caller: core::ffi::c_uint, Port: USHORT) -> INT;
     /// Reads the saved network configuration, a 0x1EC-byte record, into Params.
-    pub fn NetDll_XnpLoadConfigParams(
-        Caller: XNCALLER,
-        Params: PXNetConfigParams,
-    ) -> HRESULT;
+    pub fn NetDll_XnpLoadConfigParams(Caller: XNCALLER, Params: PXNetConfigParams);
     /** Saves the 0x1EC-byte network configuration record Params. Returns
  E_PENDING while the save has not finished; the 2.0.6717 dashboard calls it
  again until it does.*/
     pub fn NetDll_XnpSaveConfigParams(
         Caller: XNCALLER,
         Params: *const XNetConfigParams,
-    ) -> HRESULT;
+    ) -> INT;
     pub fn NetDll_XnpConfigUPnP(Caller: core::ffi::c_uint, Port: USHORT) -> INT;
     /// Applies a network configuration. The meaning of Flags is unknown; a debug monitor passes 0.
     pub fn NetDll_XnpConfig(
@@ -12737,7 +12804,7 @@ unsafe extern "C" {
         Flags: ULONG,
     ) -> INT;
     pub fn NetDll_XnpToolIpProxyInject(
-        Caller: core::ffi::c_uint,
+        Caller: XNCALLER,
         Buffers: *const _WSABUF,
         Count: UINT,
         Flags: ULONG,
@@ -12784,7 +12851,7 @@ unsafe extern "C" {
         Parameters: DWORD,
     ) -> BOOL;
     /// Shuts down the HTTP client.
-    pub fn NetDll_XHttpShutdown(Caller: XNCALLER) -> BOOL;
+    pub fn NetDll_XHttpShutdown(Caller: XNCALLER);
     /// Opens an HTTP session. Returns the session handle or 0.
     pub fn NetDll_XHttpOpen(
         Caller: XNCALLER,
@@ -13162,7 +13229,7 @@ unsafe extern "C" {
     );
     /** Sets the launch data the next title reads with XamLoaderGetLaunchData. Returns a Win32
  error code.*/
-    pub fn XamLoaderSetLaunchData(Data: PCVOID, Size: DWORD) -> DWORD;
+    pub fn XamLoaderSetLaunchData(Data: PVOID, Size: DWORD) -> DWORD;
     /** Copies the launch data the previous title set to Buffer, at most Size bytes.
  Returns a Win32 error code; nonzero when no launch data is set.*/
     pub fn XamLoaderGetLaunchData(Buffer: PVOID, Size: DWORD) -> DWORD;
@@ -13207,7 +13274,7 @@ unsafe extern "C" {
         VibrationLevel: PULONG,
     ) -> ULONG;
     /// Returns 1 when TitleId is a system title id.
-    pub fn XamIsSystemTitleId(TitleId: DWORD) -> BOOLEAN;
+    pub fn XamIsSystemTitleId(TitleId: DWORD) -> BOOL;
     /// Returns the title id of the title that ran before the current one, or 0.
     pub fn XamLoaderGetPriorTitleId() -> DWORD;
     /// Returns nonzero when TitleId is an original Xbox title.
@@ -13303,9 +13370,9 @@ unsafe extern "C" {
  units. System software 2.0.16547.0 and 2.0.17559.0 take these three arguments.
  2.0.6717.0 takes a leading user index that it never reads, so a 6717 call passes Time
  as Buffer to a current export.*/
-    pub fn XamFormatTimeString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
+    pub fn XamFormatTimeString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD) -> HRESULT;
     /// Writes the date of the local FILETIME Time as XamFormatTimeString writes the time.
-    pub fn XamFormatDateString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
+    pub fn XamFormatDateString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD) -> HRESULT;
     pub fn XamGetLocaleDateFormat(Country: ULONG) -> core::ffi::c_uint;
     pub fn XamAlloc(Flags: ULONG, Size: ULONG, Allocation: *mut PVOID) -> LONG;
     pub fn XamAllocEx(
@@ -13322,10 +13389,10 @@ unsafe extern "C" {
     /** Calls a XAM application in the calling process. The meaning of the parameters depends
  on Message.*/
     pub fn XMsgInProcessCall(
-        App: DWORD,
+        App: HANDLE,
         Message: DWORD,
-        Parameter1: PDWORD,
-        Parameter2: PDWORD,
+        Parameter1: ULONG_PTR,
+        Parameter2: ULONG_PTR,
     ) -> HRESULT;
     pub fn XMsgCompleteIORequest(
         Overlapped: *mut _XOVERLAPPED,
@@ -13336,7 +13403,7 @@ unsafe extern "C" {
     /** Calls a XAM application synchronously. The dashboard reports a language change with
  App 0xFE, Message 0x8000000D and no buffer.*/
     pub fn XMsgSystemProcessCall(
-        App: DWORD,
+        App: HANDLE,
         Message: DWORD,
         Buffer: PVOID,
         BufferLength: DWORD,
@@ -13347,7 +13414,7 @@ unsafe extern "C" {
  HRESULT, so it reads as a success with facility 0. The outcome of the request is in
  Overlapped.*/
     pub fn XMsgStartIORequest(
-        App: DWORD,
+        App: HANDLE,
         Message: DWORD,
         Overlapped: PXOVERLAPPED,
         Buffer: PVOID,
@@ -13376,12 +13443,12 @@ unsafe extern "C" {
  Extended pointing to the words 0x20080002 and 0. Without Overlapped the call completes
  before it returns; the dashboard then also takes a nonzero thread error as failure.*/
     pub fn XMsgStartIORequestEx(
-        App: DWORD,
+        App: HANDLE,
         Message: DWORD,
         Overlapped: PXOVERLAPPED,
         Buffer: PVOID,
         BufferLength: DWORD,
-        Extended: PDWORD,
+        Extended: *mut _XAMTASKATTRIBUTES,
     ) -> HRESULT;
     pub fn XamAppAllocateInterappWorkspace(Size: ULONG, Workspace: *mut PVOID) -> LONG;
     pub fn XamAppGetInterappWorkspace(Workspace: *mut PVOID, Size: *mut ULONG);
@@ -13467,7 +13534,7 @@ unsafe extern "C" {
         SettingIdCount: DWORD,
         SettingIds: *const DWORD,
         BufferSize: PDWORD,
-        Buffer: PBYTE,
+        Buffer: *mut _XUSER_READ_PROFILE_SETTING_RESULT,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
     pub fn XamUserWriteProfileSettings(
@@ -13487,7 +13554,7 @@ unsafe extern "C" {
  HRESULT) with an Overlapped.*/
     pub fn XamUserFlushLogonQueue(Overlapped: PXOVERLAPPED) -> HRESULT;
     /// Returns nonzero when the profile of a user slot has an Xbox LIVE account.
-    pub fn XamUserIsOnlineEnabled(UserIndex: DWORD) -> BOOLEAN;
+    pub fn XamUserIsOnlineEnabled(UserIndex: DWORD) -> BOOL;
     pub fn XamUserGetCachedUserFlags(UserIndex: ULONG) -> ULONG;
     pub fn XamAreMixedAccountsSignedIn() -> BOOL;
     pub fn XamUserLogonEx(
@@ -13577,7 +13644,7 @@ unsafe extern "C" {
         Xuid: XUID,
         MountName: PCSTR,
         Flags: DWORD,
-        ContentData: PBYTE,
+        ContentData: *mut _XAM_PROFILE_CONTENT_DATA,
     ) -> DWORD;
     /// Unmounts a drive that XamProfileOpen mounted. Returns a Win32 error code.
     pub fn XamProfileClose(MountName: PCSTR) -> DWORD;
@@ -13666,7 +13733,7 @@ unsafe extern "C" {
  0x20000001 for its media enumerations. Returns a Win32 error code.*/
     pub fn XamCreateEnumeratorHandle(
         UserIndex: DWORD,
-        App: DWORD,
+        App: HANDLE,
         EnumerateMessage: DWORD,
         CloseMessage: DWORD,
         PrivateSize: DWORD,
@@ -13677,8 +13744,11 @@ unsafe extern "C" {
     /** Stores the object of the private block of an enumeration Handle at Object, with a reference
  the caller releases with ObDereferenceObject. The 2.0.6717 dashboard zeroes PrivateSize bytes
  from the object's +0x18, passes that address in its start request and does not read the
- result, so none is declared.*/
-    pub fn XamGetPrivateEnumStructureFromHandle(Handle: HANDLE, Object: *mut PVOID);
+ result.*/
+    pub fn XamGetPrivateEnumStructureFromHandle(
+        Handle: HANDLE,
+        Object: *mut *mut _XAMENUMERATOR,
+    ) -> DWORD;
     /** Reads the next records of an enumeration into Buffer. Stores the record count at Items when
  not NULL. Returns a Win32 error code: ERROR_NO_MORE_FILES after the last record, or
  ERROR_IO_PENDING with an Overlapped, which then holds the count in its length.*/
@@ -13691,10 +13761,10 @@ unsafe extern "C" {
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
     pub fn XamLoadSysApp(App: HANDLE, Wait: BOOL) -> LONG;
-    /** Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Unknown 1
+    /** Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Wait 1
  before a format, before it deletes the package named IptvClient, and in the IPTV client
- download (0x9228B9A0); the meaning of Unknown is not known and the result is not read.*/
-    pub fn XamUnloadSysApp(App: DWORD, Unknown: DWORD) -> DWORD;
+ download (0x9228B9A0), and does not read the result.*/
+    pub fn XamUnloadSysApp(App: HANDLE, Wait: BOOL) -> LONG;
     pub fn XamReloadSysApp(App: HANDLE, Wait: BOOL) -> LONG;
     pub fn XamAppLoadPass2SysApps(Wait: BOOL) -> LONG;
     pub fn XamProfileGetLiveLegalLocale(
@@ -13745,7 +13815,10 @@ unsafe extern "C" {
         Handle: PHANDLE,
     ) -> DWORD;
     /// Fills the 0x50-byte device record of DeviceId. Returns a Win32 error code.
-    pub fn XamContentGetDeviceData(DeviceId: DWORD, DeviceData: PBYTE) -> DWORD;
+    pub fn XamContentGetDeviceData(
+        DeviceId: DWORD,
+        DeviceData: *mut _XDEVICE_DATA,
+    ) -> DWORD;
     pub fn XamContentGetDeviceName(
         DeviceID: ULONG,
         Name: PWSTR,
@@ -13875,7 +13948,7 @@ unsafe extern "C" {
  (Flags 3) and passes 0 for Reserved and Size. Returns a Win32 error code.*/
     pub fn XamContentCreateInternal(
         RootName: PCSTR,
-        Content: PCBYTE,
+        Content: *const _XCONTENT_DATA_INTERNAL,
         Flags: DWORD,
         Disposition: PDWORD,
         LicenseMask: PDWORD,
@@ -13912,8 +13985,8 @@ unsafe extern "C" {
  Content to Attributes; +0x4 holds the creation FILETIME. Returns a Win32 error code,
  or ERROR_IO_PENDING with an Overlapped.*/
     pub fn XamContentGetAttributesInternal(
-        Content: PCBYTE,
-        Attributes: PBYTE,
+        Content: *const _XCONTENT_DATA_INTERNAL,
+        Attributes: *mut _WIN32_FILE_ATTRIBUTE_DATA,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
     pub fn XamContentOpenFileInternal(
@@ -14025,7 +14098,7 @@ unsafe extern "C" {
         MatchId: DWORD,
         Id: PDWORD,
         Parameter: PDWORD,
-    ) -> BOOLEAN;
+    ) -> BOOL;
     pub fn XNotifyPositionUI(Position: ULONG);
     pub fn XNotifyDelayUI(Delay: ULONG) -> ULONG;
     /** Sends the notification Id with Parameter to every listener. The 2.0.6717 dashboard
@@ -14047,7 +14120,7 @@ unsafe extern "C" {
     /// Creates a notification listener for the notification areas in Mask. Returns the listener handle.
     pub fn XamNotifyCreateListenerInternal(
         Mask: ULONGLONG,
-        IsSystem: DWORD,
+        IsSystem: BOOL,
         MaxVersion: DWORD,
     ) -> HANDLE;
     pub fn XNotifyUISetOptions(
@@ -14144,7 +14217,7 @@ unsafe extern "C" {
         Length: ULONG,
     ) -> ULONG;
     pub fn XamCacheFetchFile(
-        FileType: core::ffi::c_uint,
+        FileType: XAM_CACHE_FILE_TYPE,
         TitleId: ULONG,
         Id: ULONGLONG,
         Version: *mut ULONGLONG,
@@ -14158,7 +14231,7 @@ unsafe extern "C" {
     pub fn XamGetCachedTitleName(TitleId: DWORD, Buffer: PWSTR, Length: PDWORD) -> DWORD;
     /** Clears XAM's content and title caches. The 2.0.6717 dashboard passes zero during storage
  maintenance and ignores the result.*/
-    pub fn XamCacheReset(Flags: DWORD) -> DWORD;
+    pub fn XamCacheReset(FileType: XAM_CACHE_FILE_TYPE) -> BOOL;
     pub fn XamGetCachedGamerTag(
         Xuid: ULONGLONG,
         Name: *mut CHAR,
@@ -14423,7 +14496,7 @@ unsafe extern "C" {
         Unknown1: DWORD,
         Unknown2: DWORD,
         Unknown3: DWORD,
-        Unknown4: DWORD,
+        Unknown4: ULONGLONG,
         TitleId: DWORD,
     ) -> DWORD;
     pub fn XamShowMessageBox(
@@ -14434,7 +14507,7 @@ unsafe extern "C" {
         Buttons: *mut *const core::ffi::c_ushort,
         FocusButton: ULONG,
         Callback: ::core::option::Option<
-            unsafe extern "C" fn(arg1: core::ffi::c_int, arg2: *mut core::ffi::c_uint),
+            unsafe extern "C" fn(arg1: core::ffi::c_int, arg2: *mut XHUDOPENSTATE),
         >,
         Flags: ULONG,
     ) -> HRESULT;
@@ -14442,7 +14515,7 @@ unsafe extern "C" {
     /// Returns nonzero when the running system UI was opened by a title.
     pub fn XamIsSysUiInvokedByTitle() -> DWORD;
     /// Returns nonzero while a system UI is shown.
-    pub fn XamIsUIActive() -> BOOLEAN;
+    pub fn XamIsUIActive() -> BOOL;
     pub fn XamSysUiDisableAutoClose(Disable: BOOL);
     /** Opens an enumeration of the achievements of TitleId for UserIndex or Xuid (0 for the
  user). Stores the buffer size for Count records at BufferSize. Returns a Win32 error code.*/
@@ -14488,7 +14561,7 @@ unsafe extern "C" {
         Overlapped: *mut _XOVERLAPPED,
     ) -> ULONG;
     pub fn XamReadImage(
-        Type: core::ffi::c_uint,
+        Type: XTILETYPE,
         TitleId: ULONG,
         UserIndex: ULONG,
         ImageId: ULONGLONG,
@@ -14723,7 +14796,7 @@ unsafe extern "C" {
         dwUnknown2C: ULONG,
     ) -> ULONG;
     pub fn XamShowWordRegisterUI(dwUserIndex: ULONG) -> ULONG;
-    pub fn XamOverrideHudOpenType(OpenType: core::ffi::c_uint) -> HRESULT;
+    pub fn XamOverrideHudOpenType(OpenType: XHUDOPENSTATE) -> HRESULT;
     pub fn XamShowAchievementsUIEx(
         dwUserIndex: ULONG,
         dwTitleId: ULONG,
@@ -14826,8 +14899,8 @@ unsafe extern "C" {
         FileName: PCSTR,
         DesiredAccess: ACCESS_MASK,
         ShareMode: DWORD,
-        SecurityAttributes: PVOID,
-        CreationDisposition: CREATION_DISPOSITION,
+        SecurityAttributes: *mut _SECURITY_ATTRIBUTES,
+        CreationDisposition: DWORD,
         FlagsAndAttributes: DWORD,
         TemplateFile: HANDLE,
     ) -> HANDLE;
@@ -15793,8 +15866,8 @@ unsafe extern "C" {
     pub fn XamNetworkStorageDeleteCacheOnDevice(DeviceId: ULONG) -> LONG;
     pub fn XamNetworkStorageGetStatus(
         UserIndex: ULONG,
-        Configuration: *mut core::ffi::c_uint,
-        Status: *mut core::ffi::c_uint,
+        Configuration: *mut XNETWORKSTORAGE_CONFIGURATION,
+        Status: *mut XNETWORKSTORAGE_STATUS,
     ) -> LONG;
     pub fn XamNetworkStorageIsSupportedContentType(ContentType: ULONG) -> BOOL;
     pub fn XamNetworkStorageSetTestMock(Type: ULONG, Mock: PVOID);
@@ -15942,7 +16015,7 @@ unsafe extern "C" {
     pub fn XamShowAvatarMiniCreatorUI(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
     pub fn XamShowGoldUpgradeUI(
         dwUserIndex: ULONG,
-        eReason: core::ffi::c_uint,
+        eReason: XGOLDUPGRADE_REASON,
         dwTitleId: ULONG,
     ) -> ULONG;
     pub fn XamResumeUpdaterUI() -> ULONG;
@@ -16099,7 +16172,7 @@ unsafe extern "C" {
     pub fn XamDestroyGameTileCache(TileCache: HANDLE);
     pub fn XamReadGameTileImage(
         TileCache: PVOID,
-        Type: core::ffi::c_uint,
+        Type: XTILETYPE,
         TitleId: ULONG,
         UserIndex: ULONG,
         ImageId: ULONGLONG,
@@ -16219,7 +16292,7 @@ unsafe extern "C" {
     ) -> LONG;
     pub fn XamNuiCameraTiltSetCallback(Callback: PVOID) -> HRESULT;
     pub fn XamNuiHudIsEnabled() -> BOOL;
-    pub fn XamNuiCameraGetTiltControllerType() -> core::ffi::c_uint;
+    pub fn XamNuiCameraGetTiltControllerType() -> XAM_NUI_TILT_CONTROLLER;
     pub fn XamNuiCameraTiltGetStatus(Status: *mut _XAM_NUI_TILT_STATUS) -> LONG;
     pub fn XamNuiIdentityGetQualityFlags(
         TrackingId: ULONG,

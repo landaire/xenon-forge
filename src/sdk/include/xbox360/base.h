@@ -115,6 +115,8 @@ typedef ULONG SIZE_T, *PSIZE_T;
 typedef ULONG DWORD_PTR, *PDWORD_PTR;
 
 typedef UCHAR BOOLEAN, *PBOOLEAN;
+/* A truth value that the callee tests in the whole register. */
+typedef ULONG LOGICAL, *PLOGICAL;
 typedef int BOOL, *PBOOL;
 
 typedef LONG NTSTATUS;

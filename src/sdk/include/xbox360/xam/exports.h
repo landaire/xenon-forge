@@ -67,6 +67,7 @@ struct _NETWORKSTORAGE_GETTITLEPROPERTIES_RESULTS;
 struct _NUICAM_DEPTH_CALIBRATION;
 struct _OVERLAPPED;
 struct _PROFILEENUMRESULT;
+struct _SECURITY_ATTRIBUTES;
 struct _SGADDR;
 struct _TIME_ZONE_INFORMATION;
 struct _UPDATE_STATUS_CODE;
@@ -74,6 +75,7 @@ struct _WIN32_FILE_ATTRIBUTE_DATA;
 struct _WSABUF;
 struct _X509_CERTIFICATE;
 struct _XAMACCOUNTINFO;
+struct _XAMENUMERATOR;
 struct _XAMINSTRUMENTATION_FORMAT;
 struct _XAMP_XAUTH_SETTINGS;
 struct _XAMTASKATTRIBUTES;
@@ -99,6 +101,7 @@ struct _XAM_NUI_SKELETON_FRAME_SCORES;
 struct _XAM_NUI_TILT_STATUS;
 struct _XAM_PLAYTO_PLAYBACK_STATE;
 struct _XAM_PLAYTO_REQUEST;
+struct _XAM_PROFILE_CONTENT_DATA;
 struct _XAM_SOCIAL_NETWORK_POST;
 struct _XAM_USER_BALANCE_PARAMS;
 struct _XAM_USER_DEVICE_BINDING;
@@ -160,7 +163,7 @@ XBOX360_EXTERN_C_START
 /** Initializes Winsock. VersionRequested is MAKEWORD(major, minor). */
 XAM_IMPORT(0x001) INT NetDll_WSAStartup(XNCALLER Caller, WORD VersionRequested, PWSADATA Data);
 
-XAM_IMPORT(0x002) INT NetDll_WSACleanup(unsigned int Caller);
+XAM_IMPORT(0x002) INT NetDll_WSACleanup(XNCALLER Caller);
 
 /** Creates a socket. Returns the socket or INVALID_SOCKET. */
 XAM_IMPORT(0x003) SOCKET NetDll_socket(XNCALLER Caller, INT AddressFamily, INT Type, INT Protocol);
@@ -492,7 +495,7 @@ XAM_IMPORT(0x04E) INT NetDll_XNetGetOpt(
     XNCALLER Caller,
     DWORD OptionId,
     PBYTE Value,
-    PINT ValueLength);
+    PDWORD ValueLength);
 
 /** Writes a network stack option (XNET_OPTID_*). */
 XAM_IMPORT(0x04F) INT NetDll_XNetSetOpt(
@@ -507,7 +510,7 @@ XAM_IMPORT(0x04F) INT NetDll_XNetSetOpt(
  * more, with Version 0x2017F400, and treats the result as that of
  * NetDll_XNetStartup.
  */
-XAM_IMPORT(0x050) INT NetDll_XNetStartupVersion(
+XAM_IMPORT(0x050) INT NetDll_XNetStartupEx(
     XNCALLER Caller,
     const XNetStartupParams *Params,
     DWORD Version);
@@ -533,16 +536,14 @@ XAM_IMPORT(0x054) INT NetDll_XNetSetSystemLinkPort(unsigned int Caller, USHORT P
 #define XAM_ORDINAL_NetDll_XNetDnsReverseRelease 0x056
 
 /** Reads the saved network configuration, a 0x1EC-byte record, into Params. */
-XAM_IMPORT(0x065) HRESULT NetDll_XnpLoadConfigParams(XNCALLER Caller, PXNetConfigParams Params);
+XAM_IMPORT(0x065) VOID NetDll_XnpLoadConfigParams(XNCALLER Caller, PXNetConfigParams Params);
 
 /**
  * Saves the 0x1EC-byte network configuration record Params. Returns
  * E_PENDING while the save has not finished; the 2.0.6717 dashboard calls it
  * again until it does.
  */
-XAM_IMPORT(0x066) HRESULT NetDll_XnpSaveConfigParams(
-    XNCALLER Caller,
-    const XNetConfigParams *Params);
+XAM_IMPORT(0x066) INT NetDll_XnpSaveConfigParams(XNCALLER Caller, const XNetConfigParams *Params);
 
 XAM_IMPORT(0x067) INT NetDll_XnpConfigUPnP(unsigned int Caller, USHORT Port);
 
@@ -709,7 +710,7 @@ XAM_IMPORT(0x08B) INT NetDll_XnpToolSetCallbacks(
     ULONG Flags);
 
 XAM_IMPORT(0x08C) VOID NetDll_XnpToolIpProxyInject(
-    unsigned int Caller,
+    XNCALLER Caller,
     const struct _WSABUF *Buffers,
     UINT Count,
     ULONG Flags);
@@ -753,7 +754,7 @@ XAM_IMPORT(0x0C6) LONG XnpGetXwppMemoryLogSnapshot(
 XAM_IMPORT(0x0C9) BOOL NetDll_XHttpStartup(XNCALLER Caller, DWORD Reserved, DWORD Parameters);
 
 /** Shuts down the HTTP client. */
-XAM_IMPORT(0x0CA) BOOL NetDll_XHttpShutdown(XNCALLER Caller);
+XAM_IMPORT(0x0CA) VOID NetDll_XHttpShutdown(XNCALLER Caller);
 
 /** Opens an HTTP session. Returns the session handle or 0. */
 XAM_IMPORT(0x0CB) DWORD NetDll_XHttpOpen(
@@ -1177,7 +1178,7 @@ XAM_IMPORT(0x1A5) VOID XamLoaderLaunchTitleEx(PCSTR Path, PCSTR Second, PCSTR Th
  * Sets the launch data the next title reads with XamLoaderGetLaunchData. Returns a Win32
  * error code.
  */
-XAM_IMPORT(0x1A6) DWORD XamLoaderSetLaunchData(PCVOID Data, DWORD Size);
+XAM_IMPORT(0x1A6) DWORD XamLoaderSetLaunchData(PVOID Data, DWORD Size);
 
 /* No established prototype. */
 #define XAM_ORDINAL_XGetLaunchDataSize 0x1A7
@@ -1243,7 +1244,7 @@ XAM_IMPORT(0x1B9) ULONG XamInputSendStayAliveRequest(ULONG UserMask);
 XAM_IMPORT(0x1BA) ULONG XamInputGetUserVibrationLevel(ULONG UserIndex, PULONG VibrationLevel);
 
 /** Returns 1 when TitleId is a system title id. */
-XAM_IMPORT(0x1BB) BOOLEAN XamIsSystemTitleId(DWORD TitleId);
+XAM_IMPORT(0x1BB) BOOL XamIsSystemTitleId(DWORD TitleId);
 
 /* No established prototype. */
 #define XAM_ORDINAL_XamIsTitleTerminatePending 0x1BC
@@ -1371,10 +1372,10 @@ XAM_IMPORT(0x1E6) LONG XamUniSortCmpString(
  * 2.0.6717.0 takes a leading user index that it never reads, so a 6717 call passes Time
  * as Buffer to a current export.
  */
-XAM_IMPORT(0x1E7) VOID XamFormatTimeString(ULONGLONG Time, PWSTR Buffer, DWORD Length);
+XAM_IMPORT(0x1E7) HRESULT XamFormatTimeString(ULONGLONG Time, PWSTR Buffer, DWORD Length);
 
 /** Writes the date of the local FILETIME Time as XamFormatTimeString writes the time. */
-XAM_IMPORT(0x1E8) VOID XamFormatDateString(ULONGLONG Time, PWSTR Buffer, DWORD Length);
+XAM_IMPORT(0x1E8) HRESULT XamFormatDateString(ULONGLONG Time, PWSTR Buffer, DWORD Length);
 
 XAM_IMPORT(0x1E9) unsigned int XamGetLocaleDateFormat(ULONG Country);
 
@@ -1406,10 +1407,10 @@ XAM_IMPORT(0x1F3) VOID XamLoaderSetClearCache(ULONG ClearCache);
  * on Message.
  */
 XAM_IMPORT(0x1F4) HRESULT XMsgInProcessCall(
-    DWORD App,
+    HANDLE App,
     DWORD Message,
-    PDWORD Parameter1,
-    PDWORD Parameter2);
+    ULONG_PTR Parameter1,
+    ULONG_PTR Parameter2);
 
 XAM_IMPORT(0x1F5) LONG XMsgCompleteIORequest(
     struct _XOVERLAPPED *Overlapped,
@@ -1422,7 +1423,7 @@ XAM_IMPORT(0x1F5) LONG XMsgCompleteIORequest(
  * App 0xFE, Message 0x8000000D and no buffer.
  */
 XAM_IMPORT(0x1F6) HRESULT XMsgSystemProcessCall(
-    DWORD App,
+    HANDLE App,
     DWORD Message,
     PVOID Buffer,
     DWORD BufferLength);
@@ -1435,7 +1436,7 @@ XAM_IMPORT(0x1F6) HRESULT XMsgSystemProcessCall(
  * Overlapped.
  */
 XAM_IMPORT(0x1F7) HRESULT XMsgStartIORequest(
-    DWORD App,
+    HANDLE App,
     DWORD Message,
     PXOVERLAPPED Overlapped,
     PVOID Buffer,
@@ -1468,12 +1469,12 @@ XAM_IMPORT(0x1FB) DWORD XamGetOverlappedResult(PXOVERLAPPED Overlapped, PDWORD L
  * before it returns; the dashboard then also takes a nonzero thread error as failure.
  */
 XAM_IMPORT(0x1FC) HRESULT XMsgStartIORequestEx(
-    DWORD App,
+    HANDLE App,
     DWORD Message,
     PXOVERLAPPED Overlapped,
     PVOID Buffer,
     DWORD BufferLength,
-    PDWORD Extended);
+    struct _XAMTASKATTRIBUTES *Extended);
 
 XAM_IMPORT(0x1FD) LONG XamAppAllocateInterappWorkspace(ULONG Size, PVOID *Workspace);
 
@@ -1576,7 +1577,7 @@ XAM_IMPORT(0x219) DWORD XamUserReadProfileSettings(
     DWORD SettingIdCount,
     const DWORD *SettingIds,
     PDWORD BufferSize,
-    PBYTE Buffer,
+    struct _XUSER_READ_PROFILE_SETTING_RESULT *Buffer,
     PXOVERLAPPED Overlapped);
 
 XAM_IMPORT(0x21A) ULONG XamUserWriteProfileSettings(
@@ -1604,7 +1605,7 @@ XAM_IMPORT(0x21F) ULONG XamUserProfileSync(ULONG UserIndex, struct _XOVERLAPPED 
 XAM_IMPORT(0x220) HRESULT XamUserFlushLogonQueue(PXOVERLAPPED Overlapped);
 
 /** Returns nonzero when the profile of a user slot has an Xbox LIVE account. */
-XAM_IMPORT(0x221) BOOLEAN XamUserIsOnlineEnabled(DWORD UserIndex);
+XAM_IMPORT(0x221) BOOL XamUserIsOnlineEnabled(DWORD UserIndex);
 
 XAM_IMPORT(0x222) ULONG XamUserGetCachedUserFlags(ULONG UserIndex);
 
@@ -1713,7 +1714,11 @@ XAM_IMPORT(0x236) ULONG XamProfileRenameAccount(ULONGLONG Xuid, PCWSTR GamerTag)
  * (NUL-terminated ASCII, such as DASHUSER). The 2.0.6717 dashboard passes 0 and NULL
  * for Flags and ContentData. Returns a Win32 error code.
  */
-XAM_IMPORT(0x237) DWORD XamProfileOpen(XUID Xuid, PCSTR MountName, DWORD Flags, PBYTE ContentData);
+XAM_IMPORT(0x237) DWORD XamProfileOpen(
+    XUID Xuid,
+    PCSTR MountName,
+    DWORD Flags,
+    struct _XAM_PROFILE_CONTENT_DATA *ContentData);
 
 /** Unmounts a drive that XamProfileOpen mounted. Returns a Win32 error code. */
 XAM_IMPORT(0x238) DWORD XamProfileClose(PCSTR MountName);
@@ -1802,7 +1807,7 @@ XAM_IMPORT(0x24C) LONG XamUnregisterSysApp(
  */
 XAM_IMPORT(0x24E) DWORD XamCreateEnumeratorHandle(
     DWORD UserIndex,
-    DWORD App,
+    HANDLE App,
     DWORD EnumerateMessage,
     DWORD CloseMessage,
     DWORD PrivateSize,
@@ -1814,9 +1819,11 @@ XAM_IMPORT(0x24E) DWORD XamCreateEnumeratorHandle(
  * Stores the object of the private block of an enumeration Handle at Object, with a reference
  * the caller releases with ObDereferenceObject. The 2.0.6717 dashboard zeroes PrivateSize bytes
  * from the object's +0x18, passes that address in its start request and does not read the
- * result, so none is declared.
+ * result.
  */
-XAM_IMPORT(0x24F) VOID XamGetPrivateEnumStructureFromHandle(HANDLE Handle, PVOID *Object);
+XAM_IMPORT(0x24F) DWORD XamGetPrivateEnumStructureFromHandle(
+    HANDLE Handle,
+    struct _XAMENUMERATOR **Object);
 
 /**
  * Reads the next records of an enumeration into Buffer. Stores the record count at Items when
@@ -1834,11 +1841,11 @@ XAM_IMPORT(0x250) DWORD XamEnumerate(
 XAM_IMPORT(0x251) LONG XamLoadSysApp(HANDLE App, BOOL Wait);
 
 /**
- * Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Unknown 1
+ * Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Wait 1
  * before a format, before it deletes the package named IptvClient, and in the IPTV client
- * download (0x9228B9A0); the meaning of Unknown is not known and the result is not read.
+ * download (0x9228B9A0), and does not read the result.
  */
-XAM_IMPORT(0x252) DWORD XamUnloadSysApp(DWORD App, DWORD Unknown);
+XAM_IMPORT(0x252) LONG XamUnloadSysApp(HANDLE App, BOOL Wait);
 
 XAM_IMPORT(0x253) LONG XamReloadSysApp(HANDLE App, BOOL Wait);
 
@@ -1901,7 +1908,7 @@ XAM_IMPORT(0x25D) DWORD XamContentCreateDeviceEnumerator(
     PHANDLE Handle);
 
 /** Fills the 0x50-byte device record of DeviceId. Returns a Win32 error code. */
-XAM_IMPORT(0x25E) DWORD XamContentGetDeviceData(DWORD DeviceId, PBYTE DeviceData);
+XAM_IMPORT(0x25E) DWORD XamContentGetDeviceData(DWORD DeviceId, struct _XDEVICE_DATA *DeviceData);
 
 XAM_IMPORT(0x25F) ULONG XamContentGetDeviceName(ULONG DeviceID, PWSTR Name, ULONG NameLength);
 
@@ -2036,7 +2043,7 @@ XAM_IMPORT(0x270) DWORD XamContentDeleteInternal(PCBYTE Content, PXOVERLAPPED Ov
  */
 XAM_IMPORT(0x271) DWORD XamContentCreateInternal(
     PCSTR RootName,
-    PCBYTE Content,
+    const struct _XCONTENT_DATA_INTERNAL *Content,
     DWORD Flags,
     PDWORD Disposition,
     PDWORD LicenseMask,
@@ -2079,8 +2086,8 @@ XAM_IMPORT(0x276) DWORD XamContentResolveInternal(
  * or ERROR_IO_PENDING with an Overlapped.
  */
 XAM_IMPORT(0x277) DWORD XamContentGetAttributesInternal(
-    PCBYTE Content,
-    PBYTE Attributes,
+    const struct _XCONTENT_DATA_INTERNAL *Content,
+    struct _WIN32_FILE_ATTRIBUTE_DATA *Attributes,
     PXOVERLAPPED Overlapped);
 
 XAM_IMPORT(0x278) ULONG XamContentOpenFileInternal(
@@ -2195,11 +2202,7 @@ XAM_IMPORT(0x28A) HANDLE XamNotifyCreateListener(ULONGLONG Areas, ULONG Version)
  * A nonzero MatchId takes only notifications with that id.
  * Returns nonzero when a notification was taken.
  */
-XAM_IMPORT(0x28B) BOOLEAN XNotifyGetNext(
-    HANDLE Listener,
-    DWORD MatchId,
-    PDWORD Id,
-    PDWORD Parameter);
+XAM_IMPORT(0x28B) BOOL XNotifyGetNext(HANDLE Listener, DWORD MatchId, PDWORD Id, PDWORD Parameter);
 
 XAM_IMPORT(0x28C) VOID XNotifyPositionUI(ULONG Position);
 
@@ -2224,7 +2227,7 @@ XAM_IMPORT(0x290) LONG XNotifyQueueUI(
 /** Creates a notification listener for the notification areas in Mask. Returns the listener handle. */
 XAM_IMPORT(0x291) HANDLE XamNotifyCreateListenerInternal(
     ULONGLONG Mask,
-    DWORD IsSystem,
+    BOOL IsSystem,
     DWORD MaxVersion);
 
 XAM_IMPORT(0x292) VOID XNotifyUISetOptions(
@@ -2334,7 +2337,7 @@ XAM_IMPORT(0x2B2) ULONG XamCacheStoreFile(
     ULONG Length);
 
 XAM_IMPORT(0x2B3) ULONG XamCacheFetchFile(
-    unsigned int FileType,
+    XAM_CACHE_FILE_TYPE FileType,
     ULONG TitleId,
     ULONGLONG Id,
     ULONGLONG *Version,
@@ -2355,7 +2358,7 @@ XAM_IMPORT(0x2B6) DWORD XamGetCachedTitleName(DWORD TitleId, PWSTR Buffer, PDWOR
  * Clears XAM's content and title caches. The 2.0.6717 dashboard passes zero during storage
  * maintenance and ignores the result.
  */
-XAM_IMPORT(0x2B7) DWORD XamCacheReset(DWORD Flags);
+XAM_IMPORT(0x2B7) BOOL XamCacheReset(XAM_CACHE_FILE_TYPE FileType);
 
 XAM_IMPORT(0x2B8) ULONG XamGetCachedGamerTag(ULONGLONG Xuid, CHAR *Name, ULONG *Count);
 
@@ -2654,7 +2657,7 @@ XAM_IMPORT(0x2E8) DWORD XamShowMarketplaceUIEx(
     DWORD Unknown1,
     DWORD Unknown2,
     DWORD Unknown3,
-    DWORD Unknown4,
+    ULONGLONG Unknown4,
     DWORD TitleId);
 
 XAM_IMPORT(0x2E9) HRESULT XamShowMessageBox(
@@ -2664,7 +2667,7 @@ XAM_IMPORT(0x2E9) HRESULT XamShowMessageBox(
     ULONG ButtonCount,
     const unsigned short *Buttons[],
     ULONG FocusButton,
-    void (*Callback)(int, unsigned int *),
+    void (*Callback)(int, XHUDOPENSTATE *),
     ULONG Flags);
 
 XAM_IMPORT(0x2EA) BOOL XamIsSysUiInvokedByXenonButton(VOID);
@@ -2673,7 +2676,7 @@ XAM_IMPORT(0x2EA) BOOL XamIsSysUiInvokedByXenonButton(VOID);
 XAM_IMPORT(0x2EB) DWORD XamIsSysUiInvokedByTitle(VOID);
 
 /** Returns nonzero while a system UI is shown. */
-XAM_IMPORT(0x2EC) BOOLEAN XamIsUIActive(VOID);
+XAM_IMPORT(0x2EC) BOOL XamIsUIActive(VOID);
 
 XAM_IMPORT(0x2ED) VOID XamSysUiDisableAutoClose(BOOL Disable);
 
@@ -2727,7 +2730,7 @@ XAM_IMPORT(0x2F1) ULONG XamWriteTile(
     struct _XOVERLAPPED *Overlapped);
 
 XAM_IMPORT(0x2F2) HRESULT XamReadImage(
-    unsigned int Type,
+    XTILETYPE Type,
     ULONG TitleId,
     ULONG UserIndex,
     ULONGLONG ImageId,
@@ -3448,7 +3451,7 @@ XAM_IMPORT(0x3BF) ULONG XamShowJoinPartyUI(
 
 XAM_IMPORT(0x3C0) ULONG XamShowWordRegisterUI(ULONG dwUserIndex);
 
-XAM_IMPORT(0x3C1) HRESULT XamOverrideHudOpenType(unsigned int OpenType);
+XAM_IMPORT(0x3C1) HRESULT XamOverrideHudOpenType(XHUDOPENSTATE OpenType);
 
 XAM_IMPORT(0x3C2) ULONG XamShowAchievementsUIEx(
     ULONG dwUserIndex,
@@ -3804,8 +3807,8 @@ XAM_IMPORT(0x447) HANDLE CreateFileA(
     PCSTR FileName,
     ACCESS_MASK DesiredAccess,
     DWORD ShareMode,
-    PVOID SecurityAttributes,
-    CREATION_DISPOSITION CreationDisposition,
+    struct _SECURITY_ATTRIBUTES *SecurityAttributes,
+    DWORD CreationDisposition,
     DWORD FlagsAndAttributes,
     HANDLE TemplateFile);
 
@@ -5018,8 +5021,8 @@ XAM_IMPORT(0x617) LONG XamNetworkStorageDeleteCacheOnDevice(ULONG DeviceId);
 
 XAM_IMPORT(0x618) LONG XamNetworkStorageGetStatus(
     ULONG UserIndex,
-    unsigned int *Configuration,
-    unsigned int *Status);
+    XNETWORKSTORAGE_CONFIGURATION *Configuration,
+    XNETWORKSTORAGE_STATUS *Status);
 
 XAM_IMPORT(0x619) BOOL XamNetworkStorageIsSupportedContentType(ULONG ContentType);
 
@@ -5198,7 +5201,7 @@ XAM_IMPORT(0x6A4) ULONG XamShowAvatarMiniCreatorUI(ULONG dwUserIndex, ULONG dwFl
 
 XAM_IMPORT(0x6A5) ULONG XamShowGoldUpgradeUI(
     ULONG dwUserIndex,
-    unsigned int eReason,
+    XGOLDUPGRADE_REASON eReason,
     ULONG dwTitleId);
 
 XAM_IMPORT(0x6A6) ULONG XamResumeUpdaterUI(VOID);
@@ -5366,7 +5369,7 @@ XAM_IMPORT(0x804) VOID XamDestroyGameTileCache(HANDLE TileCache);
 
 XAM_IMPORT(0x805) HRESULT XamReadGameTileImage(
     PVOID TileCache,
-    unsigned int Type,
+    XTILETYPE Type,
     ULONG TitleId,
     ULONG UserIndex,
     ULONGLONG ImageId,
@@ -5653,7 +5656,7 @@ XAM_IMPORT(0x86D) HRESULT XamNuiCameraTiltSetCallback(PVOID Callback);
 
 XAM_IMPORT(0x86E) BOOL XamNuiHudIsEnabled(VOID);
 
-XAM_IMPORT(0x86F) unsigned int XamNuiCameraGetTiltControllerType(VOID);
+XAM_IMPORT(0x86F) XAM_NUI_TILT_CONTROLLER XamNuiCameraGetTiltControllerType(VOID);
 
 XAM_IMPORT(0x870) LONG XamNuiCameraTiltGetStatus(struct _XAM_NUI_TILT_STATUS *Status);
 

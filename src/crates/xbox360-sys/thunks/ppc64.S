@@ -384,7 +384,7 @@ xbox360_thunk NetDll_XNetReplaceKey, 0x01010051
 xbox360_thunk NetDll_XNetSetOpt, 0x0101004f
 xbox360_thunk NetDll_XNetSetSystemLinkPort, 0x01010054
 xbox360_thunk NetDll_XNetStartup, 0x01010033
-xbox360_thunk NetDll_XNetStartupVersion, 0x01010050
+xbox360_thunk NetDll_XNetStartupEx, 0x01010050
 xbox360_thunk NetDll_XNetTsAddrToInAddr, 0x0101003b
 xbox360_thunk NetDll_XNetUnregisterKey, 0x01010038
 xbox360_thunk NetDll_XNetXnAddrToInAddr, 0x01010039
@@ -607,7 +607,6 @@ xbox360_thunk RtlUpcaseUnicodeChar, 0x01000149
 xbox360_thunk RtlUpperChar, 0x0100014a
 xbox360_thunk RtlVirtualUnwind, 0x0100014b
 xbox360_thunk SataCdRomRecordReset, 0x010002c7
-xbox360_thunk SerenityDongleRequest, 0x01000382
 xbox360_thunk StfsControlDevice, 0x0100025a
 xbox360_thunk StfsCreateDevice, 0x01000259
 xbox360_thunk SvodCreateDevice, 0x010002cc

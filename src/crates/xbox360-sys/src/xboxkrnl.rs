@@ -510,7 +510,7 @@ import!(
 
 import!(
     /// Queues a deferred procedure call. True when it was queued.
-    pub KeInsertQueueDpc(dpc: *mut Kdpc, argument1: u32, argument2: u32) -> Boolean8
+    pub KeInsertQueueDpc(dpc: *mut Kdpc, argument1: u32, argument2: u32) -> Boolean
 );
 
 import!(
@@ -705,7 +705,7 @@ import!(
 
 import!(
     /// True when an address is mapped.
-    pub safe MmIsAddressValid(address: u32) -> Boolean8
+    pub safe MmIsAddressValid(address: u32) -> Boolean
 );
 
 import!(
@@ -1136,7 +1136,7 @@ import!(
 
 import!(
     /// Initializes a critical section with a spin count.
-    pub RtlInitializeCriticalSectionAndSpinCount(section: *mut RtlCriticalSection, spin_count: u32) -> NtStatus
+    pub RtlInitializeCriticalSectionAndSpinCount(section: *mut RtlCriticalSection, spin_count: u32) -> ()
 );
 
 import!(
@@ -1151,7 +1151,7 @@ import!(
 
 import!(
     /// Tries to enter a critical section. True when entered.
-    pub RtlTryEnterCriticalSection(section: *mut RtlCriticalSection) -> Boolean8
+    pub RtlTryEnterCriticalSection(section: *mut RtlCriticalSection) -> Boolean
 );
 
 import!(
@@ -1437,7 +1437,7 @@ import!(
 
 import!(
     /// Writes a video encoder register.
-    pub VdWriteDVERegisterUlong(register: u32, value: u32) -> u32
+    pub VdWriteDVERegisterUlong(register: u32, value: u32) -> ()
 );
 
 import!(
@@ -1467,7 +1467,7 @@ import!(
 
 import!(
     /// Sets the speaker configuration (the XConfig audio flags value).
-    pub XAudioSetSpeakerConfig(config: u32, reserved: u32) -> u32
+    pub XAudioSetSpeakerConfig(config: u32) -> u32
 );
 
 import!(

@@ -125,6 +125,13 @@ typedef enum _XINPUT_PAD_KEY {
     VK_PAD_LTHUMB_LEFT = 0x5823,
 } XINPUT_PAD_KEY;
 
+/* The tilt motor of the Kinect camera (XamNuiCameraGetTiltControllerType). */
+typedef enum _XAM_NUI_TILT_CONTROLLER {
+    XamNuiTiltControllerNone = 0,
+    XamNuiTiltControllerDetroit = 1,
+    XamNuiTiltControllerMca = 2,
+} XAM_NUI_TILT_CONTROLLER;
+
 XBOX360_EXTERN_C_END
 
 #endif

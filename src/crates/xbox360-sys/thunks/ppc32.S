@@ -239,7 +239,7 @@ xbox360_stub KeInsertDeviceQueue, 0x01000077
 xbox360_stub KeInsertHeadQueue, 0x01000078
 xbox360_stub KeInsertQueue, 0x01000079
 xbox360_stub KeInsertQueueApc, 0x0100007a
-xbox360_stub KeInsertQueueDpc, 0x0100007b, u8
+xbox360_stub KeInsertQueueDpc, 0x0100007b
 xbox360_stub KeIpiGenericCall, 0x0100007c
 xbox360_stub KeLeaveCriticalRegion, 0x0100007d
 xbox360_stub KeLockL2, 0x0100006b
@@ -371,7 +371,7 @@ xbox360_stub MmDoubleMapMemory, 0x0100001d
 xbox360_stub MmFreePhysicalMemory, 0x010000bd
 xbox360_stub MmGetPhysicalAddress, 0x010000be
 xbox360_stub MmGetPoolPagesType, 0x0100030a
-xbox360_stub MmIsAddressValid, 0x010000bf, u8
+xbox360_stub MmIsAddressValid, 0x010000bf
 xbox360_stub MmLockAndMapSegmentArray, 0x010000c0
 xbox360_stub MmLockUnlockBufferPages, 0x010000c1
 xbox360_stub MmMapIoSpace, 0x010000c2
@@ -574,7 +574,7 @@ xbox360_stub NetDll_XNetReplaceKey, 0x01010051
 xbox360_stub NetDll_XNetSetOpt, 0x0101004f
 xbox360_stub NetDll_XNetSetSystemLinkPort, 0x01010054
 xbox360_stub NetDll_XNetStartup, 0x01010033
-xbox360_stub NetDll_XNetStartupVersion, 0x01010050
+xbox360_stub NetDll_XNetStartupEx, 0x01010050
 xbox360_stub NetDll_XNetTsAddrToInAddr, 0x0101003b
 xbox360_stub NetDll_XNetUnregisterKey, 0x01010038
 xbox360_stub NetDll_XNetXnAddrToInAddr, 0x01010039
@@ -825,7 +825,7 @@ xbox360_stub RtlRip, 0x01000138
 xbox360_stub RtlSetVectoredExceptionHandler, 0x0100036d
 xbox360_stub RtlTimeFieldsToTime, 0x0100013f, u8
 xbox360_stub RtlTimeToTimeFields, 0x01000140
-xbox360_stub RtlTryEnterCriticalSection, 0x01000141, u8
+xbox360_stub RtlTryEnterCriticalSection, 0x01000141
 xbox360_stub RtlUnicodeStringToAnsiString, 0x01000142
 xbox360_stub RtlUnicodeToMultiByteN, 0x01000143
 xbox360_stub RtlUnicodeToMultiByteSize, 0x01000144
@@ -837,7 +837,6 @@ xbox360_stub RtlUpcaseUnicodeChar, 0x01000149
 xbox360_stub RtlUpperChar, 0x0100014a
 xbox360_stub RtlVirtualUnwind, 0x0100014b
 xbox360_stub SataCdRomRecordReset, 0x010002c7
-xbox360_stub SerenityDongleRequest, 0x01000382
 xbox360_stub StfsControlDevice, 0x0100025a
 xbox360_stub StfsCreateDevice, 0x01000259
 xbox360_stub SvodCreateDevice, 0x010002cc
@@ -1236,7 +1235,7 @@ xbox360_stub XNetLogonTaskContinue, 0x01010131
 xbox360_stub XNetLogonTaskStart, 0x0101012f
 xbox360_stub XNotifyBroadcast, 0x0101028e
 xbox360_stub XNotifyDelayUI, 0x0101028d
-xbox360_stub XNotifyGetNext, 0x0101028b, u8
+xbox360_stub XNotifyGetNext, 0x0101028b
 xbox360_stub XNotifyPositionUI, 0x0101028c
 
 .ifndef XNotifyQueueUI
@@ -2014,8 +2013,8 @@ xbox360_stub XamIsSecurityViolationDetected, 0x01010af1
 xbox360_stub XamIsSysUiInvokedByTitle, 0x010102eb
 xbox360_stub XamIsSysUiInvokedByXenonButton, 0x010102ea
 xbox360_stub XamIsSystemExperienceTitleId, 0x01010b1a
-xbox360_stub XamIsSystemTitleId, 0x010101bb, u8
-xbox360_stub XamIsUIActive, 0x010102ec, u8
+xbox360_stub XamIsSystemTitleId, 0x010101bb
+xbox360_stub XamIsUIActive, 0x010102ec
 xbox360_stub XamIsUserUsingMetricSystem, 0x010104f1
 xbox360_stub XamIsXbox1TitleId, 0x010101bf, u8
 xbox360_stub XamKinectGetHardwareType, 0x010108e3
@@ -3137,15 +3136,16 @@ xbox360_stub XamShowMarketplacePurchaseOrderUIEx, 0x01010b3e
 	stw 7, 0x20(1)
 	stw 8, 0x24(1)
 	stw 9, 0x28(1)
-	stw 10, 0x2c(1)
 	lwz 5, 0x1c(1)
 	lwz 11, 0x18(1)
 	rldimi 5, 11, 32, 0
 	lwz 6, 0x20(1)
 	lwz 7, 0x24(1)
 	lwz 8, 0x28(1)
-	lwz 9, 0x2c(1)
-	lwz 10, 0x58(1)
+	lwz 9, 0x5c(1)
+	lwz 11, 0x58(1)
+	rldimi 9, 11, 32, 0
+	lwz 10, 0x60(1)
 	xbox360_call XamShowMarketplaceUIEx
 	xbox360_return 0x50
 	xbox360_end XamShowMarketplaceUIEx, 0x010102e8
@@ -3782,7 +3782,7 @@ xbox360_stub XamUserGetXUIDForTFA, 0x01010b48
 
 xbox360_stub XamUserIsGuest, 0x0101021e
 xbox360_stub XamUserIsLogonPreviewModeEnabled, 0x0101061d
-xbox360_stub XamUserIsOnlineEnabled, 0x01010221, u8
+xbox360_stub XamUserIsOnlineEnabled, 0x01010221
 xbox360_stub XamUserIsParentalControlled, 0x01010256
 xbox360_stub XamUserIsPartial, 0x01010228
 xbox360_stub XamUserIsPartialProfile, 0x01010aea

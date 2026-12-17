@@ -24,6 +24,22 @@ typedef enum _NIC_FRAME_CLASS {
     NicFrameClassCount
 } NIC_FRAME_CLASS;
 
+/* Authentication of a wireless network (WifiChooseAuthenCipherSetFromBSSID). */
+typedef enum _WIFI_AUTHENTICATION_MODE {
+    WifiAuthenticationOpen = 0,
+    WifiAuthenticationWep = 1,
+    WifiAuthenticationWpaPsk = 2,
+    WifiAuthenticationWpa2Psk = 3,
+    WifiAuthenticationUnsupported = 4,
+} WIFI_AUTHENTICATION_MODE;
+
+/* Wireless frequency band. */
+typedef enum _WIFI_BAND {
+    WifiBand2GHz = 0,
+    WifiBand5GHz = 1,
+    WifiBandAny = 3,
+} WIFI_BAND;
+
 /*
  * Counters of one device; NicGetStats adds them over the devices of a mask.
  * The structure is 4-byte packed.

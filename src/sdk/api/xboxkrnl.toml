@@ -106,7 +106,7 @@ returns = "NTSTATUS"
 params = [
     "PHANDLE ThreadHandle",
     "SIZE_T StackSize",
-    "PULONG ThreadId",
+    "PHANDLE ThreadId",
     "PKSYSTEM_ROUTINE SystemRoutine",
     "PKSTART_ROUTINE StartRoutine",
     "PVOID StartContext",
@@ -164,7 +164,7 @@ doc = """
 Registers a thread creation and deletion callback when Register is true
 and removes it otherwise. Registration must stay valid while registered."""
 returns = "VOID"
-params = ["PEX_THREAD_REGISTRATION Registration", "BOOLEAN Register"]
+params = ["PEX_THREAD_REGISTRATION Registration", "LOGICAL Register"]
 
 [[export]]
 ordinal = 0x015
@@ -173,7 +173,7 @@ doc = """
 Registers a title termination callback when Register is true and removes
 it otherwise. Registration must stay valid while registered."""
 returns = "VOID"
-params = ["PEX_TITLE_TERMINATE_REGISTRATION Registration", "BOOLEAN Register"]
+params = ["PEX_TITLE_TERMINATE_REGISTRATION Registration", "LOGICAL Register"]
 
 [[export]]
 ordinal = 0x016
@@ -191,7 +191,7 @@ ordinal = 0x018
 name = "ExSetXConfigSetting"
 doc = "Writes a configuration setting from Buffer."
 returns = "NTSTATUS"
-params = ["USHORT Category", "USHORT Setting", "PVOID Buffer", "USHORT BufferSize"]
+params = ["SHORT Category", "SHORT Setting", "PVOID Buffer", "SHORT BufferSize"]
 
 [[export]]
 ordinal = 0x019
@@ -241,14 +241,14 @@ ordinal = 0x020
 name = "FscGetCacheElementCount"
 doc = "Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value."
 returns = "ULONG"
-params = ["ULONG ProcessType"]
+params = ["KPROCESS_TYPE ProcessType"]
 
 [[export]]
 ordinal = 0x021
 name = "FscSetCacheElementCount"
 doc = "Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value."
 returns = "NTSTATUS"
-params = ["ULONG ProcessType", "ULONG ElementCount"]
+params = ["KPROCESS_TYPE ProcessType", "ULONG ElementCount"]
 
 [[export]]
 ordinal = 0x022
@@ -298,7 +298,7 @@ Registers a system management controller event callback when Register
 is true and removes it otherwise. Registration must stay valid while
 registered."""
 returns = "VOID"
-params = ["PHAL_SMC_REGISTRATION Registration", "BOOLEAN Register"]
+params = ["PHAL_SMC_REGISTRATION Registration", "LOGICAL Register"]
 
 [[export]]
 ordinal = 0x028
@@ -874,7 +874,7 @@ params = [
     "void (*ServiceRoutine)(struct _KINTERRUPT *, void *)",
     "PVOID ServiceContext",
     "UCHAR BusIrql",
-    "unsigned int InterruptMode",
+    "KINTERRUPT_MODE InterruptMode",
     "KAFFINITY TargetProcessors",
 ]
 
@@ -904,7 +904,7 @@ doc = """
 Initializes a timer object for processes of ProcessType. Stock XBDM
 passes PROCESS_TYPE_SYSTEM for its capture timer."""
 returns = "VOID"
-params = ["PKTIMER Timer", "TIMER_TYPE Type", "UCHAR ProcessType"]
+params = ["PKTIMER Timer", "TIMER_TYPE Type", "KPROCESS_TYPE ProcessType"]
 
 [[export]]
 ordinal = 0x076
@@ -949,7 +949,7 @@ params = [
 ordinal = 0x07B
 name = "KeInsertQueueDpc"
 doc = "Queues a deferred procedure call. True when it was queued."
-returns = "BOOLEAN"
+returns = "LOGICAL"
 params = ["PKDPC Dpc", "PVOID SystemArgument1", "PVOID SystemArgument2"]
 
 [[export]]
@@ -1421,7 +1421,7 @@ params = ["PVOID BaseAddress"]
 ordinal = 0x0BF
 name = "MmIsAddressValid"
 doc = "True when an address is mapped."
-returns = "BOOLEAN"
+returns = "LOGICAL"
 params = ["PVOID VirtualAddress"]
 
 [[export]]
@@ -1568,7 +1568,7 @@ params = [
     "PLARGE_INTEGER AllocationSize",
     "ULONG FileAttributes",
     "ULONG ShareAccess",
-    "CREATE_DISPOSITION CreateDisposition",
+    "ULONG CreateDisposition",
     "ULONG CreateOptions",
 ]
 
@@ -1735,7 +1735,7 @@ params = [
     "PVOID FileInformation",
     "ULONG Length",
     "POBJECT_STRING FileName",
-    "BOOLEAN RestartScan",
+    "LOGICAL RestartScan",
 ]
 
 [[export]]
@@ -1991,7 +1991,7 @@ doc = "Waits on several handles."
 returns = "NTSTATUS"
 params = [
     "ULONG Count",
-    "const HANDLE *Handles",
+    "HANDLE *Handles",
     "WAIT_TYPE WaitType",
     "KPROCESSOR_MODE WaitMode",
     "BOOLEAN Alertable",
@@ -2356,7 +2356,7 @@ ordinal = 0x12B
 name = "RtlImageXexHeaderField"
 doc = "Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key."
 returns = "PVOID"
-params = ["PVOID XexHeaderBase", "ULONG Key"]
+params = ["struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Key"]
 
 [[export]]
 ordinal = 0x12C
@@ -2381,7 +2381,7 @@ params = ["PRTL_CRITICAL_SECTION CriticalSection"]
 ordinal = 0x12F
 name = "RtlInitializeCriticalSectionAndSpinCount"
 doc = "Initializes a critical section with a spin count."
-returns = "NTSTATUS"
+returns = "VOID"
 params = ["PRTL_CRITICAL_SECTION CriticalSection", "ULONG SpinCount"]
 
 [[export]]
@@ -2504,7 +2504,7 @@ params = ["const LARGE_INTEGER *Time", "struct _TIME_FIELDS *TimeFields"]
 ordinal = 0x141
 name = "RtlTryEnterCriticalSection"
 doc = "Tries to enter a critical section. True when entered."
-returns = "BOOLEAN"
+returns = "LOGICAL"
 params = ["PRTL_CRITICAL_SECTION CriticalSection"]
 
 [[export]]
@@ -3365,7 +3365,7 @@ returns = "PVOID"
 params = [
     "PVOID Base",
     "BOOLEAN MappedAsImage",
-    "IMAGE_DIRECTORY_ENTRY DirectoryEntry",
+    "USHORT DirectoryEntry",
     "PULONG Size",
 ]
 
@@ -3781,7 +3781,7 @@ name = "XexRegisterLoader_479"
 ordinal = 0x1E0
 name = "VdWriteDVERegisterUlong"
 doc = "Writes a video encoder register."
-returns = "ULONG"
+returns = "VOID"
 params = ["ULONG Register", "ULONG Value"]
 
 [[export]]
@@ -3905,7 +3905,7 @@ ordinal = 0x1F3
 name = "XAudioRegisterRenderDriverClient"
 doc = "Registers an audio render client. The client handle is stored at Client."
 returns = "HRESULT"
-params = ["const XAUDIORENDERDRVCLIENT *ClientData", "PVOID *Client"]
+params = ["XAUDIORENDERDRVCLIENT *ClientData", "PVOID *Client"]
 
 [[export]]
 ordinal = 0x1F4
@@ -3987,7 +3987,7 @@ ordinal = 0x200
 name = "XAudioSetSpeakerConfig"
 doc = "Sets the speaker configuration (the XConfig audio flags value)."
 returns = "HRESULT"
-params = ["ULONG SpeakerConfig", "ULONG Reserved"]
+params = ["ULONG SpeakerConfig"]
 
 [[export]]
 ordinal = 0x201
@@ -4338,7 +4338,7 @@ ordinal = 0x22A
 name = "XMASetOutputBufferReadOffset"
 doc = "Sets the output ring read offset in 256-byte blocks."
 returns = "VOID"
-params = ["PXMA_CONTEXT_DATA Context", "DWORD Offset"]
+params = ["PXMA_CONTEXT_DATA Context", "BYTE Offset"]
 
 [[export]]
 ordinal = 0x22B
@@ -5748,7 +5748,7 @@ params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context", "const UCHAR *Bssid"]
 [[export]]
 ordinal = 0x2FC
 name = "WifiChooseAuthenCipherSetFromBSSID"
-returns = "unsigned int"
+returns = "WIFI_AUTHENTICATION_MODE"
 params = ["struct _WIFI_BSS_DESCRIPTION *Bss", "struct _WIFI_CIPHER_SET *CipherSet"]
 
 [[export]]
@@ -5817,13 +5817,13 @@ params = ["USHORT GameRegion", "ULONG Language", "UCHAR Country"]
 ordinal = 0x308
 name = "WifiSelectAdHocChannel"
 returns = "ULONG"
-params = ["LONG RegulatoryDomain", "unsigned int Band"]
+params = ["LONG RegulatoryDomain", "WIFI_BAND Band"]
 
 [[export]]
 ordinal = 0x309
 name = "WifiChannelToFrequency"
 returns = "ULONG"
-params = ["unsigned int Band", "ULONG Channel"]
+params = ["WIFI_BAND Band", "ULONG Channel"]
 
 [[export]]
 ordinal = 0x30A
@@ -5865,10 +5865,10 @@ expansion's."""
 returns = "NTSTATUS"
 params = [
     "ULONG ExpansionId",
-    "ULONG_PTR Argument1",
-    "ULONG_PTR Argument2",
-    "ULONG_PTR Argument3",
-    "ULONG_PTR Argument4",
+    "LONG_PTR Argument1",
+    "LONG_PTR Argument2",
+    "LONG_PTR Argument3",
+    "LONG_PTR Argument4",
 ]
 
 [[export]]
@@ -6645,17 +6645,11 @@ params = [
 ordinal = 0x380
 name = "KeSetPageRelocationCallback"
 returns = "VOID"
-params = ["void (*Callback)(void *, unsigned long, unsigned int, long *)"]
+params = ["void (*Callback)(void *, unsigned long, KPAGE_RELOCATION_PHASE, long *)"]
 
 [[export]]
 ordinal = 0x381
 name = "XexRegisterUsermodeModule"
-
-[[export]]
-ordinal = 0x382
-name = "SerenityDongleRequest"
-returns = "NTSTATUS"
-params = ["struct _SERENITY_REQUEST *Request"]
 
 [[export]]
 ordinal = 0x383
@@ -6774,7 +6768,7 @@ returns = "LONG"
 params = [
     "PCBYTE pbKey",
     "DWORD cbKey",
-    "unsigned int Direction",
+    "XECRYPT_AESGCM_DIRECTION Direction",
     "struct _XECRYPT_AESGCM_STATE *pGcmState",
 ]
 
@@ -6784,7 +6778,7 @@ name = "XeCryptAesGcmUpdate"
 returns = "LONG"
 params = [
     "struct _XECRYPT_AESGCM_STATE *pGcmState",
-    "unsigned int Stage",
+    "XECRYPT_AESGCM_STAGE Stage",
     "PCBYTE pbInp",
     "QWORD cbInp",
     "PBYTE pbOut",

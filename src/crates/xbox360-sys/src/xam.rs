@@ -292,7 +292,7 @@ import!(
     /// calls it in place of `NetDll_XNetStartup` when `XamGetSystemVersion`
     /// is 0x200A3200 or more, with `version` 0x2017F400, and treats the
     /// result as that of `NetDll_XNetStartup`.
-    pub NetDll_XNetStartupVersion(caller: XnCaller, params: *const XnetStartupParams, version: u32) -> i32
+    pub NetDll_XNetStartupEx(caller: XnCaller, params: *const XnetStartupParams, version: u32) -> i32
 );
 
 import!(
@@ -337,7 +337,7 @@ import!(
 
 import!(
     /// Reads the saved network configuration, a 0x1EC-byte record, into `params`.
-    pub NetDll_XnpLoadConfigParams(caller: XnCaller, params: *mut u8) -> Hresult
+    pub NetDll_XnpLoadConfigParams(caller: XnCaller, params: *mut u8) -> ()
 );
 
 import!(
@@ -408,7 +408,7 @@ import!(
 
 import!(
     /// Shuts down the HTTP client.
-    pub NetDll_XHttpShutdown(caller: XnCaller) -> u32
+    pub NetDll_XHttpShutdown(caller: XnCaller) -> ()
 );
 
 import!(
@@ -1155,7 +1155,7 @@ import!(
         unknown1: u32,
         unknown2: u32,
         unknown3: u32,
-        unknown4: u32,
+        unknown4: u64,
         title: u32,
     ) -> Win32ErrorCode
 );
@@ -1437,13 +1437,13 @@ import!(
     /// units. System software 2.0.16547.0 and 2.0.17559.0 take these three arguments.
     /// 2.0.6717.0 takes a leading user index that it never reads.
     /// The export takes `time` in one register.
-    pub XamFormatTimeString(time: u64, buffer: *mut u16, length: u32) -> ()
+    pub XamFormatTimeString(time: u64, buffer: *mut u16, length: u32) -> Hresult
 );
 
 import!(
     /// Writes the date of the local `FILETIME` `time` as [`XamFormatTimeString`] writes the
     /// time.
-    pub XamFormatDateString(time: u64, buffer: *mut u16, length: u32) -> ()
+    pub XamFormatDateString(time: u64, buffer: *mut u16, length: u32) -> Hresult
 );
 
 import!(
@@ -1489,8 +1489,8 @@ import!(
     /// Stores the object of the private block of an enumeration `handle` at `object`, with a
     /// reference the caller releases with `ObDereferenceObject`. The 2.0.6717 dashboard zeroes
     /// `private_size` bytes from the object's +0x18, passes that address in its start request and
-    /// does not read the result, so none is declared.
-    pub XamGetPrivateEnumStructureFromHandle(handle: Handle, object: *mut *mut u8) -> ()
+    /// does not read the result.
+    pub XamGetPrivateEnumStructureFromHandle(handle: Handle, object: *mut *mut u8) -> u32
 );
 
 import!(

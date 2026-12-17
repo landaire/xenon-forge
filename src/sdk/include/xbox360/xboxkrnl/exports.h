@@ -62,7 +62,6 @@ struct _RAW_DUMP_INFO;
 struct _RGC_BIND_INFO;
 struct _RMC_REQUEST;
 struct _SEMAPHORE_BASIC_INFORMATION;
-struct _SERENITY_REQUEST;
 struct _SHARE_ACCESS;
 struct _STF_CREATE_PACKET;
 struct _SVOD_CREATE_PACKET;
@@ -177,7 +176,7 @@ XBOXKRNL_IMPORT(0x00C) extern unsigned short *__imp_ExConsoleGameRegion;
 XBOXKRNL_IMPORT(0x00D) NTSTATUS ExCreateThread(
     PHANDLE ThreadHandle,
     SIZE_T StackSize,
-    PULONG ThreadId,
+    PHANDLE ThreadId,
     PKSYSTEM_ROUTINE SystemRoutine,
     PKSTART_ROUTINE StartRoutine,
     PVOID StartContext,
@@ -213,7 +212,7 @@ XBOXKRNL_IMPORT(0x013) SIZE_T ExQueryPoolBlockSize(PVOID PoolBlock);
  */
 XBOXKRNL_IMPORT(0x014) VOID ExRegisterThreadNotification(
     PEX_THREAD_REGISTRATION Registration,
-    BOOLEAN Register);
+    LOGICAL Register);
 
 /**
  * Registers a title termination callback when Register is true and removes
@@ -221,7 +220,7 @@ XBOXKRNL_IMPORT(0x014) VOID ExRegisterThreadNotification(
  */
 XBOXKRNL_IMPORT(0x015) VOID ExRegisterTitleTerminateNotification(
     PEX_TITLE_TERMINATE_REGISTRATION Registration,
-    BOOLEAN Register);
+    LOGICAL Register);
 
 XBOXKRNL_IMPORT(0x016) VOID ExReleaseReadWriteLock(struct _ERWLOCK *ReadWriteLock);
 
@@ -230,10 +229,10 @@ XBOXKRNL_IMPORT(0x017) extern OBJECT_TYPE *__imp_ExSemaphoreObjectType;
 
 /** Writes a configuration setting from Buffer. */
 XBOXKRNL_IMPORT(0x018) NTSTATUS ExSetXConfigSetting(
-    USHORT Category,
-    USHORT Setting,
+    SHORT Category,
+    SHORT Setting,
     PVOID Buffer,
-    USHORT BufferSize);
+    SHORT BufferSize);
 
 /** Ends the current thread with ExitStatus without unwinding its stack. */
 XBOXKRNL_IMPORT(0x019) DECLSPEC_NORETURN VOID ExTerminateThread(NTSTATUS ExitStatus);
@@ -259,10 +258,12 @@ XBOXKRNL_IMPORT(0x01F) NTSTATUS XeKeysGetConsoleCertificate(
     struct _XE_CONSOLE_CERTIFICATE *Certificate);
 
 /** Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value. */
-XBOXKRNL_IMPORT(0x020) ULONG FscGetCacheElementCount(ULONG ProcessType);
+XBOXKRNL_IMPORT(0x020) ULONG FscGetCacheElementCount(KPROCESS_TYPE ProcessType);
 
 /** Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value. */
-XBOXKRNL_IMPORT(0x021) NTSTATUS FscSetCacheElementCount(ULONG ProcessType, ULONG ElementCount);
+XBOXKRNL_IMPORT(0x021) NTSTATUS FscSetCacheElementCount(
+    KPROCESS_TYPE ProcessType,
+    ULONG ElementCount);
 
 /** Returns the AV pack value the hardware reports. */
 XBOXKRNL_IMPORT(0x022) ULONG HalGetCurrentAVPack(VOID);
@@ -292,7 +293,7 @@ XBOXKRNL_IMPORT(0x026) VOID HalRegisterPowerDownNotification(
  */
 XBOXKRNL_IMPORT(0x027) VOID HalRegisterSMCNotification(
     PHAL_SMC_REGISTRATION Registration,
-    BOOLEAN Register);
+    LOGICAL Register);
 
 /**
  * Restarts or shuts down the console. Stock XBDM code continues after the
@@ -589,7 +590,7 @@ XBOXKRNL_IMPORT(0x071) VOID KeInitializeInterrupt(
     void (*ServiceRoutine)(struct _KINTERRUPT *, void *),
     PVOID ServiceContext,
     UCHAR BusIrql,
-    unsigned int InterruptMode,
+    KINTERRUPT_MODE InterruptMode,
     KAFFINITY TargetProcessors);
 
 XBOXKRNL_IMPORT(0x072) VOID KeInitializeMutant(struct _KMUTANT *Mutant, BOOLEAN InitialOwner);
@@ -603,7 +604,10 @@ XBOXKRNL_IMPORT(0x074) VOID KeInitializeSemaphore(PKSEMAPHORE Semaphore, LONG Co
  * Initializes a timer object for processes of ProcessType. Stock XBDM
  * passes PROCESS_TYPE_SYSTEM for its capture timer.
  */
-XBOXKRNL_IMPORT(0x075) VOID KeInitializeTimerEx(PKTIMER Timer, TIMER_TYPE Type, UCHAR ProcessType);
+XBOXKRNL_IMPORT(0x075) VOID KeInitializeTimerEx(
+    PKTIMER Timer,
+    TIMER_TYPE Type,
+    KPROCESS_TYPE ProcessType);
 
 XBOXKRNL_IMPORT(0x076) unsigned long KeInsertByKeyDeviceQueue(
     struct _KDEVICE_QUEUE *DeviceQueue,
@@ -625,7 +629,7 @@ XBOXKRNL_IMPORT(0x07A) unsigned long KeInsertQueueApc(
     KPRIORITY Increment);
 
 /** Queues a deferred procedure call. True when it was queued. */
-XBOXKRNL_IMPORT(0x07B) BOOLEAN KeInsertQueueDpc(
+XBOXKRNL_IMPORT(0x07B) LOGICAL KeInsertQueueDpc(
     PKDPC Dpc,
     PVOID SystemArgument1,
     PVOID SystemArgument2);
@@ -882,7 +886,7 @@ XBOXKRNL_IMPORT(0x0BD) VOID MmFreePhysicalMemory(LONG MemoryRegionType, PVOID Ba
 XBOXKRNL_IMPORT(0x0BE) ULONG MmGetPhysicalAddress(PVOID BaseAddress);
 
 /** True when an address is mapped. */
-XBOXKRNL_IMPORT(0x0BF) BOOLEAN MmIsAddressValid(PVOID VirtualAddress);
+XBOXKRNL_IMPORT(0x0BF) LOGICAL MmIsAddressValid(PVOID VirtualAddress);
 
 XBOXKRNL_IMPORT(0x0C0) PVOID MmLockAndMapSegmentArray(
     LONG MemoryRegionType,
@@ -963,7 +967,7 @@ XBOXKRNL_IMPORT(0x0D2) NTSTATUS NtCreateFile(
     PLARGE_INTEGER AllocationSize,
     ULONG FileAttributes,
     ULONG ShareAccess,
-    CREATE_DISPOSITION CreateDisposition,
+    ULONG CreateDisposition,
     ULONG CreateOptions);
 
 XBOXKRNL_IMPORT(0x0D3) NTSTATUS NtCreateIoCompletion(
@@ -1073,7 +1077,7 @@ XBOXKRNL_IMPORT(0x0E4) NTSTATUS NtQueryDirectoryFile(
     PVOID FileInformation,
     ULONG Length,
     POBJECT_STRING FileName,
-    BOOLEAN RestartScan);
+    LOGICAL RestartScan);
 
 /** Reads one entry of an object directory. Context holds the enumeration position. */
 XBOXKRNL_IMPORT(0x0E5) NTSTATUS NtQueryDirectoryObject(
@@ -1230,7 +1234,7 @@ XBOXKRNL_IMPORT(0x0FD) NTSTATUS NtWaitForSingleObjectEx(
 /** Waits on several handles. */
 XBOXKRNL_IMPORT(0x0FE) NTSTATUS NtWaitForMultipleObjectsEx(
     ULONG Count,
-    const HANDLE *Handles,
+    HANDLE *Handles,
     WAIT_TYPE WaitType,
     KPROCESSOR_MODE WaitMode,
     BOOLEAN Alertable,
@@ -1432,7 +1436,7 @@ XBOXKRNL_IMPORT(0x129) VOID RtlGetCallersAddress(PVOID *CallersAddress, PVOID *C
 XBOXKRNL_IMPORT(0x12A) VOID RtlGetStackLimits(PULONG_PTR StackLimit, PULONG_PTR StackBase);
 
 /** Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key. */
-XBOXKRNL_IMPORT(0x12B) PVOID RtlImageXexHeaderField(PVOID XexHeaderBase, ULONG Key);
+XBOXKRNL_IMPORT(0x12B) PVOID RtlImageXexHeaderField(struct _IMAGE_XEX_HEADER *XexHeader, ULONG Key);
 
 XBOXKRNL_IMPORT(0x12C) VOID RtlInitAnsiString(PANSI_STRING DestinationString, PCSZ SourceString);
 
@@ -1444,7 +1448,7 @@ XBOXKRNL_IMPORT(0x12D) VOID RtlInitUnicodeString(
 XBOXKRNL_IMPORT(0x12E) VOID RtlInitializeCriticalSection(PRTL_CRITICAL_SECTION CriticalSection);
 
 /** Initializes a critical section with a spin count. */
-XBOXKRNL_IMPORT(0x12F) NTSTATUS RtlInitializeCriticalSectionAndSpinCount(
+XBOXKRNL_IMPORT(0x12F) VOID RtlInitializeCriticalSectionAndSpinCount(
     PRTL_CRITICAL_SECTION CriticalSection,
     ULONG SpinCount);
 
@@ -1501,7 +1505,7 @@ XBOXKRNL_IMPORT(0x140) VOID RtlTimeToTimeFields(
     struct _TIME_FIELDS *TimeFields);
 
 /** Tries to enter a critical section. True when entered. */
-XBOXKRNL_IMPORT(0x141) BOOLEAN RtlTryEnterCriticalSection(PRTL_CRITICAL_SECTION CriticalSection);
+XBOXKRNL_IMPORT(0x141) LOGICAL RtlTryEnterCriticalSection(PRTL_CRITICAL_SECTION CriticalSection);
 
 XBOXKRNL_IMPORT(0x142) NTSTATUS RtlUnicodeStringToAnsiString(
     PANSI_STRING DestinationString,
@@ -2055,7 +2059,7 @@ XBOXKRNL_IMPORT(0x1A7) VOID DbgUnLoadImageSymbols(
 XBOXKRNL_IMPORT(0x1A8) PVOID RtlImageDirectoryEntryToData(
     PVOID Base,
     BOOLEAN MappedAsImage,
-    IMAGE_DIRECTORY_ENTRY DirectoryEntry,
+    USHORT DirectoryEntry,
     PULONG Size);
 
 /** Returns the PE NT headers of an image, or NULL. */
@@ -2284,7 +2288,7 @@ XBOXKRNL_IMPORT(0x1DE) VOID VdTurnDisplayOn(VOID);
 #define XBOXKRNL_ORDINAL_XexRegisterLoader_479 0x1DF
 
 /** Writes a video encoder register. */
-XBOXKRNL_IMPORT(0x1E0) ULONG VdWriteDVERegisterUlong(ULONG Register, ULONG Value);
+XBOXKRNL_IMPORT(0x1E0) VOID VdWriteDVERegisterUlong(ULONG Register, ULONG Value);
 
 XBOXKRNL_IMPORT(0x1E1) BOOLEAN XVoicedHeadsetPresent(struct XVOICE_OBJECT *VoiceObject);
 
@@ -2349,7 +2353,7 @@ XBOXKRNL_IMPORT(0x1F2) HRESULT XAudioRenderDriverInitialize(VOID);
 
 /** Registers an audio render client. The client handle is stored at Client. */
 XBOXKRNL_IMPORT(0x1F3) HRESULT XAudioRegisterRenderDriverClient(
-    const XAUDIORENDERDRVCLIENT *ClientData,
+    XAUDIORENDERDRVCLIENT *ClientData,
     PVOID *Client);
 
 /** Removes an audio render client. */
@@ -2384,7 +2388,7 @@ XBOXKRNL_IMPORT(0x1FE) struct _KTHREAD *XAudioGetRenderDriverThread(VOID);
 XBOXKRNL_IMPORT(0x1FF) HRESULT XAudioGetSpeakerConfig(PULONG SpeakerConfig);
 
 /** Sets the speaker configuration (the XConfig audio flags value). */
-XBOXKRNL_IMPORT(0x200) HRESULT XAudioSetSpeakerConfig(ULONG SpeakerConfig, ULONG Reserved);
+XBOXKRNL_IMPORT(0x200) HRESULT XAudioSetSpeakerConfig(ULONG SpeakerConfig);
 
 XBOXKRNL_IMPORT(0x201) VOID NicSetUnicastAddress(
     ULONG Devices,
@@ -2587,7 +2591,7 @@ XBOXKRNL_IMPORT(0x228) HRESULT XMADisableContext(PXMA_CONTEXT_DATA Context, BOOL
 XBOXKRNL_IMPORT(0x229) DWORD XMAGetOutputBufferWriteOffset(PXMA_CONTEXT_DATA Context);
 
 /** Sets the output ring read offset in 256-byte blocks. */
-XBOXKRNL_IMPORT(0x22A) VOID XMASetOutputBufferReadOffset(PXMA_CONTEXT_DATA Context, DWORD Offset);
+XBOXKRNL_IMPORT(0x22A) VOID XMASetOutputBufferReadOffset(PXMA_CONTEXT_DATA Context, BYTE Offset);
 
 /** Returns the output ring read offset in 256-byte blocks. */
 XBOXKRNL_IMPORT(0x22B) DWORD XMAGetOutputBufferReadOffset(PXMA_CONTEXT_DATA Context);
@@ -3326,7 +3330,7 @@ XBOXKRNL_IMPORT(0x2FB) unsigned long WifiCheckCounterMeasures(
     struct _WIFI_AUTHENTICATION_CONTEXT *Context,
     const UCHAR *Bssid);
 
-XBOXKRNL_IMPORT(0x2FC) unsigned int WifiChooseAuthenCipherSetFromBSSID(
+XBOXKRNL_IMPORT(0x2FC) WIFI_AUTHENTICATION_MODE WifiChooseAuthenCipherSetFromBSSID(
     struct _WIFI_BSS_DESCRIPTION *Bss,
     struct _WIFI_CIPHER_SET *CipherSet);
 
@@ -3365,9 +3369,9 @@ XBOXKRNL_IMPORT(0x307) ULONG WifiCalculateRegulatoryDomain(
     ULONG Language,
     UCHAR Country);
 
-XBOXKRNL_IMPORT(0x308) ULONG WifiSelectAdHocChannel(LONG RegulatoryDomain, unsigned int Band);
+XBOXKRNL_IMPORT(0x308) ULONG WifiSelectAdHocChannel(LONG RegulatoryDomain, WIFI_BAND Band);
 
-XBOXKRNL_IMPORT(0x309) ULONG WifiChannelToFrequency(unsigned int Band, ULONG Channel);
+XBOXKRNL_IMPORT(0x309) ULONG WifiChannelToFrequency(WIFI_BAND Band, ULONG Channel);
 
 XBOXKRNL_IMPORT(0x30A) POOL_TYPE MmGetPoolPagesType(PVOID VirtualAddress);
 
@@ -3399,10 +3403,10 @@ XBOXKRNL_IMPORT(0x30B) NTSTATUS ExExpansionInstall(PVOID ImageBase, ULONG ImageS
  */
 XBOXKRNL_IMPORT(0x30C) NTSTATUS ExExpansionCall(
     ULONG ExpansionId,
-    ULONG_PTR Argument1,
-    ULONG_PTR Argument2,
-    ULONG_PTR Argument3,
-    ULONG_PTR Argument4);
+    LONG_PTR Argument1,
+    LONG_PTR Argument2,
+    LONG_PTR Argument3,
+    LONG_PTR Argument4);
 
 XBOXKRNL_IMPORT(0x30D) NTSTATUS PsCamDeviceRequest(union _PSCAM_DEVICE_REQUEST *Request);
 
@@ -3816,12 +3820,10 @@ XBOXKRNL_IMPORT(0x37F) VOID UsbdQueueIsochTransfer(
     PUSHORT FrameLength);
 
 XBOXKRNL_IMPORT(0x380) VOID KeSetPageRelocationCallback(
-    void (*Callback)(void *, unsigned long, unsigned int, long *));
+    void (*Callback)(void *, unsigned long, KPAGE_RELOCATION_PHASE, long *));
 
 /* No established prototype. */
 #define XBOXKRNL_ORDINAL_XexRegisterUsermodeModule 0x381
-
-XBOXKRNL_IMPORT(0x382) NTSTATUS SerenityDongleRequest(struct _SERENITY_REQUEST *Request);
 
 XBOXKRNL_IMPORT(0x383) NTSTATUS TitleDeviceAuthRequest(struct _TITLE_DEVICE_AUTH_REQUEST *Request);
 
@@ -3889,12 +3891,12 @@ XBOXKRNL_IMPORT(0x39B) VOID XeCryptAesCbcDecrypt(
 XBOXKRNL_IMPORT(0x39C) LONG XeCryptAesGcmInitialize(
     PCBYTE pbKey,
     DWORD cbKey,
-    unsigned int Direction,
+    XECRYPT_AESGCM_DIRECTION Direction,
     struct _XECRYPT_AESGCM_STATE *pGcmState);
 
 XBOXKRNL_IMPORT(0x39D) LONG XeCryptAesGcmUpdate(
     struct _XECRYPT_AESGCM_STATE *pGcmState,
-    unsigned int Stage,
+    XECRYPT_AESGCM_STAGE Stage,
     PCBYTE pbInp,
     QWORD cbInp,
     PBYTE pbOut);

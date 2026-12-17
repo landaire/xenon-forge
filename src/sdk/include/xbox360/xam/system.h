@@ -85,6 +85,12 @@ typedef struct _XPLAY_TIMER_DATA {
 C_ASSERT(sizeof(XPLAY_TIMER_DATA) == 0x14);
 C_ASSERT(__builtin_offsetof(XPLAY_TIMER_DATA, Remaining) == 0x10);
 
+/* A kind of file of the XAM cache (XamCacheFetchFile, XamCacheReset). */
+typedef enum _XAM_CACHE_FILE_TYPE {
+    XAM_CACHE_TICKETS = 8,
+    XAM_CACHE_UNKNOWN_18 = 0x18,
+} XAM_CACHE_FILE_TYPE;
+
 XBOX360_EXTERN_C_END
 
 #endif

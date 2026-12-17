@@ -14,7 +14,7 @@
 XBOX360_EXTERN_C_START
 
 /* On whose behalf a network call is made. */
-typedef enum _XNCALLER {
+typedef enum _XNCALLER_TYPE {
     XNCALLER_TITLE = 1,
     XNCALLER_SYSAPP = 2,
     XNCALLER_XBDM = 3,
@@ -250,7 +250,7 @@ C_ASSERT(sizeof(TIMEVAL) == 8);
  * Network address of a console. Addresses and the port are in network byte
  * order.
  */
-typedef struct _XNADDR {
+typedef struct XNADDR {
     /* IP address; zero without a static or DHCP address. */
     IN_ADDR ina;
     /* Online IP address; zero when not online. */
@@ -293,7 +293,7 @@ C_ASSERT(sizeof(XNetStartupParams) == 13);
  * NetDll_XnpConfig. Fields without a known meaning are reserved; a caller
  * zeroes them.
  */
-typedef struct _XNetConfigParams {
+typedef struct XNetConfigParams {
     BYTE Reserved0[0x4C];
     /* Meaning of each bit unknown; a debug monitor sets 0xC with a static
        address, subnet and gateway. */
