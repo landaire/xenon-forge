@@ -1,0 +1,38 @@
+load("//buck:sdkgen.bzl", "xex_imports_test")
+load("//buck:xex.bzl", "xbox360_c_title")
+
+# The title unencrypted, and encrypted with the retail key.
+[
+    xbox360_c_title(
+        name = name,
+        srcs = ["imports.c"],
+        deps = ["//src/sdk:crt"],
+        manifest = manifest,
+    )
+    for name, manifest in [
+        ("imports", "xex.toml"),
+        ("imports-retail", "xex-retail.toml"),
+    ]
+]
+
+# Every import of the title and its C runtime, by the ordinals of src/sdk/api.
+_IMPORTS = [
+    "xboxkrnl.exe 0x0003 function",
+    "xboxkrnl.exe 0x00c7 function",
+    "xboxkrnl.exe 0x000e variable",
+    "xboxkrnl.exe 0x01ae variable",
+    "xam.xex 0x001c function",
+]
+
+xex_imports_test(
+    name = "imports-test",
+    xex = ":imports",
+    expect = _IMPORTS,
+)
+
+# xex-link reads the image with the master key that encrypts it.
+xex_imports_test(
+    name = "imports-retail-test",
+    xex = ":imports-retail",
+    expect = _IMPORTS,
+)

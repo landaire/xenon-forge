@@ -1,0 +1,6857 @@
+# The exports of xboxkrnl.exe: names and ordinals from the export tables of
+# xenonite, prototypes from its sources and the earlier SDK headers. A
+# second ordinal of one exported name is named <name>_<ordinal>. An export
+# without returns and params or variable has no established prototype.
+library = "xboxkrnl"
+includes = ["xbox360/xboxkrnl.h"]
+
+[[export]]
+ordinal = 0x001
+name = "DbgBreakPoint"
+doc = "Raises a breakpoint exception to the attached debugger."
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x002
+name = "DbgBreakPointWithStatus"
+returns = "VOID"
+params = ["ULONG Status"]
+
+[[export]]
+ordinal = 0x003
+name = "DbgPrint"
+doc = "Writes a formatted string to the debug output."
+returns = "ULONG"
+params = ["PCSZ Format"]
+variadic = true
+
+[[export]]
+ordinal = 0x004
+name = "DbgPrompt"
+returns = "ULONG"
+params = ["PCSZ Prompt", "PCHAR Response", "ULONG Length"]
+
+[[export]]
+ordinal = 0x005
+name = "DumpGetRawDumpInfo"
+returns = "unsigned long"
+params = ["struct _RAW_DUMP_INFO *Info", "unsigned long MarkReported"]
+
+[[export]]
+ordinal = 0x006
+name = "DumpWriteDump"
+doc = "Writes a crash dump for an exception record and context."
+returns = "NTSTATUS"
+params = [
+    "struct _EXCEPTION_RECORD *ExceptionRecord",
+    "struct _CONTEXT *ContextRecord",
+    "ULONG Flags",
+]
+
+[[export]]
+ordinal = 0x007
+name = "ExAcquireReadWriteLockExclusive"
+returns = "VOID"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x008
+name = "ExAcquireReadWriteLockShared"
+returns = "VOID"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x009
+name = "ExAllocatePool"
+returns = "PVOID"
+params = ["SIZE_T NumberOfBytes"]
+
+[[export]]
+ordinal = 0x00A
+name = "ExAllocatePoolWithTag"
+doc = """
+Allocates NumberOfBytes of pool memory with a four-character tag.
+Returns the address or NULL."""
+returns = "PVOID"
+params = ["SIZE_T NumberOfBytes", "ULONG Tag"]
+
+[[export]]
+ordinal = 0x00B
+name = "ExAllocatePoolTypeWithTag"
+doc = """
+Allocates pool memory of type PoolType with a four-character tag.
+Returns the address or NULL."""
+returns = "PVOID"
+params = ["SIZE_T NumberOfBytes", "ULONG Tag", "POOL_TYPE PoolType"]
+
+[[export]]
+ordinal = 0x00C
+name = "ExConsoleGameRegion"
+doc = """
+Console game region. The dashboard 2.0.6717 compares the first 16 bits
+with 0x0101 to select Japanese video mode names."""
+variable = "unsigned short"
+
+[[export]]
+ordinal = 0x00D
+name = "ExCreateThread"
+doc = """
+Creates a thread. With SystemRoutine NULL the thread enters StartRoutine
+with StartContext. Returning from the start routine ends the thread with
+the returned value as its exit code, as ExTerminateThread does. Zero
+CreationFlags start it at once. ThreadHandle receives the thread handle,
+or the referenced thread object with EX_CREATE_FLAG_RETURN_KTHREAD."""
+returns = "NTSTATUS"
+params = [
+    "PHANDLE ThreadHandle",
+    "SIZE_T StackSize",
+    "PULONG ThreadId",
+    "PKSYSTEM_ROUTINE SystemRoutine",
+    "PKSTART_ROUTINE StartRoutine",
+    "PVOID StartContext",
+    "ULONG CreationFlags",
+]
+
+[[export]]
+ordinal = 0x00E
+name = "ExEventObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x00F
+name = "ExFreePool"
+doc = "Frees pool memory."
+returns = "VOID"
+params = ["PVOID P"]
+
+[[export]]
+ordinal = 0x010
+name = "ExGetXConfigSetting"
+doc = """
+Reads a configuration setting into Buffer. The setting size is stored at
+ResultSize when not null."""
+returns = "NTSTATUS"
+params = [
+    "USHORT Category",
+    "USHORT Setting",
+    "PVOID Buffer",
+    "USHORT BufferSize",
+    "PUSHORT ResultSize",
+]
+
+[[export]]
+ordinal = 0x011
+name = "ExInitializeReadWriteLock"
+returns = "VOID"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x012
+name = "ExMutantObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x013
+name = "ExQueryPoolBlockSize"
+returns = "SIZE_T"
+params = ["PVOID PoolBlock"]
+
+[[export]]
+ordinal = 0x014
+name = "ExRegisterThreadNotification"
+doc = """
+Registers a thread creation and deletion callback when Register is true
+and removes it otherwise. Registration must stay valid while registered."""
+returns = "VOID"
+params = ["PEX_THREAD_REGISTRATION Registration", "BOOLEAN Register"]
+
+[[export]]
+ordinal = 0x015
+name = "ExRegisterTitleTerminateNotification"
+doc = """
+Registers a title termination callback when Register is true and removes
+it otherwise. Registration must stay valid while registered."""
+returns = "VOID"
+params = ["PEX_TITLE_TERMINATE_REGISTRATION Registration", "BOOLEAN Register"]
+
+[[export]]
+ordinal = 0x016
+name = "ExReleaseReadWriteLock"
+returns = "VOID"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x017
+name = "ExSemaphoreObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x018
+name = "ExSetXConfigSetting"
+doc = "Writes a configuration setting from Buffer."
+returns = "NTSTATUS"
+params = ["USHORT Category", "USHORT Setting", "PVOID Buffer", "USHORT BufferSize"]
+
+[[export]]
+ordinal = 0x019
+name = "ExTerminateThread"
+doc = "Ends the current thread with ExitStatus without unwinding its stack."
+returns = "VOID"
+params = ["NTSTATUS ExitStatus"]
+noreturn = true
+
+[[export]]
+ordinal = 0x01A
+name = "ExTerminateTitleProcess"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x01B
+name = "ExThreadObjectType"
+doc = "Object type of thread objects."
+variable = "struct _OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x01C
+name = "ExTimerObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x01D
+name = "MmDoubleMapMemory"
+returns = "VOID"
+params = ["PVOID VirtualAddress", "PVOID TargetAddress", "ULONG NumberOfPages", "ULONG ReadOnly"]
+
+[[export]]
+ordinal = 0x01E
+name = "MmUnmapMemory"
+returns = "VOID"
+params = ["PVOID VirtualAddress", "ULONG NumberOfPages"]
+
+[[export]]
+ordinal = 0x01F
+name = "XeKeysGetConsoleCertificate"
+returns = "NTSTATUS"
+params = ["struct _XE_CONSOLE_CERTIFICATE *Certificate"]
+
+[[export]]
+ordinal = 0x020
+name = "FscGetCacheElementCount"
+doc = "Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value."
+returns = "ULONG"
+params = ["ULONG ProcessType"]
+
+[[export]]
+ordinal = 0x021
+name = "FscSetCacheElementCount"
+doc = "Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value."
+returns = "NTSTATUS"
+params = ["ULONG ProcessType", "ULONG ElementCount"]
+
+[[export]]
+ordinal = 0x022
+name = "HalGetCurrentAVPack"
+doc = "Returns the AV pack value the hardware reports."
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x023
+name = "HalGpioControl"
+returns = "ULONG"
+params = ["LONG Operation", "ULONG Value", "ULONG Mask"]
+
+[[export]]
+ordinal = 0x024
+name = "HalOpenCloseODDTray"
+doc = "Opens or closes the optical drive tray."
+returns = "VOID"
+params = ["ULONG Open"]
+
+[[export]]
+ordinal = 0x025
+name = "HalReadWritePCISpace"
+returns = "VOID"
+params = [
+    "ULONG BusNumber",
+    "ULONG DeviceNumber",
+    "ULONG FunctionNumber",
+    "ULONG RegisterNumber",
+    "PVOID Buffer",
+    "ULONG Length",
+    "unsigned long WritePCISpace",
+]
+
+[[export]]
+ordinal = 0x026
+name = "HalRegisterPowerDownNotification"
+returns = "VOID"
+params = ["struct _HAL_POWER_DOWN_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x027
+name = "HalRegisterSMCNotification"
+doc = """
+Registers a system management controller event callback when Register
+is true and removes it otherwise. Registration must stay valid while
+registered."""
+returns = "VOID"
+params = ["PHAL_SMC_REGISTRATION Registration", "BOOLEAN Register"]
+
+[[export]]
+ordinal = 0x028
+name = "HalReturnToFirmware"
+doc = """
+Restarts or shuts down the console. Stock XBDM code continues after the
+call, so it is not declared to diverge."""
+returns = "VOID"
+params = ["FIRMWARE_REENTRY Routine"]
+
+[[export]]
+ordinal = 0x029
+name = "HalSendSMCMessage"
+doc = """
+Sends a 16-byte message to the system management controller and
+receives the 16-byte reply."""
+returns = "VOID"
+params = ["PSMC_MESSAGE Request", "PSMC_MESSAGE Reply"]
+
+[[export]]
+ordinal = 0x02A
+name = "HalSetAudioEnable"
+returns = "VOID"
+params = ["unsigned long Enable"]
+
+[[export]]
+ordinal = 0x02B
+name = "InterlockedFlushSList"
+doc = "Removes all entries from a singly linked list. Returns the first entry."
+returns = "PSINGLE_LIST_ENTRY"
+params = ["PSLIST_HEADER ListHead"]
+
+[[export]]
+ordinal = 0x02C
+name = "InterlockedPopEntrySList"
+doc = "Removes the first entry from a singly linked list. Returns the entry or NULL."
+returns = "PSINGLE_LIST_ENTRY"
+params = ["PSLIST_HEADER ListHead"]
+
+[[export]]
+ordinal = 0x02D
+name = "InterlockedPushEntrySList"
+returns = "PSINGLE_LIST_ENTRY"
+params = ["PSLIST_HEADER ListHead", "PSINGLE_LIST_ENTRY ListEntry"]
+
+[[export]]
+ordinal = 0x02E
+name = "IoAcquireDeviceObjectLock"
+doc = "Acquires the device object lock. Returns the IRQL that IoReleaseDeviceObjectLock restores."
+returns = "KIRQL"
+params = []
+
+[[export]]
+ordinal = 0x02F
+name = "IoAllocateIrp"
+doc = "Allocates an I/O request packet with StackSize stack locations. Returns it or NULL."
+returns = "PIRP"
+params = ["CHAR StackSize"]
+
+[[export]]
+ordinal = 0x030
+name = "IoBuildAsynchronousFsdRequest"
+returns = "PIRP"
+params = [
+    "ULONG MajorFunction",
+    "PDEVICE_OBJECT DeviceObject",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PLARGE_INTEGER StartingOffset",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+]
+
+[[export]]
+ordinal = 0x031
+name = "IoBuildDeviceIoControlRequest"
+returns = "PIRP"
+params = [
+    "ULONG IoControlCode",
+    "PDEVICE_OBJECT DeviceObject",
+    "PVOID InputBuffer",
+    "ULONG InputBufferLength",
+    "PVOID OutputBuffer",
+    "ULONG OutputBufferLength",
+    "PKEVENT Event",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+]
+
+[[export]]
+ordinal = 0x032
+name = "IoBuildSynchronousFsdRequest"
+returns = "PIRP"
+params = [
+    "ULONG MajorFunction",
+    "PDEVICE_OBJECT DeviceObject",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PLARGE_INTEGER StartingOffset",
+    "PKEVENT Event",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+]
+
+[[export]]
+ordinal = 0x033
+name = "IoCallDriver"
+returns = "NTSTATUS"
+params = ["PDEVICE_OBJECT DeviceObject", "PIRP Irp"]
+
+[[export]]
+ordinal = 0x034
+name = "IoCheckShareAccess"
+returns = "NTSTATUS"
+params = [
+    "ACCESS_MASK DesiredAccess",
+    "ULONG DesiredShareAccess",
+    "struct _FILE_OBJECT *FileObject",
+    "struct _SHARE_ACCESS *ShareAccess",
+    "unsigned long Update",
+]
+
+[[export]]
+ordinal = 0x035
+name = "IoCompleteRequest"
+doc = "Completes an I/O request packet."
+returns = "VOID"
+params = ["PIRP Irp", "CHAR PriorityBoost"]
+
+[[export]]
+ordinal = 0x036
+name = "IoCompletionObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x037
+name = "IoCreateDevice"
+doc = "Creates a device object for a driver. The device object address is stored at DeviceObject."
+returns = "NTSTATUS"
+params = [
+    "PDRIVER_OBJECT DriverObject",
+    "ULONG DeviceExtensionSize",
+    "POBJECT_STRING DeviceName",
+    "ULONG DeviceType",
+    "ULONG Attributes",
+    "PDEVICE_OBJECT *DeviceObject",
+]
+
+[[export]]
+ordinal = 0x038
+name = "IoCreateFile"
+returns = "NTSTATUS"
+params = [
+    "PHANDLE FileHandle",
+    "ACCESS_MASK DesiredAccess",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PLARGE_INTEGER AllocationSize",
+    "ULONG FileAttributes",
+    "ULONG ShareAccess",
+    "ULONG Disposition",
+    "ULONG CreateOptions",
+    "ULONG Options",
+]
+
+[[export]]
+ordinal = 0x039
+name = "IoDeleteDevice"
+returns = "VOID"
+params = ["PDEVICE_OBJECT DeviceObject"]
+
+[[export]]
+ordinal = 0x03A
+name = "IoDeviceObjectType"
+doc = "Object type of device objects."
+variable = "struct _OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x03B
+name = "IoDismountVolume"
+doc = "Dismounts the file system volume on a device object."
+returns = "NTSTATUS"
+params = ["PDEVICE_OBJECT DeviceObject"]
+
+[[export]]
+ordinal = 0x03C
+name = "IoDismountVolumeByFileHandle"
+doc = "Dismounts the file system volume that an open file belongs to."
+returns = "NTSTATUS"
+params = ["HANDLE FileHandle"]
+
+[[export]]
+ordinal = 0x03D
+name = "IoDismountVolumeByName"
+returns = "NTSTATUS"
+params = ["POBJECT_STRING DeviceName"]
+
+[[export]]
+ordinal = 0x03E
+name = "IoFileObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x03F
+name = "IoFreeIrp"
+returns = "VOID"
+params = ["PIRP Irp"]
+
+[[export]]
+ordinal = 0x040
+name = "IoInitializeIrp"
+returns = "VOID"
+params = ["PIRP Irp", "USHORT PacketSize", "CHAR StackSize"]
+
+[[export]]
+ordinal = 0x041
+name = "IoInvalidDeviceRequest"
+doc = "Completes an I/O request packet with an invalid device request status."
+returns = "NTSTATUS"
+params = ["PDEVICE_OBJECT DeviceObject", "PIRP Irp"]
+
+[[export]]
+ordinal = 0x042
+name = "ExSetBetaFeaturesEnabled"
+returns = "NTSTATUS"
+params = ["ULONG BetaFeatures"]
+
+[[export]]
+ordinal = 0x043
+name = "IoQueueThreadIrp"
+returns = "VOID"
+params = ["PIRP Irp"]
+
+[[export]]
+ordinal = 0x044
+name = "IoReleaseDeviceObjectLock"
+doc = "Releases the device object lock and restores OldIrql."
+returns = "VOID"
+params = ["KIRQL OldIrql"]
+
+[[export]]
+ordinal = 0x045
+name = "IoRemoveShareAccess"
+returns = "VOID"
+params = ["struct _FILE_OBJECT *FileObject", "struct _SHARE_ACCESS *ShareAccess"]
+
+[[export]]
+ordinal = 0x046
+name = "IoSetIoCompletion"
+returns = "NTSTATUS"
+params = [
+    "PVOID IoCompletion",
+    "PVOID KeyContext",
+    "PVOID ApcContext",
+    "NTSTATUS IoStatus",
+    "ULONG_PTR IoStatusInformation",
+]
+
+[[export]]
+ordinal = 0x047
+name = "IoSetShareAccess"
+returns = "VOID"
+params = [
+    "ACCESS_MASK DesiredAccess",
+    "ULONG DesiredShareAccess",
+    "struct _FILE_OBJECT *FileObject",
+    "struct _SHARE_ACCESS *ShareAccess",
+]
+
+[[export]]
+ordinal = 0x048
+name = "IoStartNextPacket"
+doc = "Starts the next queued I/O request packet of a device."
+returns = "VOID"
+params = ["PDEVICE_OBJECT DeviceObject"]
+
+[[export]]
+ordinal = 0x049
+name = "IoStartNextPacketByKey"
+returns = "VOID"
+params = ["PDEVICE_OBJECT DeviceObject", "ULONG Key"]
+
+[[export]]
+ordinal = 0x04A
+name = "IoStartPacket"
+doc = "Starts or queues an I/O request packet on a device."
+returns = "VOID"
+params = ["PDEVICE_OBJECT DeviceObject", "PIRP Irp", "PULONG Key"]
+
+[[export]]
+ordinal = 0x04B
+name = "IoSynchronousDeviceIoControlRequest"
+doc = "Sends a device I/O control request to a device object and waits for it."
+returns = "NTSTATUS"
+params = [
+    "ULONG IoControlCode",
+    "PDEVICE_OBJECT DeviceObject",
+    "PVOID InputBuffer",
+    "ULONG InputBufferLength",
+    "PVOID OutputBuffer",
+    "ULONG OutputBufferLength",
+    "PULONG ReturnedOutputBufferLength",
+]
+
+[[export]]
+ordinal = 0x04C
+name = "IoSynchronousFsdRequest"
+doc = "Sends a read or write request (an IRP_MJ_* value) to a device object and waits for it."
+returns = "NTSTATUS"
+params = [
+    "ULONG MajorFunction",
+    "PDEVICE_OBJECT DeviceObject",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PLARGE_INTEGER StartingOffset",
+]
+
+[[export]]
+ordinal = 0x04D
+name = "KeAcquireSpinLockAtRaisedIrql"
+doc = "Acquires a spin lock. The caller is already at DISPATCH_LEVEL."
+returns = "VOID"
+params = ["PKSPIN_LOCK SpinLock"]
+
+[[export]]
+ordinal = 0x04E
+name = "KeAlertResumeThread"
+returns = "ULONG"
+params = ["PKTHREAD Thread"]
+
+[[export]]
+ordinal = 0x04F
+name = "KeAlertThread"
+returns = "BOOLEAN"
+params = ["PKTHREAD Thread", "KPROCESSOR_MODE AlertMode"]
+
+[[export]]
+ordinal = 0x050
+name = "KeBlowFuses"
+returns = "ULONG"
+params = ["ULONG Flags"]
+
+[[export]]
+ordinal = 0x051
+name = "KeBoostPriorityThread"
+returns = "VOID"
+params = ["PKTHREAD Thread", "KPRIORITY Increment"]
+
+[[export]]
+ordinal = 0x052
+name = "KeBugCheck"
+doc = "Halts the system with a bug check code."
+returns = "VOID"
+params = ["ULONG BugCheckCode"]
+noreturn = true
+
+[[export]]
+ordinal = 0x053
+name = "KeBugCheckEx"
+doc = "Halts the system with a bug check code and four parameters."
+returns = "VOID"
+params = [
+    "ULONG BugCheckCode",
+    "ULONG_PTR BugCheckParameter1",
+    "ULONG_PTR BugCheckParameter2",
+    "ULONG_PTR BugCheckParameter3",
+    "ULONG_PTR BugCheckParameter4",
+]
+noreturn = true
+
+[[export]]
+ordinal = 0x054
+name = "KeCancelTimer"
+doc = "Cancels a timer. True when the timer was set."
+returns = "BOOLEAN"
+params = ["PKTIMER Timer"]
+
+[[export]]
+ordinal = 0x055
+name = "KeConnectInterrupt"
+returns = "unsigned long"
+params = ["struct _KINTERRUPT *Interrupt"]
+
+[[export]]
+ordinal = 0x056
+name = "KeContextFromKframes"
+doc = "Builds a thread context from kernel trap frames."
+returns = "VOID"
+params = ["PKTRAP_FRAME TrapFrame", "struct _CONTEXT *ContextRecord"]
+
+[[export]]
+ordinal = 0x057
+name = "KeContextToKframes"
+returns = "VOID"
+params = ["PKTRAP_FRAME TrapFrame", "PCONTEXT ContextRecord", "ULONG ContextFlags"]
+
+[[export]]
+ordinal = 0x058
+name = "KeCreateUserMode"
+returns = "NTSTATUS"
+params = ["ULONG Mode", "PVOID PageTable"]
+
+[[export]]
+ordinal = 0x059
+name = "KeDebugMonitorData"
+doc = """
+Address of the debug monitor data block that the kernel reads, or 0.
+The debug monitor stores it. While a block is published, the kernel
+calls the routines it names, so the block must stay valid and its
+routine fields must hold routines of the expected form."""
+variable = "struct _DEBUG_MONITOR_DATA *"
+
+[[export]]
+ordinal = 0x05A
+name = "KeDelayExecutionThread"
+doc = "Suspends the current thread for Interval (100 ns units; negative is relative)."
+returns = "NTSTATUS"
+params = ["KPROCESSOR_MODE WaitMode", "BOOLEAN Alertable", "PLARGE_INTEGER Interval"]
+
+[[export]]
+ordinal = 0x05B
+name = "KeDeleteUserMode"
+returns = "VOID"
+params = ["ULONG Mode"]
+
+[[export]]
+ordinal = 0x05C
+name = "KeDisconnectInterrupt"
+returns = "unsigned long"
+params = ["struct _KINTERRUPT *Interrupt"]
+
+[[export]]
+ordinal = 0x05D
+name = "KeEnableFpuExceptions"
+returns = "VOID"
+params = ["BOOL Enable"]
+
+[[export]]
+ordinal = 0x05E
+name = "KeEnablePPUPerformanceMonitor"
+doc = "Enables the processor performance monitor."
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x05F
+name = "KeEnterCriticalRegion"
+doc = "Disables normal kernel APC delivery to the current thread."
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x060
+name = "KeEnterUserMode"
+
+[[export]]
+ordinal = 0x061
+name = "KeFlushCacheRange"
+doc = "Flushes the data cache for an address range."
+returns = "VOID"
+params = ["PVOID BaseAddress", "ULONG Length"]
+
+[[export]]
+ordinal = 0x062
+name = "KeFlushCurrentEntireTb"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x063
+name = "KeFlushEntireTb"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x064
+name = "KeFlushUserModeCurrentTb"
+returns = "VOID"
+params = ["ULONG Mode"]
+
+[[export]]
+ordinal = 0x065
+name = "KeFlushUserModeTb"
+returns = "VOID"
+params = ["ULONG Mode"]
+
+[[export]]
+ordinal = 0x066
+name = "KeGetCurrentProcessType"
+doc = "Returns the process type of the current thread."
+returns = "KPROCESS_TYPE"
+params = []
+
+[[export]]
+ordinal = 0x067
+name = "KeGetPMWRegister"
+doc = "Reads a performance monitor register."
+returns = "ULONGLONG"
+params = ["ULONG Register"]
+
+[[export]]
+ordinal = 0x068
+name = "KeGetPRVRegister"
+returns = "QWORD"
+params = ["ULONG Offset"]
+
+[[export]]
+ordinal = 0x069
+name = "KeGetSocRegister"
+
+[[export]]
+ordinal = 0x06A
+name = "KeGetSpecialPurposeRegister"
+doc = "Reads a special purpose register. Only the low word of the result is returned."
+returns = "ULONG"
+params = ["ULONG Register"]
+
+[[export]]
+ordinal = 0x06B
+name = "KeLockL2"
+returns = "NTSTATUS"
+params = [
+    "ULONG Slot",
+    "ULONG BaseAddress",
+    "ULONG Size",
+    "ULONG ReplacementWays",
+    "ULONG LockedWays",
+]
+
+[[export]]
+ordinal = 0x06C
+name = "KeUnlockL2"
+returns = "VOID"
+params = ["ULONG Slot"]
+
+[[export]]
+ordinal = 0x06D
+name = "KeInitializeApc"
+returns = "VOID"
+params = [
+    "struct _KAPC *Apc",
+    "PKTHREAD Thread",
+    "void (*KernelRoutine)(struct _KAPC *, void (**)(void *, void *, void *), void **, void **, void **)",
+    "void (*RundownRoutine)(struct _KAPC *)",
+    "void (*NormalRoutine)(void *, void *, void *)",
+    "KPROCESSOR_MODE ApcMode",
+    "PVOID NormalContext",
+]
+
+[[export]]
+ordinal = 0x06E
+name = "KeInitializeDeviceQueue"
+returns = "VOID"
+params = ["struct _KDEVICE_QUEUE *DeviceQueue"]
+
+[[export]]
+ordinal = 0x06F
+name = "KeInitializeDpc"
+doc = "Initializes a deferred procedure call object."
+returns = "VOID"
+params = ["PKDPC Dpc", "PKDEFERRED_ROUTINE DeferredRoutine", "PVOID DeferredContext"]
+
+[[export]]
+ordinal = 0x070
+name = "KeInitializeEvent"
+doc = "Initializes an event object."
+returns = "VOID"
+params = ["PKEVENT Event", "EVENT_TYPE Type", "BOOLEAN State"]
+
+[[export]]
+ordinal = 0x071
+name = "KeInitializeInterrupt"
+returns = "VOID"
+params = [
+    "struct _KINTERRUPT *Interrupt",
+    "void (*ServiceRoutine)(struct _KINTERRUPT *, void *)",
+    "PVOID ServiceContext",
+    "UCHAR BusIrql",
+    "unsigned int InterruptMode",
+    "KAFFINITY TargetProcessors",
+]
+
+[[export]]
+ordinal = 0x072
+name = "KeInitializeMutant"
+returns = "VOID"
+params = ["struct _KMUTANT *Mutant", "BOOLEAN InitialOwner"]
+
+[[export]]
+ordinal = 0x073
+name = "KeInitializeQueue"
+returns = "VOID"
+params = ["struct _KQUEUE *Queue", "ULONG Count"]
+
+[[export]]
+ordinal = 0x074
+name = "KeInitializeSemaphore"
+doc = "Initializes a semaphore object with a count and limit."
+returns = "VOID"
+params = ["PKSEMAPHORE Semaphore", "LONG Count", "LONG Limit"]
+
+[[export]]
+ordinal = 0x075
+name = "KeInitializeTimerEx"
+doc = """
+Initializes a timer object for processes of ProcessType. Stock XBDM
+passes PROCESS_TYPE_SYSTEM for its capture timer."""
+returns = "VOID"
+params = ["PKTIMER Timer", "TIMER_TYPE Type", "UCHAR ProcessType"]
+
+[[export]]
+ordinal = 0x076
+name = "KeInsertByKeyDeviceQueue"
+returns = "unsigned long"
+params = [
+    "struct _KDEVICE_QUEUE *DeviceQueue",
+    "struct _KDEVICE_QUEUE_ENTRY *DeviceQueueEntry",
+    "ULONG SortKey",
+]
+
+[[export]]
+ordinal = 0x077
+name = "KeInsertDeviceQueue"
+returns = "unsigned long"
+params = ["struct _KDEVICE_QUEUE *DeviceQueue", "struct _KDEVICE_QUEUE_ENTRY *DeviceQueueEntry"]
+
+[[export]]
+ordinal = 0x078
+name = "KeInsertHeadQueue"
+returns = "LONG"
+params = ["struct _KQUEUE *Queue", "PLIST_ENTRY Entry"]
+
+[[export]]
+ordinal = 0x079
+name = "KeInsertQueue"
+returns = "LONG"
+params = ["struct _KQUEUE *Queue", "PLIST_ENTRY Entry"]
+
+[[export]]
+ordinal = 0x07A
+name = "KeInsertQueueApc"
+returns = "unsigned long"
+params = [
+    "struct _KAPC *Apc",
+    "PVOID SystemArgument1",
+    "PVOID SystemArgument2",
+    "KPRIORITY Increment",
+]
+
+[[export]]
+ordinal = 0x07B
+name = "KeInsertQueueDpc"
+doc = "Queues a deferred procedure call. True when it was queued."
+returns = "BOOLEAN"
+params = ["PKDPC Dpc", "PVOID SystemArgument1", "PVOID SystemArgument2"]
+
+[[export]]
+ordinal = 0x07C
+name = "KeIpiGenericCall"
+doc = "Runs BroadcastFunction(Context) on every processor at IPI level."
+returns = "ULONG_PTR"
+params = ["PKIPI_BROADCAST_WORKER BroadcastFunction", "ULONG_PTR Context"]
+
+[[export]]
+ordinal = 0x07D
+name = "KeLeaveCriticalRegion"
+doc = "Enables normal kernel APC delivery to the current thread."
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x07E
+name = "KeLeaveUserMode"
+
+[[export]]
+ordinal = 0x07F
+name = "KePulseEvent"
+returns = "LONG"
+params = ["PKEVENT Event", "KPRIORITY Increment", "BOOLEAN Wait"]
+
+[[export]]
+ordinal = 0x080
+name = "KeQueryBackgroundProcessors"
+returns = "KAFFINITY"
+params = []
+
+[[export]]
+ordinal = 0x081
+name = "KeQueryBasePriorityThread"
+returns = "LONG"
+params = ["PKTHREAD Thread"]
+
+[[export]]
+ordinal = 0x082
+name = "KeQueryInterruptTime"
+returns = "ULONGLONG"
+params = []
+
+[[export]]
+ordinal = 0x083
+name = "KeQueryPerformanceFrequency"
+doc = "Returns the timebase frequency."
+returns = "ULONGLONG"
+params = []
+
+[[export]]
+ordinal = 0x084
+name = "KeQuerySystemTime"
+doc = "Stores the system time as a FILETIME."
+returns = "VOID"
+params = ["PLARGE_INTEGER CurrentTime"]
+
+[[export]]
+ordinal = 0x085
+name = "KeRaiseIrqlToDpcLevel"
+doc = "Raises the IRQL to DISPATCH_LEVEL. Returns the previous IRQL."
+returns = "KIRQL"
+params = []
+
+[[export]]
+ordinal = 0x086
+name = "KeRegisterDriverNotification"
+returns = "VOID"
+params = ["struct _KDRIVER_NOTIFICATION_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x087
+name = "KeReleaseMutant"
+returns = "LONG"
+params = ["struct _KMUTANT *Mutant", "KPRIORITY Increment", "BOOLEAN Abandoned", "BOOLEAN Wait"]
+
+[[export]]
+ordinal = 0x088
+name = "KeReleaseSemaphore"
+doc = "Releases a semaphore object. Returns the previous count."
+returns = "LONG"
+params = ["PKSEMAPHORE Semaphore", "KPRIORITY Increment", "LONG Adjustment", "BOOLEAN Wait"]
+
+[[export]]
+ordinal = 0x089
+name = "KeReleaseSpinLockFromRaisedIrql"
+doc = "Releases a spin lock without changing the IRQL."
+returns = "VOID"
+params = ["PKSPIN_LOCK SpinLock"]
+
+[[export]]
+ordinal = 0x08A
+name = "KeRemoveByKeyDeviceQueue"
+returns = "struct _KDEVICE_QUEUE_ENTRY *"
+params = ["struct _KDEVICE_QUEUE *DeviceQueue", "ULONG SortKey"]
+
+[[export]]
+ordinal = 0x08B
+name = "KeRemoveDeviceQueue"
+returns = "struct _KDEVICE_QUEUE_ENTRY *"
+params = ["struct _KDEVICE_QUEUE *DeviceQueue"]
+
+[[export]]
+ordinal = 0x08C
+name = "KeRemoveEntryDeviceQueue"
+returns = "BOOLEAN"
+params = ["struct _KDEVICE_QUEUE *DeviceQueue", "struct _KDEVICE_QUEUE_ENTRY *DeviceQueueEntry"]
+
+[[export]]
+ordinal = 0x08D
+name = "KeRemoveQueue"
+returns = "PLIST_ENTRY"
+params = ["struct _KQUEUE *Queue", "KPROCESSOR_MODE WaitMode", "PLARGE_INTEGER Timeout"]
+
+[[export]]
+ordinal = 0x08E
+name = "KeRemoveQueueDpc"
+doc = "Removes a deferred procedure call from the queue. True when it was queued."
+returns = "BOOLEAN"
+params = ["PKDPC Dpc"]
+
+[[export]]
+ordinal = 0x08F
+name = "KeResetEvent"
+doc = "Sets an event object to not signaled. Returns the previous state."
+returns = "LONG"
+params = ["PKEVENT Event"]
+
+[[export]]
+ordinal = 0x090
+name = "KeRestoreFloatingPointState"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x091
+name = "KeRestoreVectorUnitState"
+
+[[export]]
+ordinal = 0x092
+name = "KeResumeThread"
+doc = "Decrements the suspend count of a thread object. Returns the previous count."
+returns = "ULONG"
+params = ["PKTHREAD Thread"]
+
+[[export]]
+ordinal = 0x093
+name = "KeRetireDpcList"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x094
+name = "KeRundownQueue"
+returns = "PLIST_ENTRY"
+params = ["struct _KQUEUE *Queue"]
+
+[[export]]
+ordinal = 0x095
+name = "KeSaveFloatingPointState"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x096
+name = "KeSaveVectorUnitState"
+
+[[export]]
+ordinal = 0x097
+name = "KeSetAffinityThread"
+doc = "Sets the processor affinity of a thread. The previous affinity is stored at PreviousAffinity."
+returns = "NTSTATUS"
+params = ["PKTHREAD Thread", "KAFFINITY Affinity", "PKAFFINITY PreviousAffinity"]
+
+[[export]]
+ordinal = 0x098
+name = "KeSetBackgroundProcessors"
+returns = "VOID"
+params = ["KAFFINITY Processors"]
+
+[[export]]
+ordinal = 0x099
+name = "KeSetBasePriorityThread"
+doc = "Sets the base priority increment of a thread object."
+returns = "LONG"
+params = ["PKTHREAD Thread", "LONG Increment"]
+
+[[export]]
+ordinal = 0x09A
+name = "KeSetCurrentProcessType"
+returns = "VOID"
+params = ["ULONG ProcessType"]
+
+[[export]]
+ordinal = 0x09B
+name = "KeSetCurrentStackPointers"
+
+[[export]]
+ordinal = 0x09C
+name = "KeSetDisableBoostThread"
+returns = "BOOLEAN"
+params = ["PKTHREAD Thread", "unsigned long Disable"]
+
+[[export]]
+ordinal = 0x09D
+name = "KeSetEvent"
+doc = """
+Sets an event object to signaled. Returns the previous state. Increment
+is usually EVENT_INCREMENT."""
+returns = "LONG"
+params = ["PKEVENT Event", "KPRIORITY Increment", "BOOLEAN Wait"]
+
+[[export]]
+ordinal = 0x09E
+name = "KeSetEventBoostPriority"
+returns = "VOID"
+params = ["PKEVENT Event", "PKTHREAD *Thread"]
+
+[[export]]
+ordinal = 0x09F
+name = "KeSetPMWRegister"
+doc = "Writes a performance monitor register. The export takes the 64-bit Value in one register."
+returns = "VOID"
+params = ["ULONG Register", "ULONGLONG Value"]
+
+[[export]]
+ordinal = 0x0A0
+name = "KeSetPowerMode"
+returns = "ULONG"
+params = ["LONG PowerMode"]
+
+[[export]]
+ordinal = 0x0A1
+name = "KeSetPRVRegister"
+doc = "Writes a performance monitor register. The export takes the 64-bit Value in one register."
+returns = "VOID"
+params = ["ULONG Register", "ULONGLONG Value"]
+
+[[export]]
+ordinal = 0x0A2
+name = "KeSetPriorityClassThread"
+returns = "VOID"
+params = ["PKTHREAD Thread", "BOOLEAN HighPriority"]
+
+[[export]]
+ordinal = 0x0A3
+name = "KeSetPriorityThread"
+doc = "Sets the priority of a thread object. Returns the previous priority."
+returns = "KPRIORITY"
+params = ["PKTHREAD Thread", "KPRIORITY Priority"]
+
+[[export]]
+ordinal = 0x0A4
+name = "KeSetSocRegister"
+
+[[export]]
+ordinal = 0x0A5
+name = "KeSetSpecialPurposeRegister"
+doc = "Writes a special purpose register. The export takes the 64-bit Value in one register."
+returns = "ULONG"
+params = ["ULONG Register", "ULONGLONG Value"]
+
+[[export]]
+ordinal = 0x0A6
+name = "KeSetTimer"
+
+[[export]]
+ordinal = 0x0A7
+name = "KeSetTimerEx"
+doc = """
+Sets a timer to expire at DueTime (100 ns units; negative is relative to
+now), then every Period milliseconds when Period is not 0. Dpc is queued
+at expiry when not NULL. True when the timer was already set.
+DueTime is a LARGE_INTEGER passed by value, in one register."""
+returns = "BOOLEAN"
+params = ["PKTIMER Timer", "LONGLONG DueTime", "LONG Period", "PKDPC Dpc"]
+
+[[export]]
+ordinal = 0x0A8
+name = "KeStallExecutionProcessor"
+doc = "Busy-waits for MicroSeconds."
+returns = "VOID"
+params = ["ULONG MicroSeconds"]
+
+[[export]]
+ordinal = 0x0A9
+name = "KeSuspendThread"
+doc = "Increments the suspend count of a thread object. Returns the previous count."
+returns = "ULONG"
+params = ["PKTHREAD Thread"]
+
+[[export]]
+ordinal = 0x0AA
+name = "KeSweepDcacheRange"
+
+[[export]]
+ordinal = 0x0AB
+name = "KeSweepIcacheRange"
+doc = "Invalidates the instruction cache for an address range."
+returns = "VOID"
+params = ["PVOID BaseAddress", "SIZE_T Length"]
+
+[[export]]
+ordinal = 0x0AC
+name = "KeTestAlertThread"
+returns = "BOOLEAN"
+params = ["KPROCESSOR_MODE AlertMode"]
+
+[[export]]
+ordinal = 0x0AD
+name = "KeTimeStampBundle"
+doc = "Kernel time stamp bundle."
+variable = "struct _KTIME_STAMP_BUNDLE"
+
+[[export]]
+ordinal = 0x0AE
+name = "KeTryToAcquireSpinLockAtRaisedIrql"
+doc = "Tries to acquire a spin lock at DISPATCH_LEVEL. True when acquired."
+returns = "BOOLEAN"
+params = ["PKSPIN_LOCK SpinLock"]
+
+[[export]]
+ordinal = 0x0AF
+name = "KeWaitForMultipleObjects"
+doc = """
+Waits on several dispatcher objects. WaitBlockArray may be NULL for up
+to four objects."""
+returns = "NTSTATUS"
+params = [
+    "ULONG Count",
+    "PVOID *Object",
+    "WAIT_TYPE WaitType",
+    "KWAIT_REASON WaitReason",
+    "KPROCESSOR_MODE WaitMode",
+    "BOOLEAN Alertable",
+    "PLARGE_INTEGER Timeout",
+    "PKWAIT_BLOCK WaitBlockArray",
+]
+
+[[export]]
+ordinal = 0x0B0
+name = "KeWaitForSingleObject"
+doc = "Waits on a dispatcher object. A NULL Timeout waits without limit."
+returns = "NTSTATUS"
+params = [
+    "PVOID Object",
+    "KWAIT_REASON WaitReason",
+    "KPROCESSOR_MODE WaitMode",
+    "BOOLEAN Alertable",
+    "PLARGE_INTEGER Timeout",
+]
+
+[[export]]
+ordinal = 0x0B1
+name = "KfAcquireSpinLock"
+doc = "Raises the IRQL to DISPATCH_LEVEL and acquires a spin lock. Returns the previous IRQL."
+returns = "KIRQL"
+params = ["PKSPIN_LOCK SpinLock"]
+
+[[export]]
+ordinal = 0x0B2
+name = "KfRaiseIrql"
+doc = "Raises the IRQL. Returns the previous IRQL."
+returns = "KIRQL"
+params = ["KIRQL NewIrql"]
+
+[[export]]
+ordinal = 0x0B3
+name = "KfLowerIrql"
+doc = "Lowers the IRQL."
+returns = "VOID"
+params = ["KIRQL NewIrql"]
+
+[[export]]
+ordinal = 0x0B4
+name = "KfReleaseSpinLock"
+doc = "Releases a spin lock and restores OldIrql."
+returns = "VOID"
+params = ["PKSPIN_LOCK SpinLock", "KIRQL OldIrql"]
+
+[[export]]
+ordinal = 0x0B5
+name = "KiBugCheckData"
+variable = "unsigned long[5]"
+
+[[export]]
+ordinal = 0x0B6
+name = "LDICreateDecompression"
+returns = "LONG"
+params = [
+    "const ULONG *BlockSizeMax",
+    "struct LZXDECOMPRESS *Configuration",
+    "void *(*Alloc)(unsigned long)",
+    "void (*Free)(void *)",
+    "PUCHAR Memory",
+    "PULONG SourceSizeMin",
+    "struct _LDI_CONTEXT **Context",
+]
+
+[[export]]
+ordinal = 0x0B7
+name = "LDIDecompress"
+returns = "LONG"
+params = [
+    "struct _LDI_CONTEXT *Context",
+    "PUCHAR Source",
+    "ULONG SourceSize",
+    "PUCHAR Destination",
+    "PULONG DestinationSize",
+]
+
+[[export]]
+ordinal = 0x0B8
+name = "LDIDestroyDecompression"
+returns = "LONG"
+params = ["struct _LDI_CONTEXT *Context"]
+
+[[export]]
+ordinal = 0x0B9
+name = "MmAllocatePhysicalMemory"
+doc = "Allocates physical memory. Returns the address or NULL."
+returns = "PVOID"
+params = ["LONG MemoryRegionType", "SIZE_T NumberOfBytes", "ULONG Protect"]
+
+[[export]]
+ordinal = 0x0BA
+name = "MmAllocatePhysicalMemoryEx"
+doc = """
+Allocates physical memory within an address range and alignment.
+Returns the address or NULL."""
+returns = "PVOID"
+params = [
+    "LONG MemoryRegionType",
+    "SIZE_T NumberOfBytes",
+    "ULONG Protect",
+    "ULONG_PTR LowestAcceptableAddress",
+    "ULONG_PTR HighestAcceptableAddress",
+    "ULONG_PTR Alignment",
+]
+
+[[export]]
+ordinal = 0x0BB
+name = "MmCreateKernelStack"
+returns = "PVOID"
+params = ["SIZE_T NumberOfBytes", "POOL_TYPE PoolType"]
+
+[[export]]
+ordinal = 0x0BC
+name = "MmDeleteKernelStack"
+returns = "VOID"
+params = ["PVOID KernelStackBase", "PVOID KernelStackLimit"]
+
+[[export]]
+ordinal = 0x0BD
+name = "MmFreePhysicalMemory"
+doc = "Frees physical memory that MmAllocatePhysicalMemoryEx allocated in MemoryRegionType."
+returns = "VOID"
+params = ["LONG MemoryRegionType", "PVOID BaseAddress"]
+
+[[export]]
+ordinal = 0x0BE
+name = "MmGetPhysicalAddress"
+doc = "Translates a mapped virtual address to its physical address."
+returns = "ULONG"
+params = ["PVOID BaseAddress"]
+
+[[export]]
+ordinal = 0x0BF
+name = "MmIsAddressValid"
+doc = "True when an address is mapped."
+returns = "BOOLEAN"
+params = ["PVOID VirtualAddress"]
+
+[[export]]
+ordinal = 0x0C0
+name = "MmLockAndMapSegmentArray"
+returns = "PVOID"
+params = ["LONG MemoryRegionType", "PVOID *SegmentArray", "SIZE_T NumberOfBytes", "ULONG ReadOnly"]
+
+[[export]]
+ordinal = 0x0C1
+name = "MmLockUnlockBufferPages"
+returns = "VOID"
+params = ["PVOID BaseAddress", "SIZE_T NumberOfBytes", "ULONG UnlockPages"]
+
+[[export]]
+ordinal = 0x0C2
+name = "MmMapIoSpace"
+returns = "PVOID"
+params = [
+    "LONG MemoryRegionType",
+    "unsigned long PhysicalAddress",
+    "SIZE_T NumberOfBytes",
+    "ULONG Protect",
+]
+
+[[export]]
+ordinal = 0x0C3
+name = "MmPersistPhysicalMemoryAllocation"
+returns = "NTSTATUS"
+params = ["PVOID BaseAddress", "ULONG Persist"]
+
+[[export]]
+ordinal = 0x0C4
+name = "MmQueryAddressProtect"
+doc = "Returns the page protection of an address."
+returns = "ULONG"
+params = ["PVOID VirtualAddress"]
+
+[[export]]
+ordinal = 0x0C5
+name = "MmQueryAllocationSize"
+doc = "Returns the size of the allocation that contains an address."
+returns = "SIZE_T"
+params = ["PVOID BaseAddress"]
+
+[[export]]
+ordinal = 0x0C6
+name = "MmQueryStatistics"
+doc = "Fills MemoryStatistics, whose Length field the caller sets."
+returns = "NTSTATUS"
+params = ["PMM_STATISTICS MemoryStatistics"]
+
+[[export]]
+ordinal = 0x0C7
+name = "MmSetAddressProtect"
+returns = "VOID"
+params = ["PVOID BaseAddress", "ULONG NumberOfBytes", "ULONG NewProtect"]
+
+[[export]]
+ordinal = 0x0C8
+name = "MmSplitPhysicalMemoryAllocation"
+returns = "PVOID"
+params = ["PVOID BaseAddress", "PVOID SplitAddress"]
+
+[[export]]
+ordinal = 0x0C9
+name = "MmUnlockAndUnmapSegmentArray"
+returns = "VOID"
+params = ["PVOID BaseAddress"]
+
+[[export]]
+ordinal = 0x0CA
+name = "MmUnmapIoSpace"
+returns = "VOID"
+params = ["PVOID BaseAddress", "SIZE_T NumberOfBytes"]
+
+[[export]]
+ordinal = 0x0CB
+name = "Nls844UnicodeCaseTable"
+variable = "const struct _NLS844_CASE_TABLE"
+
+[[export]]
+ordinal = 0x0CC
+name = "NtAllocateVirtualMemory"
+doc = "Reserves or commits virtual memory. Base and size are updated in place."
+returns = "NTSTATUS"
+params = [
+    "PVOID *BaseAddress",
+    "PSIZE_T RegionSize",
+    "ULONG AllocationType",
+    "ULONG Protect",
+    "LONG MemoryRegionType",
+]
+
+[[export]]
+ordinal = 0x0CD
+name = "NtCancelTimer"
+returns = "NTSTATUS"
+params = ["HANDLE TimerHandle", "PBOOLEAN CurrentState"]
+
+[[export]]
+ordinal = 0x0CE
+name = "NtClearEvent"
+doc = "Sets an event to not signaled."
+returns = "NTSTATUS"
+params = ["HANDLE EventHandle"]
+
+[[export]]
+ordinal = 0x0CF
+name = "NtClose"
+doc = "Closes a handle."
+returns = "NTSTATUS"
+params = ["HANDLE Handle"]
+
+[[export]]
+ordinal = 0x0D0
+name = "NtCreateDirectoryObject"
+doc = "Creates an object directory."
+returns = "NTSTATUS"
+params = ["PHANDLE DirectoryHandle", "POBJECT_ATTRIBUTES ObjectAttributes"]
+
+[[export]]
+ordinal = 0x0D1
+name = "NtCreateEvent"
+doc = "Creates an event."
+returns = "NTSTATUS"
+params = [
+    "PHANDLE EventHandle",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "EVENT_TYPE EventType",
+    "BOOLEAN InitialState",
+]
+
+[[export]]
+ordinal = 0x0D2
+name = "NtCreateFile"
+doc = "Creates or opens a file."
+returns = "NTSTATUS"
+params = [
+    "PHANDLE FileHandle",
+    "ACCESS_MASK DesiredAccess",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PLARGE_INTEGER AllocationSize",
+    "ULONG FileAttributes",
+    "ULONG ShareAccess",
+    "CREATE_DISPOSITION CreateDisposition",
+    "ULONG CreateOptions",
+]
+
+[[export]]
+ordinal = 0x0D3
+name = "NtCreateIoCompletion"
+returns = "NTSTATUS"
+params = [
+    "PHANDLE IoCompletionHandle",
+    "ACCESS_MASK DesiredAccess",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "ULONG Count",
+]
+
+[[export]]
+ordinal = 0x0D4
+name = "NtCreateMutant"
+returns = "NTSTATUS"
+params = ["PHANDLE MutantHandle", "POBJECT_ATTRIBUTES ObjectAttributes", "BOOLEAN InitialOwner"]
+
+[[export]]
+ordinal = 0x0D5
+name = "NtCreateSemaphore"
+doc = "Creates a semaphore with a count and limit."
+returns = "NTSTATUS"
+params = [
+    "PHANDLE SemaphoreHandle",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "LONG InitialCount",
+    "LONG MaximumCount",
+]
+
+[[export]]
+ordinal = 0x0D6
+name = "NtCreateSymbolicLinkObject"
+returns = "NTSTATUS"
+params = ["PHANDLE LinkHandle", "POBJECT_ATTRIBUTES ObjectAttributes", "POBJECT_STRING LinkTarget"]
+
+[[export]]
+ordinal = 0x0D7
+name = "NtCreateTimer"
+returns = "NTSTATUS"
+params = ["PHANDLE TimerHandle", "POBJECT_ATTRIBUTES ObjectAttributes", "TIMER_TYPE TimerType"]
+
+[[export]]
+ordinal = 0x0D8
+name = "NtDeleteFile"
+doc = "Deletes a file."
+returns = "NTSTATUS"
+params = ["POBJECT_ATTRIBUTES ObjectAttributes"]
+
+[[export]]
+ordinal = 0x0D9
+name = "NtDeviceIoControlFile"
+doc = "Sends a device I/O control request through a file handle."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "ULONG IoControlCode",
+    "PVOID InputBuffer",
+    "ULONG InputBufferLength",
+    "PVOID OutputBuffer",
+    "ULONG OutputBufferLength",
+]
+
+[[export]]
+ordinal = 0x0DA
+name = "NtDuplicateObject"
+returns = "NTSTATUS"
+params = ["HANDLE SourceHandle", "PHANDLE TargetHandle", "ULONG Options"]
+
+[[export]]
+ordinal = 0x0DB
+name = "NtFlushBuffersFile"
+doc = "Writes buffered data of a file to the device."
+returns = "NTSTATUS"
+params = ["HANDLE FileHandle", "PIO_STATUS_BLOCK IoStatusBlock"]
+
+[[export]]
+ordinal = 0x0DC
+name = "NtFreeVirtualMemory"
+doc = "Decommits or releases virtual memory. Base and size are updated in place."
+returns = "NTSTATUS"
+params = ["PVOID *BaseAddress", "PSIZE_T RegionSize", "ULONG FreeType", "LONG MemoryRegionType"]
+
+[[export]]
+ordinal = 0x0DD
+name = "NtMakeTemporaryObject"
+returns = "NTSTATUS"
+params = ["HANDLE Handle"]
+
+[[export]]
+ordinal = 0x0DE
+name = "NtOpenDirectoryObject"
+doc = "Opens an object directory."
+returns = "NTSTATUS"
+params = ["PHANDLE DirectoryHandle", "POBJECT_ATTRIBUTES ObjectAttributes"]
+
+[[export]]
+ordinal = 0x0DF
+name = "NtOpenFile"
+doc = "Opens a file."
+returns = "NTSTATUS"
+params = [
+    "PHANDLE FileHandle",
+    "ACCESS_MASK DesiredAccess",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "ULONG ShareAccess",
+    "ULONG OpenOptions",
+]
+
+[[export]]
+ordinal = 0x0E0
+name = "NtOpenSymbolicLinkObject"
+returns = "NTSTATUS"
+params = ["PHANDLE LinkHandle", "POBJECT_ATTRIBUTES ObjectAttributes"]
+
+[[export]]
+ordinal = 0x0E1
+name = "NtProtectVirtualMemory"
+returns = "NTSTATUS"
+params = [
+    "PVOID *BaseAddress",
+    "PSIZE_T RegionSize",
+    "ULONG NewProtect",
+    "PULONG OldProtect",
+    "LONG MemoryRegionType",
+]
+
+[[export]]
+ordinal = 0x0E2
+name = "NtPulseEvent"
+returns = "NTSTATUS"
+params = ["HANDLE EventHandle", "PLONG PreviousState"]
+
+[[export]]
+ordinal = 0x0E3
+name = "NtQueueApcThread"
+returns = "NTSTATUS"
+params = [
+    "HANDLE ThreadHandle",
+    "void (*ApcRoutine)(void *, void *, void *)",
+    "PVOID ApcArgument1",
+    "PVOID ApcArgument2",
+    "PVOID ApcArgument3",
+]
+
+[[export]]
+ordinal = 0x0E4
+name = "NtQueryDirectoryFile"
+doc = "Reads directory entries. FileName is an optional wildcard pattern."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID FileInformation",
+    "ULONG Length",
+    "POBJECT_STRING FileName",
+    "BOOLEAN RestartScan",
+]
+
+[[export]]
+ordinal = 0x0E5
+name = "NtQueryDirectoryObject"
+doc = "Reads one entry of an object directory. Context holds the enumeration position."
+returns = "NTSTATUS"
+params = [
+    "HANDLE DirectoryHandle",
+    "POBJECT_DIRECTORY_INFORMATION DirectoryInformation",
+    "ULONG Length",
+    "BOOLEAN RestartScan",
+    "PULONG Context",
+    "PULONG ReturnLength",
+]
+
+[[export]]
+ordinal = 0x0E6
+name = "NtQueryEvent"
+returns = "NTSTATUS"
+params = ["HANDLE EventHandle", "struct _EVENT_BASIC_INFORMATION *EventInformation"]
+
+[[export]]
+ordinal = 0x0E7
+name = "NtQueryFullAttributesFile"
+doc = "Reads the network open information of a file by name."
+returns = "NTSTATUS"
+params = ["POBJECT_ATTRIBUTES ObjectAttributes", "PFILE_NETWORK_OPEN_INFORMATION FileInformation"]
+
+[[export]]
+ordinal = 0x0E8
+name = "NtQueryInformationFile"
+doc = "Reads information of class FileInformationClass about an open file."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID FileInformation",
+    "ULONG Length",
+    "FILE_INFORMATION_CLASS FileInformationClass",
+]
+
+[[export]]
+ordinal = 0x0E9
+name = "NtQueryIoCompletion"
+returns = "NTSTATUS"
+params = [
+    "HANDLE IoCompletionHandle",
+    "struct _IO_COMPLETION_BASIC_INFORMATION *IoCompletionInformation",
+]
+
+[[export]]
+ordinal = 0x0EA
+name = "NtQueryMutant"
+returns = "NTSTATUS"
+params = ["HANDLE MutantHandle", "struct _MUTANT_BASIC_INFORMATION *MutantInformation"]
+
+[[export]]
+ordinal = 0x0EB
+name = "NtQuerySemaphore"
+returns = "NTSTATUS"
+params = ["HANDLE SemaphoreHandle", "struct _SEMAPHORE_BASIC_INFORMATION *SemaphoreInformation"]
+
+[[export]]
+ordinal = 0x0EC
+name = "NtQuerySymbolicLinkObject"
+returns = "NTSTATUS"
+params = ["HANDLE LinkHandle", "POBJECT_STRING LinkTarget", "PULONG ReturnedLength"]
+
+[[export]]
+ordinal = 0x0ED
+name = "NtQueryTimer"
+returns = "NTSTATUS"
+params = ["HANDLE TimerHandle", "struct _TIMER_BASIC_INFORMATION *TimerInformation"]
+
+[[export]]
+ordinal = 0x0EE
+name = "NtQueryVirtualMemory"
+doc = "Fills a memory basic information structure for an address."
+returns = "NTSTATUS"
+params = [
+    "PVOID BaseAddress",
+    "PMEMORY_BASIC_INFORMATION MemoryInformation",
+    "LONG MemoryRegionType",
+]
+
+[[export]]
+ordinal = 0x0EF
+name = "NtQueryVolumeInformationFile"
+doc = "Reads information of class FsInformationClass about a volume."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID FsInformation",
+    "ULONG Length",
+    "FS_INFORMATION_CLASS FsInformationClass",
+]
+
+[[export]]
+ordinal = 0x0F0
+name = "NtReadFile"
+doc = """
+Reads from a file. A NULL ByteOffset reads at the current position. A NULL
+Event signals the file handle."""
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PLARGE_INTEGER ByteOffset",
+]
+
+[[export]]
+ordinal = 0x0F1
+name = "NtReadFileScatter"
+doc = "Reads from a file into a list of page-sized segments."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PFILE_SEGMENT_ELEMENT SegmentArray",
+    "ULONG Length",
+    "PLARGE_INTEGER ByteOffset",
+]
+
+[[export]]
+ordinal = 0x0F2
+name = "NtReleaseMutant"
+returns = "NTSTATUS"
+params = ["HANDLE MutantHandle", "PLONG PreviousCount"]
+
+[[export]]
+ordinal = 0x0F3
+name = "NtReleaseSemaphore"
+doc = "Releases a semaphore. The previous count is stored at PreviousCount when not null."
+returns = "NTSTATUS"
+params = ["HANDLE SemaphoreHandle", "LONG ReleaseCount", "PLONG PreviousCount"]
+
+[[export]]
+ordinal = 0x0F4
+name = "NtRemoveIoCompletion"
+returns = "NTSTATUS"
+params = [
+    "HANDLE IoCompletionHandle",
+    "PVOID *KeyContext",
+    "PVOID *ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PLARGE_INTEGER Timeout",
+]
+
+[[export]]
+ordinal = 0x0F5
+name = "NtResumeThread"
+returns = "NTSTATUS"
+params = ["HANDLE ThreadHandle", "PULONG PreviousSuspendCount"]
+
+[[export]]
+ordinal = 0x0F6
+name = "NtSetEvent"
+doc = "Sets an event to signaled. The previous state is stored at PreviousState when not null."
+returns = "NTSTATUS"
+params = ["HANDLE EventHandle", "PLONG PreviousState"]
+
+[[export]]
+ordinal = 0x0F7
+name = "NtSetInformationFile"
+doc = "Writes information of class FileInformationClass about an open file."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID FileInformation",
+    "ULONG Length",
+    "FILE_INFORMATION_CLASS FileInformationClass",
+]
+
+[[export]]
+ordinal = 0x0F8
+name = "NtSetIoCompletion"
+returns = "NTSTATUS"
+params = [
+    "HANDLE IoCompletionHandle",
+    "PVOID KeyContext",
+    "PVOID ApcContext",
+    "NTSTATUS IoStatus",
+    "ULONG_PTR IoStatusInformation",
+]
+
+[[export]]
+ordinal = 0x0F9
+name = "NtSetSystemTime"
+doc = "Sets the system time as a FILETIME. The previous time is stored at PreviousTime when not null."
+returns = "NTSTATUS"
+params = ["PLARGE_INTEGER SystemTime", "PLARGE_INTEGER PreviousTime"]
+
+[[export]]
+ordinal = 0x0FA
+name = "NtSetTimerEx"
+returns = "NTSTATUS"
+params = [
+    "HANDLE TimerHandle",
+    "PLARGE_INTEGER DueTime",
+    "void (*TimerApcRoutine)(void *, unsigned long, long)",
+    "KPROCESSOR_MODE ApcMode",
+    "PVOID TimerContext",
+    "BOOLEAN ResumeTimer",
+    "LONG Period",
+    "PBOOLEAN PreviousState",
+]
+
+[[export]]
+ordinal = 0x0FB
+name = "NtSignalAndWaitForSingleObjectEx"
+returns = "NTSTATUS"
+params = [
+    "HANDLE SignalHandle",
+    "HANDLE WaitHandle",
+    "KPROCESSOR_MODE WaitMode",
+    "BOOLEAN Alertable",
+    "PLARGE_INTEGER Timeout",
+]
+
+[[export]]
+ordinal = 0x0FC
+name = "NtSuspendThread"
+returns = "NTSTATUS"
+params = ["HANDLE ThreadHandle", "PULONG PreviousSuspendCount"]
+
+[[export]]
+ordinal = 0x0FD
+name = "NtWaitForSingleObjectEx"
+doc = "Waits on a handle. A null Timeout waits without limit."
+returns = "NTSTATUS"
+params = [
+    "HANDLE Handle",
+    "KPROCESSOR_MODE WaitMode",
+    "BOOLEAN Alertable",
+    "PLARGE_INTEGER Timeout",
+]
+
+[[export]]
+ordinal = 0x0FE
+name = "NtWaitForMultipleObjectsEx"
+doc = "Waits on several handles."
+returns = "NTSTATUS"
+params = [
+    "ULONG Count",
+    "const HANDLE *Handles",
+    "WAIT_TYPE WaitType",
+    "KPROCESSOR_MODE WaitMode",
+    "BOOLEAN Alertable",
+    "PLARGE_INTEGER Timeout",
+]
+
+[[export]]
+ordinal = 0x0FF
+name = "NtWriteFile"
+doc = """
+Writes to a file. A NULL ByteOffset writes at the current position. A NULL
+Event signals the file handle."""
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PLARGE_INTEGER ByteOffset",
+]
+
+[[export]]
+ordinal = 0x100
+name = "NtWriteFileGather"
+doc = "Writes to a file from a list of page-sized segments."
+returns = "NTSTATUS"
+params = [
+    "HANDLE FileHandle",
+    "HANDLE Event",
+    "PIO_APC_ROUTINE ApcRoutine",
+    "PVOID ApcContext",
+    "PIO_STATUS_BLOCK IoStatusBlock",
+    "PFILE_SEGMENT_ELEMENT SegmentArray",
+    "ULONG Length",
+    "PLARGE_INTEGER ByteOffset",
+]
+
+[[export]]
+ordinal = 0x101
+name = "NtYieldExecution"
+doc = "Yields the remainder of the time slice of the current thread."
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x102
+name = "ObCreateObject"
+doc = "Allocates an object of type ObjectType with a body of ObjectBodySize bytes."
+returns = "NTSTATUS"
+params = [
+    "POBJECT_TYPE ObjectType",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "ULONG ObjectBodySize",
+    "PVOID *Object",
+]
+
+[[export]]
+ordinal = 0x103
+name = "ObCreateSymbolicLink"
+doc = "Creates a symbolic link object from SymbolicLinkName to DeviceName."
+returns = "NTSTATUS"
+params = ["POBJECT_STRING SymbolicLinkName", "POBJECT_STRING DeviceName"]
+
+[[export]]
+ordinal = 0x104
+name = "ObDeleteSymbolicLink"
+doc = "Deletes the symbolic link object SymbolicLinkName."
+returns = "NTSTATUS"
+params = ["POBJECT_STRING SymbolicLinkName"]
+
+[[export]]
+ordinal = 0x105
+name = "ObDereferenceObject"
+doc = "Releases a reference to an object."
+returns = "VOID"
+params = ["PVOID Object"]
+
+[[export]]
+ordinal = 0x106
+name = "ObDirectoryObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x107
+name = "ObGetWaitableObject"
+returns = "PVOID"
+params = ["PVOID Object"]
+
+[[export]]
+ordinal = 0x108
+name = "ObInsertObject"
+doc = """
+Inserts an object into the handle table and object directory. The handle
+is stored at Handle."""
+returns = "NTSTATUS"
+params = [
+    "PVOID Object",
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "ULONG ObjectPointerBias",
+    "PHANDLE Handle",
+]
+
+[[export]]
+ordinal = 0x109
+name = "ObIsTitleObject"
+returns = "unsigned long"
+params = ["PVOID Object"]
+
+[[export]]
+ordinal = 0x10A
+name = "ObLookupAnyThreadByThreadId"
+doc = "Finds a thread object by thread ID and references it."
+returns = "NTSTATUS"
+params = ["HANDLE ThreadId", "PKTHREAD *Thread"]
+
+[[export]]
+ordinal = 0x10B
+name = "ObLookupThreadByThreadId"
+returns = "NTSTATUS"
+params = ["HANDLE ThreadId", "struct _KTHREAD **Thread"]
+
+[[export]]
+ordinal = 0x10C
+name = "ObMakeTemporaryObject"
+doc = "Removes the permanent flag of a named object."
+returns = "VOID"
+params = ["PVOID Object"]
+
+[[export]]
+ordinal = 0x10D
+name = "ObOpenObjectByName"
+doc = "Opens a named object and stores a handle."
+returns = "NTSTATUS"
+params = [
+    "POBJECT_ATTRIBUTES ObjectAttributes",
+    "POBJECT_TYPE ObjectType",
+    "PVOID ParseContext",
+    "PHANDLE Handle",
+]
+
+[[export]]
+ordinal = 0x10E
+name = "ObOpenObjectByPointer"
+returns = "NTSTATUS"
+params = ["PVOID Object", "PHANDLE Handle"]
+
+[[export]]
+ordinal = 0x10F
+name = "ObReferenceObject"
+returns = "VOID"
+params = ["PVOID Object"]
+
+[[export]]
+ordinal = 0x110
+name = "ObReferenceObjectByHandle"
+doc = "References the object of a handle. A NULL ObjectType accepts any type."
+returns = "NTSTATUS"
+params = ["HANDLE Handle", "POBJECT_TYPE ObjectType", "PVOID *ReturnedObject"]
+
+[[export]]
+ordinal = 0x111
+name = "ObReferenceObjectByName"
+doc = "References a named object. Attributes are OBJ_* flags."
+returns = "NTSTATUS"
+params = [
+    "POBJECT_STRING ObjectName",
+    "ULONG Attributes",
+    "POBJECT_TYPE ObjectType",
+    "PVOID ParseContext",
+    "PVOID *Object",
+]
+
+[[export]]
+ordinal = 0x112
+name = "ObSymbolicLinkObjectType"
+variable = "OBJECT_TYPE"
+
+[[export]]
+ordinal = 0x113
+name = "ObTranslateSymbolicLink"
+doc = "Reads the target of a symbolic link object into OutputString."
+returns = "NTSTATUS"
+params = ["POBJECT_ATTRIBUTES ObjectAttributes", "POBJECT_STRING OutputString"]
+
+[[export]]
+ordinal = 0x114
+name = "RtlAnsiStringToUnicodeString"
+returns = "NTSTATUS"
+params = [
+    "PUNICODE_STRING DestinationString",
+    "const ANSI_STRING *SourceString",
+    "unsigned long AllocateDestinationString",
+]
+
+[[export]]
+ordinal = 0x115
+name = "RtlAppendStringToString"
+returns = "NTSTATUS"
+params = ["PSTRING Destination", "const STRING *Source"]
+
+[[export]]
+ordinal = 0x116
+name = "RtlAppendUnicodeStringToString"
+returns = "NTSTATUS"
+params = ["PUNICODE_STRING Destination", "const UNICODE_STRING *Source"]
+
+[[export]]
+ordinal = 0x117
+name = "RtlAppendUnicodeToString"
+returns = "NTSTATUS"
+params = ["PUNICODE_STRING Destination", "PCWSTR Source"]
+
+[[export]]
+ordinal = 0x118
+name = "RtlAssert"
+doc = "Reports a failed assertion to the debugger."
+returns = "VOID"
+params = ["PVOID FailedAssertion", "PVOID FileName", "ULONG LineNumber", "PCSZ Message"]
+
+[[export]]
+ordinal = 0x119
+name = "RtlCaptureContext"
+doc = "Stores the context of the current thread."
+returns = "VOID"
+params = ["PCONTEXT ContextRecord"]
+
+[[export]]
+ordinal = 0x11A
+name = "RtlCompareMemory"
+returns = "SIZE_T"
+params = ["PCVOID Source1", "PCVOID Source2", "SIZE_T Length"]
+
+[[export]]
+ordinal = 0x11B
+name = "RtlCompareMemoryUlong"
+returns = "SIZE_T"
+params = ["PCVOID Source", "SIZE_T Length", "ULONG Pattern"]
+
+[[export]]
+ordinal = 0x11C
+name = "RtlCompareString"
+returns = "LONG"
+params = ["const STRING *String1", "const STRING *String2", "unsigned long CaseInSensitive"]
+
+[[export]]
+ordinal = 0x11D
+name = "RtlCompareStringN"
+returns = "LONG"
+params = [
+    "PCSZ String1",
+    "ULONG Length1",
+    "PCSZ String2",
+    "ULONG Length2",
+    "unsigned long CaseInSensitive",
+]
+
+[[export]]
+ordinal = 0x11E
+name = "RtlCompareUnicodeString"
+returns = "LONG"
+params = [
+    "const UNICODE_STRING *String1",
+    "const UNICODE_STRING *String2",
+    "unsigned long CaseInSensitive",
+]
+
+[[export]]
+ordinal = 0x11F
+name = "RtlCompareUnicodeStringN"
+doc = """
+Compares String1 and String2, Length1 and Length2 characters, or up to the terminator for
+0xFFFFFFFF. With CaseInsensitive nonzero, characters that differ are compared upcased.
+Returns the difference of the first differing characters, else of the lengths."""
+returns = "LONG"
+params = [
+    "PCWSTR String1",
+    "ULONG Length1",
+    "PCWSTR String2",
+    "ULONG Length2",
+    "ULONG CaseInsensitive",
+]
+
+[[export]]
+ordinal = 0x120
+name = "RtlCompareUtf8ToUnicode"
+returns = "LONG"
+params = [
+    "PCSZ Utf8String",
+    "ULONG Utf8StringLength",
+    "PCVOID SourceString",
+    "ULONG SourceLength",
+    "unsigned long SourceIsUnicode",
+]
+
+[[export]]
+ordinal = 0x121
+name = "RtlCopyString"
+returns = "VOID"
+params = ["PSTRING DestinationString", "const STRING *SourceString"]
+
+[[export]]
+ordinal = 0x122
+name = "RtlCopyUnicodeString"
+returns = "VOID"
+params = ["PUNICODE_STRING DestinationString", "const UNICODE_STRING *SourceString"]
+
+[[export]]
+ordinal = 0x123
+name = "RtlCreateUnicodeString"
+returns = "BOOLEAN"
+params = ["PUNICODE_STRING DestinationString", "PCWSTR SourceString"]
+
+[[export]]
+ordinal = 0x124
+name = "RtlDowncaseUnicodeChar"
+returns = "ULONG"
+params = ["ULONG SourceCharacter"]
+
+[[export]]
+ordinal = 0x125
+name = "RtlEnterCriticalSection"
+doc = "Enters a critical section."
+returns = "VOID"
+params = ["PRTL_CRITICAL_SECTION CriticalSection"]
+
+[[export]]
+ordinal = 0x126
+name = "RtlFillMemoryUlong"
+returns = "VOID"
+params = ["PVOID Destination", "SIZE_T Length", "ULONG Pattern"]
+
+[[export]]
+ordinal = 0x127
+name = "RtlFreeAnsiString"
+returns = "VOID"
+params = ["PANSI_STRING AnsiString"]
+
+[[export]]
+ordinal = 0x128
+name = "RtlFreeAnsiString_296"
+returns = "VOID"
+params = ["PANSI_STRING AnsiString"]
+
+[[export]]
+ordinal = 0x129
+name = "RtlGetCallersAddress"
+returns = "VOID"
+params = ["PVOID *CallersAddress", "PVOID *CallersCaller"]
+
+[[export]]
+ordinal = 0x12A
+name = "RtlGetStackLimits"
+doc = "Stores the low and high stack limits of the current thread."
+returns = "VOID"
+params = ["PULONG_PTR StackLimit", "PULONG_PTR StackBase"]
+
+[[export]]
+ordinal = 0x12B
+name = "RtlImageXexHeaderField"
+doc = "Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key."
+returns = "PVOID"
+params = ["PVOID XexHeaderBase", "ULONG Key"]
+
+[[export]]
+ordinal = 0x12C
+name = "RtlInitAnsiString"
+returns = "VOID"
+params = ["PANSI_STRING DestinationString", "PCSZ SourceString"]
+
+[[export]]
+ordinal = 0x12D
+name = "RtlInitUnicodeString"
+returns = "VOID"
+params = ["PUNICODE_STRING DestinationString", "PCWSTR SourceString"]
+
+[[export]]
+ordinal = 0x12E
+name = "RtlInitializeCriticalSection"
+doc = "Initializes a critical section."
+returns = "VOID"
+params = ["PRTL_CRITICAL_SECTION CriticalSection"]
+
+[[export]]
+ordinal = 0x12F
+name = "RtlInitializeCriticalSectionAndSpinCount"
+doc = "Initializes a critical section with a spin count."
+returns = "NTSTATUS"
+params = ["PRTL_CRITICAL_SECTION CriticalSection", "ULONG SpinCount"]
+
+[[export]]
+ordinal = 0x130
+name = "RtlLeaveCriticalSection"
+doc = "Leaves a critical section."
+returns = "VOID"
+params = ["PRTL_CRITICAL_SECTION CriticalSection"]
+
+[[export]]
+ordinal = 0x131
+name = "RtlLookupFunctionEntry"
+returns = "PRUNTIME_FUNCTION"
+params = ["ULONG_PTR ControlPc"]
+
+[[export]]
+ordinal = 0x132
+name = "RtlLowerChar"
+returns = "ULONG"
+params = ["CHAR Character"]
+
+[[export]]
+ordinal = 0x133
+name = "RtlMultiByteToUnicodeN"
+returns = "NTSTATUS"
+params = [
+    "PWSTR UnicodeString",
+    "ULONG MaxBytesInUnicodeString",
+    "PULONG BytesInUnicodeString",
+    "PCSZ MultiByteString",
+    "ULONG BytesInMultiByteString",
+]
+
+[[export]]
+ordinal = 0x134
+name = "RtlMultiByteToUnicodeSize"
+returns = "NTSTATUS"
+params = ["PULONG BytesInUnicodeString", "PCSZ MultiByteString", "ULONG BytesInMultiByteString"]
+
+[[export]]
+ordinal = 0x135
+name = "RtlNtStatusToDosError"
+doc = "Converts an NTSTATUS value to a Win32 error code."
+returns = "ULONG"
+params = ["NTSTATUS Status"]
+
+[[export]]
+ordinal = 0x136
+name = "RtlRaiseException"
+returns = "VOID"
+params = ["PEXCEPTION_RECORD ExceptionRecord"]
+
+[[export]]
+ordinal = 0x137
+name = "RtlRaiseStatus"
+returns = "VOID"
+params = ["NTSTATUS Status"]
+
+[[export]]
+ordinal = 0x138
+name = "RtlRip"
+returns = "VOID"
+params = ["PVOID ApiName", "PVOID Expression", "PVOID Message"]
+
+[[export]]
+ordinal = 0x139
+name = "_scprintf"
+returns = "int"
+params = ["const char *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13A
+name = "_snprintf"
+returns = "int"
+params = ["char *string", "unsigned int count", "const char *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13B
+name = "sprintf"
+returns = "int"
+params = ["char *string", "const char *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13C
+name = "_scwprintf"
+returns = "int"
+params = ["const unsigned short *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13D
+name = "_snwprintf"
+returns = "int"
+params = ["unsigned short *string", "unsigned int count", "const unsigned short *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13E
+name = "_swprintf"
+returns = "int"
+params = ["unsigned short *string", "const unsigned short *format"]
+variadic = true
+
+[[export]]
+ordinal = 0x13F
+name = "RtlTimeFieldsToTime"
+returns = "BOOLEAN"
+params = ["const struct _TIME_FIELDS *TimeFields", "PLARGE_INTEGER Time"]
+
+[[export]]
+ordinal = 0x140
+name = "RtlTimeToTimeFields"
+returns = "VOID"
+params = ["const LARGE_INTEGER *Time", "struct _TIME_FIELDS *TimeFields"]
+
+[[export]]
+ordinal = 0x141
+name = "RtlTryEnterCriticalSection"
+doc = "Tries to enter a critical section. True when entered."
+returns = "BOOLEAN"
+params = ["PRTL_CRITICAL_SECTION CriticalSection"]
+
+[[export]]
+ordinal = 0x142
+name = "RtlUnicodeStringToAnsiString"
+returns = "NTSTATUS"
+params = [
+    "PANSI_STRING DestinationString",
+    "const UNICODE_STRING *SourceString",
+    "unsigned long AllocateDestinationString",
+]
+
+[[export]]
+ordinal = 0x143
+name = "RtlUnicodeToMultiByteN"
+returns = "NTSTATUS"
+params = [
+    "PCHAR MultiByteString",
+    "ULONG MaxBytesInMultiByteString",
+    "PULONG BytesInMultiByteString",
+    "PCWSTR UnicodeString",
+    "ULONG BytesInUnicodeString",
+]
+
+[[export]]
+ordinal = 0x144
+name = "RtlUnicodeToMultiByteSize"
+returns = "NTSTATUS"
+params = ["PULONG BytesInMultiByteString", "PCWSTR UnicodeString", "ULONG BytesInUnicodeString"]
+
+[[export]]
+ordinal = 0x145
+name = "RtlUnicodeToUtf8"
+returns = "ULONG"
+params = [
+    "PCVOID SourceString",
+    "ULONG SourceLength",
+    "unsigned long SourceIsUnicode",
+    "PUCHAR Destination",
+    "ULONG DestinationLength",
+]
+
+[[export]]
+ordinal = 0x146
+name = "RtlUnicodeToUtf8Size"
+returns = "ULONG"
+params = ["PCVOID SourceString", "ULONG SourceLength", "unsigned long SourceIsUnicode"]
+
+[[export]]
+ordinal = 0x147
+name = "RtlUnwind"
+returns = "VOID"
+params = [
+    "PVOID TargetFrame",
+    "PVOID TargetIp",
+    "PEXCEPTION_RECORD ExceptionRecord",
+    "PVOID ReturnValue",
+]
+
+[[export]]
+ordinal = 0x148
+name = "RtlUnwind2"
+doc = """
+Unwinds the frames above TargetFrame, running their termination handlers,
+and continues at TargetIp with ReturnValue in r3. ContextRecord is scratch."""
+returns = "VOID"
+params = [
+    "PVOID TargetFrame",
+    "PVOID TargetIp",
+    "PEXCEPTION_RECORD ExceptionRecord",
+    "PVOID ReturnValue",
+    "PCONTEXT ContextRecord",
+]
+
+[[export]]
+ordinal = 0x149
+name = "RtlUpcaseUnicodeChar"
+returns = "ULONG"
+params = ["ULONG SourceCharacter"]
+
+[[export]]
+ordinal = 0x14A
+name = "RtlUpperChar"
+returns = "ULONG"
+params = ["ULONG Character"]
+
+[[export]]
+ordinal = 0x14B
+name = "RtlVirtualUnwind"
+returns = "ULONG_PTR"
+params = [
+    "ULONG_PTR ControlPc",
+    "PRUNTIME_FUNCTION FunctionEntry",
+    "PCONTEXT ContextRecord",
+    "PBOOLEAN InFunction",
+    "PULONG_PTR EstablisherFrame",
+]
+
+[[export]]
+ordinal = 0x14C
+name = "_vscprintf"
+
+[[export]]
+ordinal = 0x14D
+name = "_vsnprintf"
+doc = """
+Formats into Buffer from a va_list. ArgList is a console va_list: 8-byte
+slots, 32-bit values in the low word."""
+returns = "INT"
+params = ["PCHAR Buffer", "SIZE_T Count", "PCSZ Format", "PVOID ArgList"]
+
+[[export]]
+ordinal = 0x14E
+name = "vsprintf"
+
+[[export]]
+ordinal = 0x14F
+name = "_vscwprintf"
+
+[[export]]
+ordinal = 0x150
+name = "_vsnwprintf"
+
+[[export]]
+ordinal = 0x151
+name = "_vswprintf"
+
+[[export]]
+ordinal = 0x152
+name = "KeTlsAlloc"
+doc = "Allocates a thread local storage index. Returns TLS_OUT_OF_INDEXES when none is free."
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x153
+name = "KeTlsFree"
+doc = "Frees a thread local storage index. True on success."
+returns = "BOOLEAN"
+params = ["ULONG Index"]
+
+[[export]]
+ordinal = 0x154
+name = "KeTlsGetValue"
+doc = "Returns the value of a thread local storage index for the current thread."
+returns = "PVOID"
+params = ["ULONG Index"]
+
+[[export]]
+ordinal = 0x155
+name = "KeTlsSetValue"
+doc = "Sets the value of a thread local storage index for the current thread. True on success."
+returns = "BOOLEAN"
+params = ["ULONG Index", "PVOID Value"]
+
+[[export]]
+ordinal = 0x156
+name = "XboxHardwareInfo"
+doc = "Console hardware information."
+variable = "struct _XBOX_HARDWARE_INFO"
+
+[[export]]
+ordinal = 0x157
+name = "XboxKrnlBaseVersion"
+doc = "Version of the base kernel."
+variable = "struct _XBOX_KRNL_VERSION"
+
+[[export]]
+ordinal = 0x158
+name = "XboxKrnlVersion"
+doc = "Version of the running kernel."
+variable = "struct _XBOX_KRNL_VERSION"
+
+[[export]]
+ordinal = 0x159
+name = "XeCryptAesKey"
+returns = "VOID"
+params = ["struct _XECRYPT_AES_STATE *pAesState", "PCBYTE pbKey"]
+
+[[export]]
+ordinal = 0x15A
+name = "XeCryptAesEcb"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_AES_STATE *pAesState",
+    "PCBYTE pbInp",
+    "PBYTE pbOut",
+    "BOOL fEncrypt",
+]
+
+[[export]]
+ordinal = 0x15B
+name = "XeCryptAesCbc"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_AES_STATE *pAesState",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbFeed",
+    "BOOL fEncrypt",
+]
+
+[[export]]
+ordinal = 0x15C
+name = "XeCryptBnDwLeDhEqualBase"
+returns = "BOOL"
+params = ["const unsigned long *pdwBase", "const struct _XECRYPT_DH_GROUP *pGroup"]
+
+[[export]]
+ordinal = 0x15D
+name = "XeCryptBnDwLeDhInvalBase"
+returns = "BOOL"
+params = ["const unsigned long *pdwBase", "const struct _XECRYPT_DH_GROUP *pGroup"]
+
+[[export]]
+ordinal = 0x15E
+name = "XeCryptBnDwLeDhModExp"
+returns = "BOOL"
+params = [
+    "const unsigned long *pdwBase",
+    "const unsigned long *pdwExp",
+    "PDWORD pdwOut",
+    "const struct _XECRYPT_DH_GROUP *pGroup",
+]
+
+[[export]]
+ordinal = 0x15F
+name = "XeCryptBnDw_Copy"
+returns = "VOID"
+params = ["const unsigned long *pdwInp", "PDWORD pdwOut", "DWORD cdw"]
+
+[[export]]
+ordinal = 0x160
+name = "XeCryptBnDw_SwapLeBe"
+returns = "VOID"
+params = ["const unsigned long *pdwInp", "PDWORD pdwOut", "DWORD cdw"]
+
+[[export]]
+ordinal = 0x161
+name = "XeCryptBnDw_Zero"
+returns = "VOID"
+params = ["PDWORD pdw", "DWORD cdw"]
+
+[[export]]
+ordinal = 0x162
+name = "XeCryptBnDwLePkcs1Format"
+returns = "VOID"
+params = ["PCBYTE pbHash", "DWORD dwType", "PBYTE pbSig", "DWORD cbSig"]
+
+[[export]]
+ordinal = 0x163
+name = "XeCryptBnDwLePkcs1Verify"
+returns = "BOOL"
+params = ["PCBYTE pbHash", "PCBYTE pbSig", "DWORD cbSig"]
+
+[[export]]
+ordinal = 0x164
+name = "XeCryptBnQwBeSigCreate"
+returns = "BOOL"
+params = [
+    "struct _XECRYPT_SIG *pSig",
+    "PCBYTE pbHash",
+    "PCBYTE pbSalt",
+    "const struct _XECRYPT_RSA *pRsa",
+]
+
+[[export]]
+ordinal = 0x165
+name = "XeCryptBnQwBeSigFormat"
+returns = "VOID"
+params = ["struct _XECRYPT_SIG *pSig", "PCBYTE pbHash", "PCBYTE pbSalt"]
+
+[[export]]
+ordinal = 0x166
+name = "XeCryptBnQwBeSigVerify"
+returns = "BOOL"
+params = [
+    "struct _XECRYPT_SIG *pSig",
+    "PCBYTE pbHash",
+    "PCBYTE pbSalt",
+    "const struct _XECRYPT_RSA *pRsa",
+]
+
+[[export]]
+ordinal = 0x167
+name = "XeCryptBnQwNeModExp"
+returns = "BOOL"
+params = [
+    "PQWORD pqwOut",
+    "const unsigned long long *pqwBase",
+    "const unsigned long long *pqwExp",
+    "const unsigned long long *pqwMod",
+    "DWORD cqw",
+]
+
+[[export]]
+ordinal = 0x168
+name = "XeCryptBnQwNeModExpRoot"
+returns = "BOOL"
+params = [
+    "PQWORD pqwOut",
+    "const unsigned long long *pqwInp",
+    "const unsigned long long *pqwP",
+    "const unsigned long long *pqwQ",
+    "const unsigned long long *pqwDP",
+    "const unsigned long long *pqwDQ",
+    "const unsigned long long *pqwQInv",
+    "DWORD cqwHalf",
+]
+
+[[export]]
+ordinal = 0x169
+name = "XeCryptBnQwNeModInv"
+returns = "QWORD"
+params = ["QWORD qw"]
+
+[[export]]
+ordinal = 0x16A
+name = "XeCryptBnQwNeModMul"
+returns = "VOID"
+params = [
+    "const unsigned long long *pqwA",
+    "const unsigned long long *pqwB",
+    "PQWORD pqwOut",
+    "QWORD qwModInv",
+    "const unsigned long long *pqwMod",
+    "DWORD cqw",
+]
+
+[[export]]
+ordinal = 0x16B
+name = "XeCryptBnQwNeRsaKeyGen"
+returns = "BOOL"
+params = [
+    "DWORD cBits",
+    "DWORD dwPubExp",
+    "struct _XECRYPT_RSA *pRsaPub",
+    "struct _XECRYPT_RSA *pRsaPrv",
+]
+
+[[export]]
+ordinal = 0x16C
+name = "XeCryptBnQwNeRsaPrvCrypt"
+returns = "BOOL"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "const struct _XECRYPT_RSA *pRsa"]
+
+[[export]]
+ordinal = 0x16D
+name = "XeCryptBnQwNeRsaPubCrypt"
+returns = "BOOL"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "const struct _XECRYPT_RSA *pRsa"]
+
+[[export]]
+ordinal = 0x16E
+name = "XeCryptBnQw_Copy"
+returns = "VOID"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x16F
+name = "XeCryptBnQw_SwapDwQw"
+returns = "VOID"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x170
+name = "XeCryptBnQw_SwapDwQwLeBe"
+returns = "VOID"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x171
+name = "XeCryptBnQw_SwapLeBe"
+returns = "VOID"
+params = ["const unsigned long long *pqwInp", "PQWORD pqwOut", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x172
+name = "XeCryptBnQw_Zero"
+returns = "VOID"
+params = ["PQWORD pqw", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x173
+name = "XeCryptChainAndSumMac"
+returns = "VOID"
+params = [
+    "const unsigned long *pdwCD",
+    "const unsigned long *pdwAB",
+    "const unsigned long *pdwInp",
+    "DWORD cdwInp",
+    "PDWORD pdwOut",
+]
+
+[[export]]
+ordinal = 0x174
+name = "XeCryptDesParity"
+doc = "Sets the parity bit of each byte of a DES key of InputSize bytes."
+returns = "VOID"
+params = ["PCBYTE Input", "ULONG InputSize", "PBYTE Output"]
+
+[[export]]
+ordinal = 0x175
+name = "XeCryptDesKey"
+doc = "Expands an 8-byte DES key into DesState."
+returns = "VOID"
+params = ["PXECRYPT_DES_STATE DesState", "PCBYTE Key"]
+
+[[export]]
+ordinal = 0x176
+name = "XeCryptDesEcb"
+doc = "Encrypts (Encrypt nonzero) or decrypts one 8-byte block in ECB mode."
+returns = "VOID"
+params = ["const XECRYPT_DES_STATE *DesState", "PCBYTE Input", "PBYTE Output", "BOOL Encrypt"]
+
+[[export]]
+ordinal = 0x177
+name = "XeCryptDesCbc"
+returns = "VOID"
+params = [
+    "const XECRYPT_DES_STATE *pDesState",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbFeed",
+    "BOOL fEncrypt",
+]
+
+[[export]]
+ordinal = 0x178
+name = "XeCryptDes3Key"
+returns = "VOID"
+params = ["struct _XECRYPT_DES3_STATE *pDes3State", "PCBYTE pbKey"]
+
+[[export]]
+ordinal = 0x179
+name = "XeCryptDes3Ecb"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_DES3_STATE *pDes3State",
+    "PCBYTE pbInp",
+    "PBYTE pbOut",
+    "BOOL fEncrypt",
+]
+
+[[export]]
+ordinal = 0x17A
+name = "XeCryptDes3Cbc"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_DES3_STATE *pDes3State",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbFeed",
+    "BOOL fEncrypt",
+]
+
+[[export]]
+ordinal = 0x17B
+name = "XeCryptHmacMd5Init"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACMD5_STATE *pHmacMd5State", "PCBYTE pbKey", "DWORD cbKey"]
+
+[[export]]
+ordinal = 0x17C
+name = "XeCryptHmacMd5Update"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACMD5_STATE *pHmacMd5State", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x17D
+name = "XeCryptHmacMd5Final"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACMD5_STATE *pHmacMd5State", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x17E
+name = "XeCryptHmacMd5"
+returns = "VOID"
+params = [
+    "PCBYTE pbKey",
+    "DWORD cbKey",
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x17F
+name = "XeCryptHmacShaInit"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACSHA_STATE *pHmacShaState", "PCBYTE pbKey", "DWORD cbKey"]
+
+[[export]]
+ordinal = 0x180
+name = "XeCryptHmacShaUpdate"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACSHA_STATE *pHmacShaState", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x181
+name = "XeCryptHmacShaFinal"
+returns = "VOID"
+params = ["struct _XECRYPT_HMACSHA_STATE *pHmacShaState", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x182
+name = "XeCryptHmacSha"
+doc = """
+HMAC-SHA1 of the concatenation of up to three buffers under Key; the
+first OutputSize bytes of the digest go to Output. The dashboard passes
+null buffers of size 0 for the unused ones."""
+returns = "VOID"
+params = [
+    "PCBYTE Key",
+    "ULONG KeySize",
+    "PCBYTE Input1",
+    "ULONG Input1Size",
+    "PCBYTE Input2",
+    "ULONG Input2Size",
+    "PCBYTE Input3",
+    "ULONG Input3Size",
+    "PBYTE Output",
+    "ULONG OutputSize",
+]
+
+[[export]]
+ordinal = 0x183
+name = "XeCryptHmacShaVerify"
+returns = "BOOL"
+params = [
+    "PCBYTE pbKey",
+    "DWORD cbKey",
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PCBYTE pbVerify",
+    "DWORD cbVerify",
+]
+
+[[export]]
+ordinal = 0x184
+name = "XeCryptMd5Init"
+returns = "VOID"
+params = ["struct _XECRYPT_MD5_STATE *pMd5State"]
+
+[[export]]
+ordinal = 0x185
+name = "XeCryptMd5Update"
+returns = "VOID"
+params = ["struct _XECRYPT_MD5_STATE *pMd5State", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x186
+name = "XeCryptMd5Final"
+returns = "VOID"
+params = ["struct _XECRYPT_MD5_STATE *pMd5State", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x187
+name = "XeCryptMd5"
+doc = """
+MD5 of the concatenation of up to three buffers; the first OutputSize
+bytes of the digest go to Output. The dashboard passes null buffers of
+size 0 for the unused ones."""
+returns = "VOID"
+params = [
+    "PCBYTE Input1",
+    "ULONG Input1Size",
+    "PCBYTE Input2",
+    "ULONG Input2Size",
+    "PCBYTE Input3",
+    "ULONG Input3Size",
+    "PBYTE Output",
+    "ULONG OutputSize",
+]
+
+[[export]]
+ordinal = 0x188
+name = "XeCryptParveEcb"
+returns = "VOID"
+params = ["PCBYTE pbKey", "PCBYTE pbSbox", "PCBYTE pbInp", "PBYTE pbOut"]
+
+[[export]]
+ordinal = 0x189
+name = "XeCryptParveCbcMac"
+returns = "VOID"
+params = [
+    "PCBYTE pbKey",
+    "PCBYTE pbSbox",
+    "PCBYTE pbIv",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+]
+
+[[export]]
+ordinal = 0x18A
+name = "XeCryptRandom"
+doc = "Fills a buffer with random bytes."
+returns = "VOID"
+params = ["PBYTE Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x18B
+name = "XeCryptRc4Key"
+returns = "VOID"
+params = ["struct _XECRYPT_RC4_STATE *pRc4State", "PCBYTE pbKey", "DWORD cbKey"]
+
+[[export]]
+ordinal = 0x18C
+name = "XeCryptRc4Ecb"
+returns = "VOID"
+params = ["struct _XECRYPT_RC4_STATE *pRc4State", "PBYTE pbInpOut", "DWORD cbInpOut"]
+
+[[export]]
+ordinal = 0x18D
+name = "XeCryptRc4"
+returns = "VOID"
+params = ["PCBYTE pbKey", "DWORD cbKey", "PBYTE pbInpOut", "DWORD cbInpOut"]
+
+[[export]]
+ordinal = 0x18E
+name = "XeCryptRotSumSha"
+returns = "VOID"
+params = [
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x18F
+name = "XeCryptShaInit"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA_STATE *pShaState"]
+
+[[export]]
+ordinal = 0x190
+name = "XeCryptShaUpdate"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA_STATE *pShaState", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x191
+name = "XeCryptShaFinal"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA_STATE *pShaState", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x192
+name = "XeCryptSha"
+returns = "VOID"
+params = [
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x193
+name = "XexExecutableModuleHandle"
+doc = "Module handle of the running executable: the address of its loader entry."
+variable = "PLDR_DATA_TABLE_ENTRY"
+
+[[export]]
+ordinal = 0x194
+name = "XexCheckExecutablePrivilege"
+returns = "unsigned long"
+params = ["ULONG Privilege"]
+
+[[export]]
+ordinal = 0x195
+name = "XexGetModuleHandle"
+doc = "Finds a loaded module by name and stores its handle."
+returns = "NTSTATUS"
+params = ["PCSZ ModuleName", "PLDR_DATA_TABLE_ENTRY *ModuleHandle"]
+
+[[export]]
+ordinal = 0x196
+name = "XexGetModuleSection"
+doc = """
+Finds the resource SectionName of a module and stores its address and
+size. SectionName must equal the stored name, which is at most 8 bytes,
+byte for byte, so case is significant. XEX_MODULE_HANDLE_CALLER as Module
+names the caller's module. Fails with STATUS_NOT_FOUND when the module
+has no such resource."""
+returns = "NTSTATUS"
+params = [
+    "PLDR_DATA_TABLE_ENTRY Module",
+    "PCSZ SectionName",
+    "PVOID *SectionData",
+    "PULONG SectionSize",
+]
+
+[[export]]
+ordinal = 0x197
+name = "XexGetProcedureAddress"
+doc = """
+Finds an export of a module by ordinal and stores its address. Ordinal
+may instead be the address of a NUL-terminated export name."""
+returns = "NTSTATUS"
+params = ["PLDR_DATA_TABLE_ENTRY ModuleHandle", "ULONG Ordinal", "PVOID *ProcedureAddress"]
+
+[[export]]
+ordinal = 0x198
+name = "XexLoadExecutable"
+returns = "NTSTATUS"
+params = ["PCSZ ImageName", "PCSZ CommandLine", "ULONG LoadFlags", "ULONG MinimumVersion"]
+
+[[export]]
+ordinal = 0x199
+name = "XexLoadImage"
+doc = """
+Loads a XEX image and stores its module handle. MinimumVersion is the
+oldest version accepted (see XEX_VERSION)."""
+returns = "NTSTATUS"
+params = [
+    "PCSZ ImageName",
+    "ULONG LoadFlags",
+    "ULONG MinimumVersion",
+    "PLDR_DATA_TABLE_ENTRY *ModuleHandle",
+]
+
+[[export]]
+ordinal = 0x19A
+name = "XexLoadImageFromMemory"
+doc = """
+Loads a XEX image from ImageSize bytes at ImageBuffer under the module
+name ImageName and stores its module handle. ImageName must be a bare
+name without a path (STATUS_OBJECT_PATH_INVALID otherwise), and a
+module of that name must not be loaded (STATUS_OBJECT_NAME_COLLISION).
+The DLL bit of LoadFlags must equal that of the image's module flags;
+without it the image loads as the title. MinimumVersion is the oldest
+version accepted (see XEX_VERSION)."""
+returns = "NTSTATUS"
+params = [
+    "PVOID ImageBuffer",
+    "ULONG ImageSize",
+    "PCSZ ImageName",
+    "ULONG LoadFlags",
+    "ULONG MinimumVersion",
+    "PLDR_DATA_TABLE_ENTRY *ModuleHandle",
+]
+
+[[export]]
+ordinal = 0x19B
+name = "XexLoadImageHeaders"
+returns = "NTSTATUS"
+params = ["POBJECT_STRING ImageName", "struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Size"]
+
+[[export]]
+ordinal = 0x19C
+name = "XexPcToFileHeader"
+doc = "Finds the loader entry of the module that contains an address. Returns the image base."
+returns = "PVOID"
+params = ["PVOID PcValue", "PLDR_DATA_TABLE_ENTRY *DataTableEntry"]
+
+[[export]]
+ordinal = 0x19D
+name = "XexRegisterLoader"
+
+[[export]]
+ordinal = 0x19E
+name = "XexRegisterPatchDescriptor"
+returns = "VOID"
+params = ["struct _LDRX_PATCH_DESCRIPTOR *PatchDescriptor", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x19F
+name = "XexSendDeferredNotifications"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x1A0
+name = "XexStartExecutable"
+returns = "NTSTATUS"
+params = ["PKSTART_ROUTINE StartRoutine"]
+
+[[export]]
+ordinal = 0x1A1
+name = "XexUnloadImage"
+doc = "Unloads a XEX image."
+returns = "NTSTATUS"
+params = ["PLDR_DATA_TABLE_ENTRY ModuleHandle"]
+
+[[export]]
+ordinal = 0x1A2
+name = "XexUnloadImageAndExitThread"
+returns = "VOID"
+params = ["PLDR_DATA_TABLE_ENTRY ModuleHandle", "NTSTATUS ExitStatus"]
+noreturn = true
+
+[[export]]
+ordinal = 0x1A3
+name = "XexUnloadTitleModules"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x1A4
+name = "XexVerifyImageHeaders"
+returns = "NTSTATUS"
+params = ["struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Size"]
+
+[[export]]
+ordinal = 0x1A5
+name = "__C_specific_handler"
+returns = "EXCEPTION_DISPOSITION"
+params = [
+    "PEXCEPTION_RECORD ExceptionRecord",
+    "ULONG_PTR EstablisherFrame",
+    "PCONTEXT ContextRecord",
+    "PDISPATCHER_CONTEXT DispatcherContext",
+]
+
+[[export]]
+ordinal = 0x1A6
+name = "DbgLoadImageSymbols"
+returns = "VOID"
+params = ["PSTRING FileName", "PVOID ImageBase", "ULONG_PTR ProcessId"]
+
+[[export]]
+ordinal = 0x1A7
+name = "DbgUnLoadImageSymbols"
+returns = "VOID"
+params = ["PSTRING FileName", "PVOID ImageBase", "ULONG_PTR ProcessId", "ULONG SizeOfImage"]
+
+[[export]]
+ordinal = 0x1A8
+name = "RtlImageDirectoryEntryToData"
+doc = "Returns the address of a PE data directory of an image. Its size is stored at Size."
+returns = "PVOID"
+params = [
+    "PVOID Base",
+    "BOOLEAN MappedAsImage",
+    "IMAGE_DIRECTORY_ENTRY DirectoryEntry",
+    "PULONG Size",
+]
+
+[[export]]
+ordinal = 0x1A9
+name = "RtlImageNtHeader"
+doc = "Returns the PE NT headers of an image, or NULL."
+returns = "PIMAGE_NT_HEADERS"
+params = ["PVOID Base"]
+
+[[export]]
+ordinal = 0x1AA
+name = "ExDebugMonitorService"
+doc = "Calls a debug monitor service (ExDm*) of the kernel."
+returns = "NTSTATUS"
+params = ["ULONG Service", "PVOID Argument1", "ULONG Argument2", "PVOID Argument3"]
+
+[[export]]
+ordinal = 0x1AB
+name = "MmDbgReadCheck"
+doc = "Returns the address when the debugger may read it, else NULL."
+returns = "PVOID"
+params = ["PVOID VirtualAddress"]
+
+[[export]]
+ordinal = 0x1AC
+name = "MmDbgReleaseAddress"
+doc = "Releases a mapping that MmDbgWriteCheck created."
+returns = "VOID"
+params = ["PVOID VirtualAddress", "PULONG Opaque"]
+
+[[export]]
+ordinal = 0x1AD
+name = "MmDbgWriteCheck"
+doc = """
+Maps VirtualAddress writable for the debugger. Returns the mapped
+address, else NULL. Opaque receives the state MmDbgReleaseAddress restores."""
+returns = "PVOID"
+params = ["PVOID VirtualAddress", "PULONG Opaque"]
+
+[[export]]
+ordinal = 0x1AE
+name = "ExLoadedCommandLine"
+doc = "Command line of the running executable, NUL-terminated."
+variable = "CHAR[EX_LOADED_COMMAND_LINE_SIZE]"
+
+[[export]]
+ordinal = 0x1AF
+name = "ExLoadedImageName"
+doc = "Object path of the running executable, NUL-terminated."
+variable = "CHAR[EX_LOADED_IMAGE_NAME_SIZE]"
+
+[[export]]
+ordinal = 0x1B0
+name = "VdBlockUntilGUIIdle"
+returns = "unsigned long"
+params = ["unsigned long Reserved"]
+
+[[export]]
+ordinal = 0x1B1
+name = "VdCallGraphicsNotificationRoutines"
+returns = "VOID"
+params = ["ULONG Notification", "PVOID Parameter"]
+
+[[export]]
+ordinal = 0x1B2
+name = "VdDisplayFatalError"
+returns = "VOID"
+params = ["ULONG Code"]
+
+[[export]]
+ordinal = 0x1B3
+name = "VdEnableClosedCaption"
+returns = "VOID"
+params = ["ULONG Field1", "ULONG Field2"]
+
+[[export]]
+ordinal = 0x1B4
+name = "VdEnableDisableClockGating"
+returns = "VOID"
+params = ["unsigned long Enable"]
+
+[[export]]
+ordinal = 0x1B5
+name = "VdEnableDisablePowerSavingMode"
+returns = "ULONG"
+params = ["ULONG Mode"]
+
+[[export]]
+ordinal = 0x1B6
+name = "VdEnableRingBufferRPtrWriteBack"
+doc = """
+Makes the command processor write its ring read pointer, in dwords, to
+PhysicalAddress (dword aligned). BlockSizeLog2 is the read pointer block
+size field of the ring control register."""
+returns = "VOID"
+params = ["ULONG PhysicalAddress", "ULONG BlockSizeLog2"]
+
+[[export]]
+ordinal = 0x1B7
+name = "VdGenerateGPUCSCCoefficients"
+returns = "unsigned long"
+params = ["ULONG ColorSpace", "ULONG Selection", "PULONG Coefficients"]
+
+[[export]]
+ordinal = 0x1B8
+name = "VdGetClosedCaptionReadyStatus"
+returns = "unsigned long"
+params = ["ULONG Field1", "ULONG Field2"]
+
+[[export]]
+ordinal = 0x1B9
+name = "VdGetCurrentDisplayGamma"
+returns = "VOID"
+params = ["PULONG GammaCurve", "FLOAT *Gamma"]
+
+[[export]]
+ordinal = 0x1BA
+name = "VdGetCurrentDisplayInformation"
+doc = "Fills a display information structure."
+returns = "VOID"
+params = ["PVD_DISPLAY_INFORMATION DisplayInformation"]
+
+[[export]]
+ordinal = 0x1BB
+name = "VdGetDisplayModeOverride"
+returns = "unsigned long"
+params = [
+    "PULONG Width",
+    "PULONG Height",
+    "FLOAT *RefreshRate",
+    "PULONG Flags",
+    "struct _VD_DISPLAY_MODE_OVERRIDE_INFO *Override",
+]
+
+[[export]]
+ordinal = 0x1BC
+name = "VdGetGraphicsAsicID"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x1BD
+name = "VdGetSystemCommandBuffer"
+doc = """
+Copies the next of the kernel's three system command buffer descriptors
+to Buffer and stores in Identifier the value the GPU writes to the
+identifier address once that buffer has run."""
+returns = "VOID"
+params = ["PVD_SYSTEM_COMMAND_BUFFER Buffer", "PULONG Identifier"]
+
+[[export]]
+ordinal = 0x1BE
+name = "VdGlobalDevice"
+variable = "PVOID"
+
+[[export]]
+ordinal = 0x1BF
+name = "VdGlobalXamDevice"
+variable = "PVOID"
+
+[[export]]
+ordinal = 0x1C0
+name = "VdGpuClockInMHz"
+variable = "ULONG"
+
+[[export]]
+ordinal = 0x1C1
+name = "VdHSIOCalibrationLock"
+variable = "RTL_CRITICAL_SECTION"
+
+[[export]]
+ordinal = 0x1C2
+name = "VdInitializeEngines"
+doc = """
+Gives the GPU command processor to the calling title: loads the CP
+microcode (the kernel's own when both pointers are null), stores
+ShutdownRoutine and Context for VdShutdownEngines and resets the engines.
+Unused is not read. Returns 1. Traps when the engines are already owned."""
+returns = "ULONG"
+params = [
+    "ULONG Unused",
+    "PVD_ENGINES_SHUTDOWN_ROUTINE ShutdownRoutine",
+    "PVOID Context",
+    "const ULONG *PrefetchMicrocode",
+    "const ULONG *EngineMicrocode",
+]
+
+[[export]]
+ordinal = 0x1C3
+name = "VdInitializeRingBuffer"
+doc = """
+Points the command processor ring at PhysicalAddress with
+2^(SizeLog2 + 1) dwords and resets its read and write pointers."""
+returns = "VOID"
+params = ["ULONG PhysicalAddress", "ULONG SizeLog2"]
+
+[[export]]
+ordinal = 0x1C4
+name = "VdInitializeScaler"
+returns = "ULONG"
+params = [
+    "ULONG SourceOrigin",
+    "ULONG SourceSize",
+    "ULONG DestinationOrigin",
+    "ULONG DestinationSize",
+    "ULONG FrameBufferSize",
+    "unsigned int VerticalFilter",
+    "const struct _D3DFILTER_PARAMETERS *VerticalParameters",
+    "unsigned int HorizontalFilter",
+    "const struct _D3DFILTER_PARAMETERS *HorizontalParameters",
+]
+
+[[export]]
+ordinal = 0x1C5
+name = "VdInitializeScalerCommandBuffer"
+returns = "ULONG"
+params = [
+    "ULONG SourceOrigin",
+    "ULONG SourceSize",
+    "ULONG DestinationOrigin",
+    "ULONG DestinationSize",
+    "ULONG FrameBufferSize",
+    "unsigned int VerticalFilter",
+    "const struct _D3DFILTER_PARAMETERS *VerticalParameters",
+    "unsigned int HorizontalFilter",
+    "const struct _D3DFILTER_PARAMETERS *HorizontalParameters",
+    "const struct _HARDWARE_SCALER_PARAMETERS *Parameters",
+    "PULONG CommandBuffer",
+    "ULONG CommandBufferSize",
+]
+
+[[export]]
+ordinal = 0x1C6
+name = "VdIsHSIOTrainingSucceeded"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x1C7
+name = "VdPersistDisplay"
+returns = "unsigned long"
+params = ["const struct _PERSIST_DISPLAY *Display", "struct _PERSIST_DISPLAY *PreviousDisplay"]
+
+[[export]]
+ordinal = 0x1C8
+name = "VdQuerySystemCommandBuffer"
+returns = "unsigned long"
+params = ["struct _SYSTEM_COMMAND_BUFFER *CommandBuffer"]
+
+[[export]]
+ordinal = 0x1C9
+name = "VdQueryVideoFlags"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x1CA
+name = "VdQueryVideoMode"
+returns = "VOID"
+params = ["struct _XVIDEO_MODE *VideoMode"]
+
+[[export]]
+ordinal = 0x1CB
+name = "VdReadDVERegisterUlong"
+doc = "Reads a video encoder register."
+returns = "ULONG"
+params = ["ULONG Register"]
+
+[[export]]
+ordinal = 0x1CC
+name = "VdReadWriteHSIOCalibrationFlag"
+returns = "ULONG"
+params = ["const ULONG *Flag"]
+
+[[export]]
+ordinal = 0x1CD
+name = "VdRegisterGraphicsNotification"
+returns = "VOID"
+params = ["struct _VD_NOTIFICATION_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x1CE
+name = "VdRegisterXamGraphicsNotification"
+returns = "VOID"
+params = [
+    "void (*NotificationRoutine)(struct _VD_NOTIFICATION_REGISTRATION *, unsigned long, void *)",
+]
+
+[[export]]
+ordinal = 0x1CF
+name = "VdSendClosedCaptionData"
+returns = "VOID"
+params = ["ULONG Field", "ULONG Byte1", "ULONG Byte2"]
+
+[[export]]
+ordinal = 0x1D0
+name = "VdSetCGMSOption"
+returns = "VOID"
+params = ["ULONG Option"]
+
+[[export]]
+ordinal = 0x1D1
+name = "VdSetColorProfileAdjustment"
+returns = "VOID"
+params = ["const VOID *Adjustment"]
+
+[[export]]
+ordinal = 0x1D2
+name = "VdSetCscMatricesOverride"
+returns = "VOID"
+params = ["const struct _VDP_CSC_MATRIX_SET *Matrices"]
+
+[[export]]
+ordinal = 0x1D3
+name = "VdSetDisplayMode"
+doc = """
+Programs the configured video mode. Flags selects display-off,
+forced-output, color-space, and pixel-format options."""
+returns = "VOID"
+params = ["ULONG Flags"]
+
+[[export]]
+ordinal = 0x1D4
+name = "VdSetDisplayModeOverride"
+doc = """
+Overrides the display mode; nonzero on success. Scan is 1 for interlaced
+and 2 for progressive [INFERENCE]; Parameters may be null. All zero
+arguments remove the override. RefreshRate is passed in f1 and the console
+ABI also reserves r5 for it, so Scan and Parameters are in r6 and r7."""
+returns = "ULONG"
+params = [
+    "ULONG Width",
+    "ULONG Height",
+    "DOUBLE RefreshRate",
+    "ULONG Scan",
+    "const VD_DISPLAY_MODE_OVERRIDE_PARAMETERS *Parameters",
+]
+
+[[export]]
+ordinal = 0x1D5
+name = "VdSetGraphicsInterruptCallback"
+doc = "Sets the routine the graphics interrupt handler calls with (0, Context), or none when null."
+returns = "VOID"
+params = ["PVD_GRAPHICS_INTERRUPT_ROUTINE Routine", "PVOID Context"]
+
+[[export]]
+ordinal = 0x1D6
+name = "VdSetHDCPOption"
+doc = "Exported under the C++ name ?VdSetHDCPOption@@YAKK@Z."
+returns = "ULONG"
+params = ["ULONG Option"]
+
+[[export]]
+ordinal = 0x1D7
+name = "VdSetMacrovisionOption"
+returns = "VOID"
+params = ["ULONG State", "ULONG Partial"]
+
+[[export]]
+ordinal = 0x1D8
+name = "VdSetSystemCommandBuffer"
+returns = "VOID"
+params = ["struct _SYSTEM_COMMAND_BUFFER *CommandBuffer"]
+
+[[export]]
+ordinal = 0x1D9
+name = "VdSetSystemCommandBufferGpuIdentifierAddress"
+doc = """
+Sets the virtual address of the dword where the GPU writes the identifier
+of each finished system command buffer, or none when null."""
+returns = "VOID"
+params = ["PULONG Address"]
+
+[[export]]
+ordinal = 0x1DA
+name = "VdSetWSSData"
+returns = "VOID"
+params = ["ULONG Data"]
+
+[[export]]
+ordinal = 0x1DB
+name = "VdSetWSSOption"
+returns = "VOID"
+params = ["ULONG Flags"]
+
+[[export]]
+ordinal = 0x1DC
+name = "VdShutdownEngines"
+doc = """
+Waits for the GPU to idle, returns the command processor to the kernel's
+own ring and calls the shutdown routine of VdInitializeEngines."""
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x1DD
+name = "VdTurnDisplayOff"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x1DE
+name = "VdTurnDisplayOn"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x1DF
+name = "XexRegisterLoader_479"
+
+[[export]]
+ordinal = 0x1E0
+name = "VdWriteDVERegisterUlong"
+doc = "Writes a video encoder register."
+returns = "ULONG"
+params = ["ULONG Register", "ULONG Value"]
+
+[[export]]
+ordinal = 0x1E1
+name = "XVoicedHeadsetPresent"
+returns = "BOOLEAN"
+params = ["struct XVOICE_OBJECT *VoiceObject"]
+
+[[export]]
+ordinal = 0x1E2
+name = "XVoicedSubmitPacket"
+returns = "NTSTATUS"
+params = ["struct XVOICE_OBJECT *VoiceObject", "ULONG Microphone", "struct XMEDIAPACKET *Packet"]
+
+[[export]]
+ordinal = 0x1E3
+name = "XVoicedClose"
+returns = "VOID"
+params = ["struct XVOICE_OBJECT *VoiceObject"]
+
+[[export]]
+ordinal = 0x1E4
+name = "XVoicedActivate"
+returns = "VOID"
+params = ["BOOLEAN SystemProcess"]
+
+[[export]]
+ordinal = 0x1E5
+name = "XInputdGetCapabilities"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Capabilities", "PULONG Flags"]
+
+[[export]]
+ordinal = 0x1E6
+name = "XInputdReadState"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PULONG PacketNumber", "PVOID State", "PULONG Flags"]
+
+[[export]]
+ordinal = 0x1E7
+name = "XInputdWriteState"
+returns = "NTSTATUS"
+params = [
+    "ULONG DeviceHandle",
+    "PVOID Argument1",
+    "PVOID Argument2",
+    "PVOID Argument3",
+    "PVOID Argument4",
+    "PVOID Argument5",
+]
+
+[[export]]
+ordinal = 0x1E8
+name = "XInputdNotify"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "ULONG Notification"]
+
+[[export]]
+ordinal = 0x1E9
+name = "XInputdRawState"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "ULONG Subdevice", "PVOID Argument1", "PVOID Argument2"]
+
+[[export]]
+ordinal = 0x1EA
+name = "HidGetCapabilities"
+returns = "NTSTATUS"
+params = ["ULONG Index", "PUCHAR Capabilities"]
+
+[[export]]
+ordinal = 0x1EB
+name = "HidReadKeys"
+returns = "NTSTATUS"
+params = ["ULONG Index", "PUCHAR Keys", "PUCHAR Modifiers"]
+
+[[export]]
+ordinal = 0x1EC
+name = "XInputdGetDeviceStats"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Argument", "PVOID Statistics", "PULONG Flags"]
+
+[[export]]
+ordinal = 0x1ED
+name = "XInputdResetDevice"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle"]
+
+[[export]]
+ordinal = 0x1EE
+name = "XInputdSetRingOfLight"
+returns = "NTSTATUS"
+params = ["ULONG State"]
+
+[[export]]
+ordinal = 0x1EF
+name = "XInputdSetRFPowerMode"
+doc = "Turns the controller radio on or off."
+returns = "ULONG"
+params = ["ULONG Enable"]
+
+[[export]]
+ordinal = 0x1F0
+name = "XInputdSetRadioFrequency"
+returns = "NTSTATUS"
+params = ["USHORT Frequency"]
+
+[[export]]
+ordinal = 0x1F1
+name = "HidGetLastInputTime"
+returns = "NTSTATUS"
+params = ["PULONGLONG LastInputTime"]
+
+[[export]]
+ordinal = 0x1F2
+name = "XAudioRenderDriverInitialize"
+returns = "HRESULT"
+params = []
+
+[[export]]
+ordinal = 0x1F3
+name = "XAudioRegisterRenderDriverClient"
+doc = "Registers an audio render client. The client handle is stored at Client."
+returns = "HRESULT"
+params = ["const XAUDIORENDERDRVCLIENT *ClientData", "PVOID *Client"]
+
+[[export]]
+ordinal = 0x1F4
+name = "XAudioUnregisterRenderDriverClient"
+doc = "Removes an audio render client."
+returns = "HRESULT"
+params = ["PVOID Client"]
+
+[[export]]
+ordinal = 0x1F5
+name = "XAudioSubmitRenderDriverFrame"
+doc = "Submits a frame of samples for an audio render client."
+returns = "HRESULT"
+params = ["PVOID Client", "const FLOAT *Samples"]
+
+[[export]]
+ordinal = 0x1F6
+name = "XAudioRenderDriverLock"
+returns = "HRESULT"
+params = ["unsigned short LockType"]
+
+[[export]]
+ordinal = 0x1F7
+name = "XAudioGetVoiceCategoryVolumeChangeMask"
+returns = "HRESULT"
+params = ["PVOID Client", "PULONG ChangeMask"]
+
+[[export]]
+ordinal = 0x1F8
+name = "XAudioGetVoiceCategoryVolume"
+returns = "HRESULT"
+params = ["ULONG Category", "PFLOAT Volume"]
+
+[[export]]
+ordinal = 0x1F9
+name = "XAudioSetVoiceCategoryVolume"
+returns = "HRESULT"
+params = ["ULONG Category", "FLOAT Volume"]
+
+[[export]]
+ordinal = 0x1FA
+name = "XAudioBeginDigitalBypassMode"
+returns = "HRESULT"
+params = ["ULONG SamplesPerPacket", "ULONG Flags"]
+
+[[export]]
+ordinal = 0x1FB
+name = "XAudioEndDigitalBypassMode"
+returns = "HRESULT"
+params = []
+
+[[export]]
+ordinal = 0x1FC
+name = "XAudioSubmitDigitalPacket"
+returns = "HRESULT"
+params = ["const VOID *Packet", "UINT Size"]
+
+[[export]]
+ordinal = 0x1FD
+name = "XAudioQueryDriverPerformance"
+returns = "VOID"
+params = ["struct XAUDIODRVPERFCOUNTER *PerfCounter", "ULONG Component"]
+
+[[export]]
+ordinal = 0x1FE
+name = "XAudioGetRenderDriverThread"
+doc = "Returns the audio render driver thread object."
+returns = "struct _KTHREAD *"
+params = []
+
+[[export]]
+ordinal = 0x1FF
+name = "XAudioGetSpeakerConfig"
+returns = "HRESULT"
+params = ["PULONG SpeakerConfig"]
+
+[[export]]
+ordinal = 0x200
+name = "XAudioSetSpeakerConfig"
+doc = "Sets the speaker configuration (the XConfig audio flags value)."
+returns = "HRESULT"
+params = ["ULONG SpeakerConfig", "ULONG Reserved"]
+
+[[export]]
+ordinal = 0x201
+name = "NicSetUnicastAddress"
+returns = "VOID"
+params = ["ULONG Devices", "struct CEnetAddr *Address", "BOOL Primary"]
+
+[[export]]
+ordinal = 0x202
+name = "NicAttach"
+returns = "VOID"
+params = ["const struct NIC_ATTACH_INFO *Info", "struct CNicUser **UserOut"]
+
+[[export]]
+ordinal = 0x203
+name = "NicDetach"
+returns = "VOID"
+params = ["struct CNicUser *User"]
+
+[[export]]
+ordinal = 0x204
+name = "NicXmit"
+returns = "VOID"
+params = ["struct CNicUser *User", "BOOL Flags", "PUCHAR Frame", "ULONG Length", "PVOID UserData"]
+
+[[export]]
+ordinal = 0x205
+name = "NicUpdateMcastMembership"
+returns = "NTSTATUS"
+params = ["struct CNicUser *User", "struct CEnetAddr *Address", "BOOL Add"]
+
+[[export]]
+ordinal = 0x206
+name = "NicFlushXmitQueue"
+returns = "VOID"
+params = ["struct CNicUser *User"]
+
+[[export]]
+ordinal = 0x207
+name = "NicShutdown"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x208
+name = "NicGetLinkState"
+returns = "ULONG"
+params = ["ULONG Devices"]
+
+[[export]]
+ordinal = 0x209
+name = "NicGetStats"
+doc = "Fills a network interface statistics structure for the NIC_DEVICE_* bits of DeviceMask."
+returns = "ULONG"
+params = ["ULONG DeviceMask", "PNIC_STATS Stats"]
+
+[[export]]
+ordinal = 0x20A
+name = "NicGetOpt"
+returns = "NTSTATUS"
+params = ["struct CNicUser *User", "ULONG Option", "PUCHAR Buffer", "PULONG Length"]
+
+[[export]]
+ordinal = 0x20B
+name = "NicSetOpt"
+returns = "NTSTATUS"
+params = ["struct CNicUser *User", "ULONG Option", "const UCHAR *Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x20C
+name = "DrvSetSysReqCallback"
+returns = "NTSTATUS"
+params = ["void (*Callback)(unsigned long, unsigned long, unsigned long)"]
+
+[[export]]
+ordinal = 0x20D
+name = "DrvSetUserBindingCallback"
+returns = "NTSTATUS"
+params = [
+    "long (*Callback)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)",
+]
+
+[[export]]
+ordinal = 0x20E
+name = "DrvSetContentStorageCallback"
+returns = "NTSTATUS"
+params = ["void (*Callback)(void)"]
+
+[[export]]
+ordinal = 0x20F
+name = "DrvSetAutobind"
+returns = "VOID"
+params = ["LONG Autobind"]
+
+[[export]]
+ordinal = 0x210
+name = "DrvGetContentStorageNotification"
+returns = "NTSTATUS"
+params = ["struct _CONTENT_STORAGE_NOTIFICATION *Notification"]
+
+[[export]]
+ordinal = 0x211
+name = "MtpdBeginTransaction"
+returns = "LONG"
+params = [
+    "const ULONG *DeviceNumber",
+    "struct _MTPD_OPERATION *Operation",
+    "struct _MTPD_COMPLETION *Completion",
+]
+
+[[export]]
+ordinal = 0x212
+name = "MtpdCancelTransaction"
+returns = "LONG"
+params = ["const ULONG *DeviceNumber"]
+
+[[export]]
+ordinal = 0x213
+name = "MtpdEndTransaction"
+returns = "LONG"
+params = [
+    "const ULONG *DeviceNumber",
+    "struct _MTPD_OPERATION *Operation",
+    "struct _MTPD_COMPLETION *Completion",
+]
+
+[[export]]
+ordinal = 0x214
+name = "MtpdGetCurrentDevices"
+returns = "LONG"
+params = ["ULONG MaximumCount", "PULONG DeviceNumbers", "PULONG Count"]
+
+[[export]]
+ordinal = 0x215
+name = "MtpdReadData"
+returns = "LONG"
+params = [
+    "const ULONG *DeviceNumber",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PULONG TransferredLength",
+    "struct _MTPD_COMPLETION *Completion",
+    "PULONG ReceivedDataLength",
+]
+
+[[export]]
+ordinal = 0x216
+name = "MtpdReadEvent"
+returns = "LONG"
+params = [
+    "const ULONG *DeviceNumber",
+    "struct _MTPD_OPERATION *Operation",
+    "struct _MTPD_COMPLETION *Completion",
+]
+
+[[export]]
+ordinal = 0x217
+name = "MtpdResetDevice"
+returns = "LONG"
+params = ["const ULONG *DeviceNumber"]
+
+[[export]]
+ordinal = 0x218
+name = "MtpdSendData"
+returns = "LONG"
+params = [
+    "const ULONG *__restrict DeviceNumber",
+    "PVOID Buffer",
+    "ULONG Length",
+    "struct _MTPD_COMPLETION *Completion",
+    "ULONG SendDataLength",
+]
+
+[[export]]
+ordinal = 0x219
+name = "MtpdVerifyProximity"
+returns = "LONG"
+params = [
+    "const ULONG *DeviceNumber",
+    "PULONG SequenceNumber",
+    "const struct _XECRYPT_AES_STATE *Key",
+    "ULONG Challenge",
+    "PUSHORT ResponseCode",
+]
+
+[[export]]
+ordinal = 0x21A
+name = "XUsbcamSetCaptureMode"
+returns = "ULONG"
+params = [
+    "struct _XCAM_OBJECT *Object",
+    "ULONG FormatType",
+    "PUCHAR FormatGuid",
+    "ULONG Width",
+    "ULONG Height",
+    "ULONG FrameInterval",
+    "PULONG MaximumFrameSize",
+    "void (*CompletionRoutine)(void *, unsigned long, unsigned long)",
+    "PVOID CompletionContext",
+]
+
+[[export]]
+ordinal = 0x21B
+name = "XUsbcamGetConfig"
+returns = "ULONG"
+params = [
+    "struct _XCAM_OBJECT *Object",
+    "ULONG RequestType",
+    "ULONG Entity",
+    "ULONG Selector",
+    "unsigned long UseCache",
+    "PVOID Buffer",
+    "ULONG Length",
+    "void (*CompletionRoutine)(void *, unsigned long, unsigned long)",
+    "PVOID CompletionContext",
+]
+
+[[export]]
+ordinal = 0x21C
+name = "XUsbcamSetConfig"
+doc = "Writes one USB camera configuration value."
+returns = "LONG"
+params = [
+    "ULONG Camera",
+    "ULONG Request",
+    "ULONG Selector",
+    "const UCHAR *Value",
+    "ULONG Length",
+    "PXUSBCAM_COMPLETION_ROUTINE CompletionRoutine",
+    "PVOID Context",
+]
+
+[[export]]
+ordinal = 0x21D
+name = "XUsbcamGetState"
+doc = "State of the USB camera driver. The dashboard reads 2 as ready."
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x21E
+name = "XUsbcamReadFrame"
+returns = "ULONG"
+params = [
+    "struct _XCAM_OBJECT *Object",
+    "PUCHAR Buffer",
+    "ULONG Pitch",
+    "void (*Callback)(void *, unsigned long, unsigned long, unsigned long, unsigned char *)",
+    "PVOID Context",
+]
+
+[[export]]
+ordinal = 0x21F
+name = "XUsbcamSnapshot"
+returns = "ULONG"
+params = [
+    "struct _XCAM_OBJECT *Object",
+    "ULONG FormatType",
+    "PUCHAR FormatGuid",
+    "ULONG Width",
+    "ULONG Height",
+    "ULONG Compression",
+    "PUCHAR Buffer",
+    "ULONG Pitch",
+    "void (*Callback)(void *, unsigned long, unsigned long, unsigned long, unsigned char *)",
+    "PVOID Context",
+]
+
+[[export]]
+ordinal = 0x220
+name = "XUsbcamSetView"
+returns = "ULONG"
+params = [
+    "struct _XCAM_OBJECT *Object",
+    "ULONG ViewType",
+    "LONG X",
+    "LONG Y",
+    "void (*CompletionRoutine)(void *, unsigned long, unsigned long)",
+    "PVOID CompletionContext",
+]
+
+[[export]]
+ordinal = 0x221
+name = "XUsbcamGetView"
+returns = "ULONG"
+params = ["struct _XCAM_OBJECT *Object", "PULONG ViewType", "PLONG X", "PLONG Y"]
+
+[[export]]
+ordinal = 0x222
+name = "XUsbcamCreate"
+doc = """
+Creates the USB camera driver context in Workspace and stores its camera
+handle. Returns zero on success."""
+returns = "ULONG"
+params = ["PVOID Workspace", "ULONG WorkspaceSize", "PULONG Camera"]
+
+[[export]]
+ordinal = 0x223
+name = "XUsbcamDestroy"
+doc = "Destroys a USB camera driver context."
+returns = "VOID"
+params = ["ULONG Camera"]
+
+[[export]]
+ordinal = 0x224
+name = "XMACreateContext"
+doc = "Allocates one hardware XMA decoder context."
+returns = "HRESULT"
+params = ["PXMA_CONTEXT_DATA *Context"]
+
+[[export]]
+ordinal = 0x225
+name = "XMAInitializeContext"
+doc = "Initializes an allocated XMA decoder context."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "const XMA_CONTEXT_INIT *ContextInit"]
+
+[[export]]
+ordinal = 0x226
+name = "XMAReleaseContext"
+doc = "Releases a hardware XMA decoder context."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x227
+name = "XMAEnableContext"
+doc = "Enables a hardware XMA decoder context."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x228
+name = "XMADisableContext"
+doc = "Disables a hardware XMA decoder context. Wait waits for in-flight decoder work."
+returns = "HRESULT"
+params = ["PXMA_CONTEXT_DATA Context", "BOOL Wait"]
+
+[[export]]
+ordinal = 0x229
+name = "XMAGetOutputBufferWriteOffset"
+doc = "Returns the decoder's output ring write offset in 256-byte blocks."
+returns = "DWORD"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x22A
+name = "XMASetOutputBufferReadOffset"
+doc = "Sets the output ring read offset in 256-byte blocks."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "DWORD Offset"]
+
+[[export]]
+ordinal = 0x22B
+name = "XMAGetOutputBufferReadOffset"
+doc = "Returns the output ring read offset in 256-byte blocks."
+returns = "DWORD"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x22C
+name = "XMASetOutputBufferValid"
+doc = "Marks the output ring of an XMA decoder context valid."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x22D
+name = "XMAIsOutputBufferValid"
+doc = "Returns whether the output ring is valid."
+returns = "BOOL"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x22E
+name = "XMASetInputBuffer0Valid"
+doc = "Marks input buffer zero of an XMA decoder context valid."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x22F
+name = "XMAIsInputBuffer0Valid"
+doc = "Returns whether input buffer zero is valid."
+returns = "BOOL"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x230
+name = "XMASetInputBuffer1Valid"
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x231
+name = "XMAIsInputBuffer1Valid"
+returns = "BOOL"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x232
+name = "XMASetInputBuffer0"
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "PVOID Buffer", "DWORD PacketCount"]
+
+[[export]]
+ordinal = 0x233
+name = "XMASetInputBuffer1"
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "PVOID Buffer", "DWORD PacketCount"]
+
+[[export]]
+ordinal = 0x234
+name = "XMAGetPacketMetadata"
+returns = "DWORD"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x235
+name = "XMABlockWhileInUse"
+doc = "Waits until the decoder is not working on Context."
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x236
+name = "XMASetLoopData"
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "const struct XMALOOPDATA *LoopData"]
+
+[[export]]
+ordinal = 0x237
+name = "XMASetInputBufferReadOffset"
+returns = "VOID"
+params = ["PXMA_CONTEXT_DATA Context", "DWORD Offset"]
+
+[[export]]
+ordinal = 0x238
+name = "XMAGetInputBufferReadOffset"
+returns = "DWORD"
+params = ["PXMA_CONTEXT_DATA Context"]
+
+[[export]]
+ordinal = 0x239
+name = "ExIsBetaFeatureEnabled"
+returns = "unsigned long"
+params = ["ULONG BetaFeature"]
+
+[[export]]
+ordinal = 0x23A
+name = "XeKeysGetFactoryChallenge"
+returns = "NTSTATUS"
+params = ["PVOID Challenge"]
+
+[[export]]
+ordinal = 0x23B
+name = "XeKeysSetFactoryResponse"
+returns = "BOOLEAN"
+params = ["PVOID Response"]
+
+[[export]]
+ordinal = 0x23C
+name = "XeKeysInitializeFuses"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x23D
+name = "XeKeysSaveBootLoader"
+doc = """
+Writes a boot loader image to flash. A nonzero StartOffset value on
+return also indicates failure."""
+returns = "NTSTATUS"
+params = ["PULONG StartOffset", "PULONG Length", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x23E
+name = "XeKeysSaveKeyVault"
+returns = "NTSTATUS"
+params = ["PULONG KeyVaultOffset", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x23F
+name = "XeKeysGetStatus"
+doc = "Stores the security key status flags."
+returns = "VOID"
+params = ["PULONG Status"]
+
+[[export]]
+ordinal = 0x240
+name = "XeKeysGeneratePrivateKey"
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "struct _XECRYPT_RSA *PublicKey"]
+
+[[export]]
+ordinal = 0x241
+name = "XeKeysGetKeyProperties"
+returns = "ULONG"
+params = ["ULONG KeyId"]
+
+[[export]]
+ordinal = 0x242
+name = "XeKeysSetKey"
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "PVOID Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x243
+name = "XeKeysGenerateRandomKey"
+returns = "NTSTATUS"
+params = ["ULONG KeyId"]
+
+[[export]]
+ordinal = 0x244
+name = "XeKeysGetKey"
+doc = """
+Copies the key KeyId into Buffer; Length holds the buffer size on entry
+and the key size on return. Key 0x14 is the 12-digit console serial number."""
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "PVOID Buffer", "PULONG Length"]
+
+[[export]]
+ordinal = 0x245
+name = "XeKeysGetDigest"
+returns = "NTSTATUS"
+params = ["PVOID Digest", "ULONG Length"]
+
+[[export]]
+ordinal = 0x246
+name = "XeKeysGetConsoleID"
+doc = """
+Stores the 5-byte console ID and, when ConsoleIdString is not null, its
+12-character text form."""
+returns = "NTSTATUS"
+params = ["PXE_CONSOLE_ID ConsoleId", "PCHAR ConsoleIdString"]
+
+[[export]]
+ordinal = 0x247
+name = "XeKeysGetConsoleType"
+doc = """
+Stores the console type field of the console certificate (key 0x36).
+Which values mean a development kit, a test kit or a retail console is
+not established."""
+returns = "NTSTATUS"
+params = ["PULONG ConsoleType"]
+
+[[export]]
+ordinal = 0x248
+name = "XeKeysQwNeRsaPrvCrypt"
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "const QWORD *Input", "PQWORD Output"]
+
+[[export]]
+ordinal = 0x249
+name = "XeKeysHmacSha"
+returns = "NTSTATUS"
+params = [
+    "ULONG KeyId",
+    "PCVOID Input1",
+    "ULONG Input1Size",
+    "PCVOID Input2",
+    "ULONG Input2Size",
+    "PCVOID Input3",
+    "ULONG Input3Size",
+    "PVOID Digest",
+    "ULONG DigestSize",
+]
+
+[[export]]
+ordinal = 0x24A
+name = "XInputdPassThroughRFCommand"
+returns = "NTSTATUS"
+params = [
+    "struct _USB_CONTROL_SETUP_PACKET *SetupPacket",
+    "PVOID Buffer",
+    "ULONG Length",
+    "PULONG TransferredLength",
+    "UCHAR TransferFlags",
+]
+
+[[export]]
+ordinal = 0x24B
+name = "XeKeysAesCbc"
+returns = "NTSTATUS"
+params = [
+    "ULONG KeyId",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x24C
+name = "XeKeysDes2Cbc"
+returns = "NTSTATUS"
+params = [
+    "ULONG KeyId",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x24D
+name = "XeKeysDesCbc"
+returns = "NTSTATUS"
+params = [
+    "ULONG KeyId",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x24E
+name = "XeKeysObscureKey"
+returns = "NTSTATUS"
+params = ["PCVOID Key", "PVOID ObscuredKey"]
+
+[[export]]
+ordinal = 0x24F
+name = "XeKeysHmacShaUsingKey"
+returns = "NTSTATUS"
+params = [
+    "PCVOID ObscuredKey",
+    "PCVOID Input1",
+    "ULONG Input1Size",
+    "PCVOID Input2",
+    "ULONG Input2Size",
+    "PCVOID Input3",
+    "ULONG Input3Size",
+    "PVOID Digest",
+    "ULONG DigestSize",
+]
+
+[[export]]
+ordinal = 0x250
+name = "XeKeysSaveBootLoaderEx"
+returns = "NTSTATUS"
+params = ["PULONG StartOffset", "PULONG Length", "PVOID Image", "PVOID Seed", "ULONG SeedLength"]
+
+[[export]]
+ordinal = 0x251
+name = "XeKeysAesCbcUsingKey"
+returns = "NTSTATUS"
+params = [
+    "PCVOID ObscuredKey",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x252
+name = "XeKeysDes2CbcUsingKey"
+returns = "NTSTATUS"
+params = [
+    "PCVOID ObscuredKey",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x253
+name = "XeKeysDesCbcUsingKey"
+returns = "NTSTATUS"
+params = [
+    "PCVOID ObscuredKey",
+    "PCVOID Input",
+    "ULONG InputSize",
+    "PVOID Output",
+    "PVOID Feed",
+    "ULONG Operation",
+]
+
+[[export]]
+ordinal = 0x254
+name = "XeKeysObfuscate"
+returns = "NTSTATUS"
+params = ["BOOL Roamable", "PCVOID Input", "ULONG InputSize", "PUCHAR Output", "PULONG OutputSize"]
+
+[[export]]
+ordinal = 0x255
+name = "XeKeysUnObfuscate"
+returns = "BOOL"
+params = ["BOOL Roamable", "PCBYTE Input", "ULONG InputSize", "PVOID Output", "PULONG OutputSize"]
+
+[[export]]
+ordinal = 0x256
+name = "XeKeysConsolePrivateKeySign"
+returns = "NTSTATUS"
+params = ["PCBYTE Digest", "struct _XE_CONSOLE_SIGNATURE *ConsoleSignature"]
+
+[[export]]
+ordinal = 0x257
+name = "XeKeysConsoleSignatureVerification"
+returns = "BOOL"
+params = ["PCBYTE Digest", "struct _XE_CONSOLE_SIGNATURE *ConsoleSignature", "PBOOL SameConsole"]
+
+[[export]]
+ordinal = 0x258
+name = "XeKeysVerifyRSASignature"
+returns = "BOOL"
+params = ["ULONG KeyIndex", "PCBYTE Digest", "PCBYTE Signature"]
+
+[[export]]
+ordinal = 0x259
+name = "StfsCreateDevice"
+returns = "NTSTATUS"
+params = ["struct _STF_CREATE_PACKET *Parameters", "ULONG ParametersLength"]
+
+[[export]]
+ordinal = 0x25A
+name = "StfsControlDevice"
+returns = "NTSTATUS"
+params = ["PDEVICE_OBJECT DeviceObject", "unsigned int ControlCode", "PVOID Argument"]
+
+[[export]]
+ordinal = 0x25B
+name = "VdSwap"
+doc = """
+Writes a 64-dword front buffer flip into Commands: when SystemBuffer holds
+a buffer, fetch constant 15 from the 6-dword FetchConstant (base address
+virtual) and an indirect buffer call of it, then an event write of
+Identifier to IdentifierAddress (virtual), padded with a NOP. The five
+outputs are written only when SystemBuffer carries optional state."""
+returns = "VOID"
+params = [
+    "PULONG Commands",
+    "const ULONG *FetchConstant",
+    "PULONG IdentifierAddress",
+    "const VD_SYSTEM_COMMAND_BUFFER *SystemBuffer",
+    "ULONG Identifier",
+    "PULONG FrontBuffer",
+    "PULONG TextureFormat",
+    "PULONG ColorSpace",
+    "PULONG Width",
+    "PULONG Height",
+]
+
+[[export]]
+ordinal = 0x25C
+name = "HalFsbInterruptCount"
+variable = "ULONG"
+
+[[export]]
+ordinal = 0x25D
+name = "XeKeysSaveSystemUpdate"
+returns = "NTSTATUS"
+params = ["PULONG UpdateOffset", "PCVOID UpdateData", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x25E
+name = "XeKeysLockSystemUpdate"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x25F
+name = "XeKeysExecute"
+returns = "NTSTATUS"
+params = [
+    "PVOID Buffer",
+    "ULONG Length",
+    "QWORD Argument2",
+    "QWORD Argument3",
+    "QWORD Argument4",
+    "QWORD Argument5",
+]
+
+[[export]]
+ordinal = 0x260
+name = "XeKeysGetVersions"
+returns = "QWORD"
+params = []
+
+[[export]]
+ordinal = 0x261
+name = "XInputdPowerDownDevice"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle"]
+
+[[export]]
+ordinal = 0x262
+name = "AniBlockOnAnimation"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x263
+name = "AniTerminateAnimation"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x264
+name = "XUsbcamReset"
+returns = "VOID"
+params = ["struct _XCAM_OBJECT *Object"]
+
+[[export]]
+ordinal = 0x265
+name = "AniSetLogo"
+returns = "VOID"
+params = ["PVOID Logo", "ULONG LogoSize"]
+
+[[export]]
+ordinal = 0x266
+name = "KeCertMonitorData"
+variable = "PVOID"
+
+[[export]]
+ordinal = 0x267
+name = "HalIsExecutingPowerDownDpc"
+doc = "True while the power-down deferred procedure call runs."
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x268
+name = "VdInitializeEDRAM"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x269
+name = "VdRetrainEDRAM"
+doc = """
+A step of EDRAM retraining. Returns 0 when nothing is due: VdHSIOTrainCount
+(export 0x26B) is nonzero and Flags has bit 1 clear. In state 0 it sets
+*State to 1, returns 1 and leaves *Commands alone, so a call with a null
+*Commands asks whether retraining is due. D3D then calls it with *Commands
+at free ring space until it returns 0, and takes the advanced *Commands as
+the end of what was written. Returns 0 without effect when *State is above
+7, Capacity (dwords) below 0x928 or WorkBytes below 0x5C. A null State
+traps."""
+returns = "ULONG"
+params = [
+    "ULONG Flags",
+    "PULONG *Commands",
+    "ULONG Capacity",
+    "PULONG State",
+    "PUCHAR Work",
+    "ULONG WorkBytes",
+]
+
+[[export]]
+ordinal = 0x26A
+name = "VdRetrainEDRAMWorker"
+doc = """
+When VdHSIOTrainCount is 0: sends message 7 to the system management
+controller and stores byte 6 of the reply as the current EDRAM temperature
+of the retraining state. Returns 0."""
+returns = "ULONG"
+params = ["ULONG Reserved"]
+
+[[export]]
+ordinal = 0x26B
+name = "VdHSIOTrainCount"
+variable = "LONG"
+
+[[export]]
+ordinal = 0x26C
+name = "HalGetPowerUpCause"
+returns = "VOID"
+params = ["PSMC_MESSAGE Reply"]
+
+[[export]]
+ordinal = 0x26D
+name = "VdHSIOTrainingStatus"
+variable = "struct _VD_HSIO_TRAINING_STATUS"
+
+[[export]]
+ordinal = 0x26E
+name = "RgcBindInfo"
+variable = "struct _RGC_BIND_INFO"
+
+[[export]]
+ordinal = 0x26F
+name = "VdReadEEDIDBlock"
+returns = "ULONG"
+params = ["ULONG Block", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x270
+name = "VdEnumerateVideoModes"
+doc = """
+Calls Routine with each display mode the attached display supports; the
+routine returns nonzero to continue."""
+returns = "VOID"
+params = ["PVD_ENUMERATE_VIDEO_MODES_ROUTINE Routine", "PVOID Context"]
+
+[[export]]
+ordinal = 0x271
+name = "VdEnableHDCP"
+returns = "ULONG"
+params = ["unsigned long Enable"]
+
+[[export]]
+ordinal = 0x272
+name = "VdRegisterHDCPNotification"
+returns = "VOID"
+params = ["struct _HDCP_NOTIFICATION_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x273
+name = "HidReadMouseChanges"
+returns = "NTSTATUS"
+params = ["ULONG Index", "PUCHAR Buttons", "PSHORT X", "PSHORT Y", "PSHORT Wheel"]
+
+[[export]]
+ordinal = 0x274
+name = "DumpSetCollectionFacility"
+returns = "NTSTATUS"
+params = ["struct _DUMP_COLLECTION_FACILITY *Facility"]
+
+[[export]]
+ordinal = 0x275
+name = "XexTransformImageKey"
+returns = "NTSTATUS"
+params = ["PVOID ImageInfo", "ULONG Size"]
+
+[[export]]
+ordinal = 0x276
+name = "XAudioOverrideSpeakerConfig"
+returns = "HRESULT"
+params = ["ULONG SpeakerConfig"]
+
+[[export]]
+ordinal = 0x277
+name = "XInputdReadTextKeystroke"
+returns = "ULONG"
+params = ["ULONG UserIndex", "struct _XINPUT_KEYSTROKE *Keystroke"]
+
+[[export]]
+ordinal = 0x278
+name = "DrvXenonButtonPressed"
+returns = "NTSTATUS"
+params = ["ULONG Argument1", "ULONG Argument2", "ULONG Argument3"]
+
+[[export]]
+ordinal = 0x279
+name = "DrvBindToUser"
+returns = "NTSTATUS"
+params = [
+    "ULONG Argument1",
+    "ULONG Argument2",
+    "ULONG Argument3",
+    "ULONG Argument4",
+    "ULONG Argument5",
+]
+
+[[export]]
+ordinal = 0x27A
+name = "XexGetModuleImportVersions"
+returns = "NTSTATUS"
+params = [
+    "PLDR_DATA_TABLE_ENTRY Module",
+    "PLDR_DATA_TABLE_ENTRY ImportedModule",
+    "PULONG Version",
+    "PULONG MinimumVersion",
+]
+
+[[export]]
+ordinal = 0x27B
+name = "RtlComputeCrc32"
+returns = "ULONG"
+params = ["ULONG Crc", "const UCHAR *Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x27C
+name = "XeKeysSetRevocationList"
+returns = "NTSTATUS"
+params = ["PVOID Reserved", "PCVOID Signature", "PCVOID Salt", "ULONG Size", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x27D
+name = "HalRegisterPowerDownCallback"
+returns = "VOID"
+params = ["unsigned long (*Callback)(void)"]
+
+[[export]]
+ordinal = 0x27E
+name = "VdGetDisplayDiscoveryData"
+doc = "Fills Data with the display discovery result; nonzero on success."
+returns = "ULONG"
+params = ["PVD_DISPLAY_DISCOVERY_DATA Data"]
+
+[[export]]
+ordinal = 0x27F
+name = "XInputdSendStayAliveRequest"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle"]
+
+[[export]]
+ordinal = 0x280
+name = "XVoicedSendVPort"
+returns = "VOID"
+params = ["ULONG DeviceContext", "UCHAR VPort"]
+
+[[export]]
+ordinal = 0x281
+name = "XVoicedGetBatteryStatus"
+returns = "ULONG"
+params = ["ULONG DeviceContext", "PULONG BatteryStatus"]
+
+[[export]]
+ordinal = 0x282
+name = "XInputdFFGetDeviceInfo"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID DeviceInfo"]
+
+[[export]]
+ordinal = 0x283
+name = "XInputdFFSetEffect"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Effect", "ULONG EffectCount", "PVOID Overlapped"]
+
+[[export]]
+ordinal = 0x284
+name = "XInputdFFUpdateEffect"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Effect", "ULONG Parameters", "PVOID Overlapped"]
+
+[[export]]
+ordinal = 0x285
+name = "XInputdFFEffectOperation"
+returns = "NTSTATUS"
+params = [
+    "ULONG DeviceHandle",
+    "PVOID Operations",
+    "ULONG OperationCount",
+    "ULONG Mode",
+    "PVOID Overlapped",
+]
+
+[[export]]
+ordinal = 0x286
+name = "XInputdFFDeviceControl"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "ULONG Control", "PVOID Argument"]
+
+[[export]]
+ordinal = 0x287
+name = "XInputdFFSetDeviceGain"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "ULONG Gain", "PVOID Argument"]
+
+[[export]]
+ordinal = 0x288
+name = "XInputdFFCancelIo"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Argument1", "PVOID Argument2"]
+
+[[export]]
+ordinal = 0x289
+name = "XInputdFFSetRumble"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "PVOID Rumble", "PVOID Argument"]
+
+[[export]]
+ordinal = 0x28A
+name = "NtAllocateEncryptedMemory"
+returns = "NTSTATUS"
+params = ["LONG MemoryRegionType", "SIZE_T RegionSize", "PVOID *BaseAddress"]
+
+[[export]]
+ordinal = 0x28B
+name = "NtFreeEncryptedMemory"
+returns = "NTSTATUS"
+params = ["LONG MemoryRegionType", "PVOID BaseAddress"]
+
+[[export]]
+ordinal = 0x28C
+name = "XeKeysExSaveKeyVault"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x28D
+name = "XeKeysExSetKey"
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "PVOID Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x28E
+name = "XeKeysExGetKey"
+returns = "NTSTATUS"
+params = ["ULONG KeyId", "PVOID Buffer", "PULONG Length"]
+
+[[export]]
+ordinal = 0x28F
+name = "DrvSetDeviceConfigChangeCallback"
+returns = "NTSTATUS"
+params = ["long (*Callback)(unsigned long, unsigned long, unsigned long)"]
+
+[[export]]
+ordinal = 0x290
+name = "DrvDeviceConfigChange"
+returns = "NTSTATUS"
+params = ["ULONG Argument1", "ULONG Argument2", "ULONG Argument3"]
+
+[[export]]
+ordinal = 0x291
+name = "HalRegisterHdDvdRomNotification"
+returns = "VOID"
+params = ["struct _HAL_HDDVD_ROM_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x292
+name = "XeKeysSecurityInitialize"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x293
+name = "XeKeysSecurityLoadSettings"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x294
+name = "XeKeysSecuritySaveSettings"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x295
+name = "XeKeysSecuritySetDetected"
+returns = "NTSTATUS"
+params = ["ULONG Bit"]
+
+[[export]]
+ordinal = 0x296
+name = "XeKeysSecurityGetDetected"
+returns = "QWORD"
+params = []
+
+[[export]]
+ordinal = 0x297
+name = "XeKeysSecuritySetActivated"
+returns = "NTSTATUS"
+params = ["QWORD Value"]
+
+[[export]]
+ordinal = 0x298
+name = "XeKeysSecurityGetActivated"
+returns = "QWORD"
+params = []
+
+[[export]]
+ordinal = 0x299
+name = "XeKeysReserved665"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x29A
+name = "XeKeysReserved666"
+
+[[export]]
+ordinal = 0x29B
+name = "XeKeysGetProtectedFlag"
+returns = "unsigned long"
+params = ["ULONG Flag"]
+
+[[export]]
+ordinal = 0x29C
+name = "XeKeysSetProtectedFlag"
+returns = "VOID"
+params = ["ULONG Flag", "ULONG Value"]
+
+[[export]]
+ordinal = 0x29D
+name = "KeEnablePFMInterrupt"
+returns = "BOOLEAN"
+params = ["ULONG Vector"]
+
+[[export]]
+ordinal = 0x29E
+name = "KeDisablePFMInterrupt"
+
+[[export]]
+ordinal = 0x29F
+name = "KeSetProfilerISR"
+
+[[export]]
+ordinal = 0x2A0
+name = "VdStartDisplayDiscovery"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2A1
+name = "VdSetHDCPRevocationList"
+returns = "ULONG"
+params = ["PVOID RevocationList", "ULONG Length"]
+
+[[export]]
+ordinal = 0x2A2
+name = "XeKeysGetUpdateSequence"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x2A3
+name = "XeKeysDvdAuthExActivate"
+returns = "NTSTATUS"
+params = ["USHORT Version1", "USHORT Version2"]
+
+[[export]]
+ordinal = 0x2A4
+name = "KeGetImagePageTableEntry"
+
+[[export]]
+ordinal = 0x2A5
+name = "HalRegisterBackgroundModeTransitionCallback"
+returns = "VOID"
+params = ["void (*Callback)(void)"]
+
+[[export]]
+ordinal = 0x2A6
+name = "AniStartBootAnimation"
+returns = "VOID"
+params = ["unsigned long IgnoreShadowBootRequest"]
+
+[[export]]
+ordinal = 0x2A7
+name = "HalClampUnclampOutputDACs"
+returns = "VOID"
+params = ["unsigned long Clamp"]
+
+[[export]]
+ordinal = 0x2A8
+name = "HalPowerDownToBackgroundMode"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2A9
+name = "HalNotifyAddRemoveBackgroundTask"
+returns = "VOID"
+params = ["unsigned long Add"]
+
+[[export]]
+ordinal = 0x2AA
+name = "HalCallBackgroundModeNotificationRoutines"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2AB
+name = "HalFsbResetCount"
+variable = "ULONG"
+
+[[export]]
+ordinal = 0x2AC
+name = "HalGetMemoryInformation"
+returns = "VOID"
+params = ["PULONG Register1C", "PULONG Register20"]
+
+[[export]]
+ordinal = 0x2AD
+name = "XInputdGetLastTextInputTime"
+returns = "ULONG"
+params = ["ULONG UserIndex", "PULONGLONG LastInputTime"]
+
+[[export]]
+ordinal = 0x2AE
+name = "VdEnableWMAProOverHDMI"
+returns = "VOID"
+params = ["unsigned long Enable"]
+
+[[export]]
+ordinal = 0x2AF
+name = "XeKeysRevokeSaveSettings"
+returns = "NTSTATUS"
+params = ["PVOID Buffer", "ULONG Size"]
+
+[[export]]
+ordinal = 0x2B0
+name = "XInputdSetTextMessengerIndicator"
+returns = "VOID"
+params = ["ULONG UserIndex", "ULONG State"]
+
+[[export]]
+ordinal = 0x2B1
+name = "MicDeviceRequest"
+returns = "NTSTATUS"
+params = ["struct _MIC_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x2B2
+name = "XeKeysGetMediaID"
+returns = "NTSTATUS"
+params = ["PVOID MediaId", "ULONG Check"]
+
+[[export]]
+ordinal = 0x2B3
+name = "XeKeysReserved665_691"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x2B4
+name = "KeGetVidInfo"
+returns = "VOID"
+params = ["PUCHAR VidNow", "PUCHAR VidDefault", "PUCHAR VidLimit"]
+
+[[export]]
+ordinal = 0x2B5
+name = "HalNotifyBackgroundModeTransitionComplete"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2B6
+name = "IoAcquireCancelSpinLock"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2B7
+name = "IoReleaseCancelSpinLock"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x2B8
+name = "NtCancelIoFile"
+returns = "NTSTATUS"
+params = ["HANDLE FileHandle"]
+
+[[export]]
+ordinal = 0x2B9
+name = "NtCancelIoFileEx"
+returns = "NTSTATUS"
+params = ["HANDLE FileHandle", "PIO_STATUS_BLOCK IoStatusBlock"]
+
+[[export]]
+ordinal = 0x2BA
+name = "HalFinalizePowerLossRecovery"
+returns = "BOOLEAN"
+params = []
+
+[[export]]
+ordinal = 0x2BB
+name = "HalSetPowerLossRecovery"
+returns = "VOID"
+params = ["unsigned long Enable"]
+
+[[export]]
+ordinal = 0x2BC
+name = "ExReadModifyWriteXConfigSettingUlong"
+doc = "Replaces a 4-byte configuration setting with (old & AndMask) | OrMask."
+returns = "NTSTATUS"
+params = ["USHORT Category", "USHORT Setting", "ULONG AndMask", "ULONG OrMask"]
+
+[[export]]
+ordinal = 0x2BD
+name = "HalRegisterXamPowerDownCallback"
+returns = "VOID"
+params = ["unsigned long (*Callback)(void)"]
+
+[[export]]
+ordinal = 0x2BE
+name = "ExCancelAlarm"
+returns = "NTSTATUS"
+params = ["struct _EX_ALARM *Alarm"]
+
+[[export]]
+ordinal = 0x2BF
+name = "ExInitializeAlarm"
+returns = "VOID"
+params = ["struct _EX_ALARM *Alarm"]
+
+[[export]]
+ordinal = 0x2C0
+name = "ExSetAlarm"
+returns = "NTSTATUS"
+params = ["struct _EX_ALARM *Alarm", "PLARGE_INTEGER Interval"]
+
+[[export]]
+ordinal = 0x2C1
+name = "XexActivationGetNonce"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x2C2
+name = "XexActivationSetLicense"
+returns = "NTSTATUS"
+params = ["PVOID License", "ULONG Size"]
+
+[[export]]
+ordinal = 0x2C3
+name = "IptvSetBoundaryKey"
+returns = "NTSTATUS"
+params = ["ULONG BoundaryIndex", "ULONG SessionIndex", "PVOID Key", "PVOID Counter"]
+
+[[export]]
+ordinal = 0x2C4
+name = "IptvSetSessionKey"
+returns = "NTSTATUS"
+params = ["ULONG SessionIndex", "ULONG KeySelector", "PVOID Key"]
+
+[[export]]
+ordinal = 0x2C5
+name = "IptvVerifyOmac1Signature"
+returns = "NTSTATUS"
+params = [
+    "LONG KeyType",
+    "ULONG KeyIndex",
+    "PVOID Data",
+    "ULONG DataSize",
+    "PVOID Signature",
+    "ULONG ByteOrder",
+]
+
+[[export]]
+ordinal = 0x2C6
+name = "IptvGetAesCtrTransform"
+returns = "NTSTATUS"
+params = ["ULONG BoundaryIndex", "PVOID Output", "ULONG OutputSize", "PVOID Counter"]
+
+[[export]]
+ordinal = 0x2C7
+name = "SataCdRomRecordReset"
+returns = "NTSTATUS"
+params = ["PVOID Buffer"]
+
+[[export]]
+ordinal = 0x2C8
+name = "XInputdSetTextDeviceKeyLocks"
+returns = "BOOLEAN"
+params = ["ULONG UserIndex", "USHORT Values", "USHORT Mask"]
+
+[[export]]
+ordinal = 0x2C9
+name = "XInputdGetTextDeviceKeyLocks"
+returns = "BOOLEAN"
+params = ["ULONG UserIndex", "PUSHORT KeyLocks"]
+
+[[export]]
+ordinal = 0x2CA
+name = "XexActivationVerifyOwnership"
+returns = "ULONG"
+params = [
+    "ULONG TitleId",
+    "ULONGLONG Owner0",
+    "ULONGLONG Owner1",
+    "ULONGLONG Owner2",
+    "ULONGLONG Owner3",
+]
+
+[[export]]
+ordinal = 0x2CB
+name = "XexDisableVerboseDbgPrint"
+
+[[export]]
+ordinal = 0x2CC
+name = "SvodCreateDevice"
+returns = "NTSTATUS"
+params = ["struct _SVOD_CREATE_PACKET *Parameters"]
+
+[[export]]
+ordinal = 0x2CD
+name = "RtlCaptureStackBackTrace"
+returns = "USHORT"
+params = ["ULONG FramesToSkip", "ULONG FramesToCapture", "PVOID *BackTrace", "PULONG BackTraceHash"]
+
+[[export]]
+ordinal = 0x2CE
+name = "XeKeysRevokeUpdateDynamic"
+returns = "NTSTATUS"
+params = ["PVOID Buffer", "ULONG Size"]
+
+[[export]]
+ordinal = 0x2CF
+name = "XexImportTraceEnable"
+
+[[export]]
+ordinal = 0x2D0
+name = "ExRegisterXConfigNotification"
+returns = "VOID"
+params = ["struct _EX_XCONFIG_REGISTRATION *Registration", "unsigned long Register"]
+
+[[export]]
+ordinal = 0x2D1
+name = "XeKeysSecuritySetStat"
+returns = "NTSTATUS"
+params = ["ULONG Index", "PVOID Buffer", "ULONG Length"]
+
+[[export]]
+ordinal = 0x2D2
+name = "VdQueryRealVideoMode"
+returns = "VOID"
+params = ["struct _XVIDEO_MODE *VideoMode"]
+
+[[export]]
+ordinal = 0x2D3
+name = "XexSetExecutablePrivilege"
+
+[[export]]
+ordinal = 0x2D4
+name = "XAudioSuspendRenderDriverClients"
+returns = "HRESULT"
+params = ["PVOID Client", "BOOLEAN Suspend"]
+
+[[export]]
+ordinal = 0x2D5
+name = "IptvGetSessionKeyHash"
+returns = "NTSTATUS"
+params = ["ULONG SessionIndex", "PVOID Hash"]
+
+[[export]]
+ordinal = 0x2D6
+name = "VdSetCGMSState"
+returns = "VOID"
+params = ["ULONG State"]
+
+[[export]]
+ordinal = 0x2D7
+name = "VdSetSCMSState"
+returns = "VOID"
+params = ["ULONG State"]
+
+[[export]]
+ordinal = 0x2D8
+name = "KeFlushMultipleTb"
+returns = "VOID"
+params = ["ULONG Number", "PVOID *Virtual"]
+
+[[export]]
+ordinal = 0x2D9
+name = "VdGetOption"
+returns = "NTSTATUS"
+params = ["ULONG Option", "PULONG Length", "PVOID Buffer"]
+
+[[export]]
+ordinal = 0x2DA
+name = "VdSetOption"
+returns = "LONG"
+params = ["ULONG Option", "ULONG Value"]
+
+[[export]]
+ordinal = 0x2DB
+name = "UsbdBootEnumerationDoneEvent"
+variable = "KEVENT"
+
+[[export]]
+ordinal = 0x2DC
+name = "StfsDeviceErrorEvent"
+variable = "KEVENT"
+
+[[export]]
+ordinal = 0x2DD
+name = "ExTryToAcquireReadWriteLockExclusive"
+returns = "unsigned long"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x2DE
+name = "ExTryToAcquireReadWriteLockShared"
+returns = "unsigned long"
+params = ["struct _ERWLOCK *ReadWriteLock"]
+
+[[export]]
+ordinal = 0x2DF
+name = "XexSetLastKdcTime"
+returns = "NTSTATUS"
+params = ["ULONGLONG LastKdcTime"]
+
+[[export]]
+ordinal = 0x2E0
+name = "XInputdControl"
+returns = "NTSTATUS"
+params = ["ULONG DeviceHandle", "ULONG Subdevice", "PVOID Argument"]
+
+[[export]]
+ordinal = 0x2E1
+name = "RmcDeviceRequest"
+returns = "NTSTATUS"
+params = ["struct _RMC_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x2E2
+name = "LDIResetDecompression"
+returns = "LONG"
+params = ["struct _LDI_CONTEXT *Context"]
+
+[[export]]
+ordinal = 0x2E3
+name = "NicRegisterDevice"
+returns = "NTSTATUS"
+params = ["ULONG DeviceType", "PVOID Device"]
+
+[[export]]
+ordinal = 0x2E4
+name = "UsbdAddDeviceComplete"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "NTSTATUS Status"]
+
+[[export]]
+ordinal = 0x2E5
+name = "UsbdCancelAsyncTransfer"
+returns = "VOID"
+params = ["struct _USBD_ASYNC_TRANSFER *Request"]
+
+[[export]]
+ordinal = 0x2E6
+name = "UsbdGetDeviceSpeed"
+returns = "ULONG"
+params = ["struct _USBD_DEVICE_NODE *Device"]
+
+[[export]]
+ordinal = 0x2E7
+name = "UsbdGetDeviceTopology"
+returns = "ULONG"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_DEVICE_NODE **ParentHub"]
+
+[[export]]
+ordinal = 0x2E8
+name = "UsbdGetEndpointDescriptor"
+returns = "struct _USB_ENDPOINT_DESCRIPTOR *"
+params = [
+    "struct _USBD_DEVICE_NODE *Device",
+    "ULONG Index",
+    "ULONG TransferType",
+    "ULONG Direction",
+]
+
+[[export]]
+ordinal = 0x2E9
+name = "UsbdIsDeviceAuthenticated"
+returns = "unsigned long"
+params = ["struct _USBD_DEVICE_NODE *Device", "ULONG Identifier"]
+
+[[export]]
+ordinal = 0x2EA
+name = "UsbdOpenDefaultEndpoint"
+returns = "NTSTATUS"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_ENDPOINT **Endpoint"]
+
+[[export]]
+ordinal = 0x2EB
+name = "UsbdOpenEndpoint"
+returns = "NTSTATUS"
+params = [
+    "struct _USBD_DEVICE_NODE *Device",
+    "ULONG TransferType",
+    "ULONG EndpointAddress",
+    "ULONG MaximumPacketSize",
+    "ULONG Interval",
+    "struct _USBD_ENDPOINT **Endpoint",
+]
+
+[[export]]
+ordinal = 0x2EC
+name = "UsbdQueueAsyncTransfer"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_ASYNC_TRANSFER *Request"]
+
+[[export]]
+ordinal = 0x2ED
+name = "UsbdQueueCloseDefaultEndpoint"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_ASYNC_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x2EE
+name = "UsbdQueueCloseEndpoint"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_ASYNC_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x2EF
+name = "UsbdRemoveDeviceComplete"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device"]
+
+[[export]]
+ordinal = 0x2F0
+name = "KeRemoveQueueApc"
+returns = "BOOLEAN"
+params = ["struct _KAPC *Apc"]
+
+[[export]]
+ordinal = 0x2F1
+name = "UsbdDriverLoadRequiredEvent"
+variable = "KEVENT"
+
+[[export]]
+ordinal = 0x2F2
+name = "UsbdGetRequiredDrivers"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x2F3
+name = "UsbdRegisterDriverObject"
+returns = "VOID"
+params = ["struct _USBD_DRIVER_OBJECT *DriverObject"]
+
+[[export]]
+ordinal = 0x2F4
+name = "UsbdUnregisterDriverObject"
+returns = "VOID"
+params = ["struct _USBD_DRIVER_OBJECT *DriverObject"]
+
+[[export]]
+ordinal = 0x2F6
+name = "UsbdResetDevice"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device"]
+
+[[export]]
+ordinal = 0x2F7
+name = "UsbdGetDeviceDescriptor"
+returns = "struct _USB_DEVICE_DESCRIPTOR *"
+params = ["struct _USBD_DEVICE_NODE *Device"]
+
+[[export]]
+ordinal = 0x2F8
+name = "NomnilGetExtension"
+returns = "struct _NOMNIL_EXTENSION *"
+params = []
+
+[[export]]
+ordinal = 0x2F9
+name = "NomnilStartCloseDevice"
+returns = "VOID"
+params = ["struct _NOMNIL_EXTENSION *Extension"]
+
+[[export]]
+ordinal = 0x2FA
+name = "WifiBeginAuthentication"
+returns = "VOID"
+params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context"]
+
+[[export]]
+ordinal = 0x2FB
+name = "WifiCheckCounterMeasures"
+returns = "unsigned long"
+params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context", "const UCHAR *Bssid"]
+
+[[export]]
+ordinal = 0x2FC
+name = "WifiChooseAuthenCipherSetFromBSSID"
+returns = "unsigned int"
+params = ["struct _WIFI_BSS_DESCRIPTION *Bss", "struct _WIFI_CIPHER_SET *CipherSet"]
+
+[[export]]
+ordinal = 0x2FD
+name = "WifiCompleteAuthentication"
+returns = "VOID"
+params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context", "BOOL Success", "BOOL Deauthenticated"]
+
+[[export]]
+ordinal = 0x2FE
+name = "WifiGetAssociationIE"
+
+[[export]]
+ordinal = 0x2FF
+name = "WifiOnMICError"
+returns = "VOID"
+params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context", "unsigned long Group"]
+
+[[export]]
+ordinal = 0x300
+name = "WifiPrepareAuthenticationContext"
+
+[[export]]
+ordinal = 0x301
+name = "WifiRecvEAPOLPacket"
+returns = "VOID"
+params = ["struct _WIFI_AUTHENTICATION_CONTEXT *Context", "PUCHAR Frame", "ULONG Length"]
+
+[[export]]
+ordinal = 0x302
+name = "WifiDeduceNetworkType"
+returns = "VOID"
+params = ["struct _WIFI_BSS_DESCRIPTION *Bss"]
+
+[[export]]
+ordinal = 0x303
+name = "NicUnregisterDevice"
+returns = "VOID"
+params = ["ULONG DeviceType", "PVOID Device"]
+
+[[export]]
+ordinal = 0x304
+name = "DumpXitThread"
+returns = "VOID"
+params = ["PKTHREAD Thread"]
+
+[[export]]
+ordinal = 0x305
+name = "XInputdSetWifiChannel"
+returns = "NTSTATUS"
+params = ["ULONG Channel", "ULONG Flags"]
+
+[[export]]
+ordinal = 0x306
+name = "NomnilSetLed"
+returns = "VOID"
+params = ["struct _NOMNIL_EXTENSION *Extension", "USHORT Value"]
+
+[[export]]
+ordinal = 0x307
+name = "WifiCalculateRegulatoryDomain"
+returns = "ULONG"
+params = ["USHORT GameRegion", "ULONG Language", "UCHAR Country"]
+
+[[export]]
+ordinal = 0x308
+name = "WifiSelectAdHocChannel"
+returns = "ULONG"
+params = ["LONG RegulatoryDomain", "unsigned int Band"]
+
+[[export]]
+ordinal = 0x309
+name = "WifiChannelToFrequency"
+returns = "ULONG"
+params = ["unsigned int Band", "ULONG Channel"]
+
+[[export]]
+ordinal = 0x30A
+name = "MmGetPoolPagesType"
+returns = "POOL_TYPE"
+params = ["PVOID VirtualAddress"]
+
+[[export]]
+ordinal = 0x30B
+name = "ExExpansionInstall"
+doc = """
+Hands a signed expansion image to the hypervisor, which verifies and
+installs it. Fails with STATUS_INVALID_PARAMETER when ImageSize is above
+EX_EXPANSION_MAX_SIZE or not a multiple of EX_EXPANSION_SIZE_ALIGNMENT,
+and with STATUS_UNSUCCESSFUL when the hypervisor refuses the image.
+
+The kernel passes MmGetPhysicalAddress(ImageBase) to the hypervisor
+without copying. The image must be physically contiguous, start on a
+multiple of 0x80 and stay within one 64 KiB physical block; a physical
+address below 0x40000 or above the top of memory halts the console. The
+hypervisor moves the buffer into integrity-protected memory and zeroes
+it afterwards. A buffer that covers only part of its pages halts the
+stock 16547 hypervisor, so pass a whole 64 KiB block with the image at
+its start and ImageSize EX_EXPANSION_MAX_SIZE: memory from
+MmAllocatePhysicalMemoryEx with MEM_LARGE_PAGES, a lowest address of
+0x40000 and a 64 KiB alignment. The hypervisor reads the image size
+from the image header."""
+returns = "NTSTATUS"
+params = ["PVOID ImageBase", "ULONG ImageSize"]
+
+[[export]]
+ordinal = 0x30C
+name = "ExExpansionCall"
+doc = """
+Calls the installed kernel expansion ExpansionId with four arguments and
+returns its status. Fails with STATUS_NOT_IMPLEMENTED when no expansion
+of that id is installed. The meaning of the arguments is the
+expansion's."""
+returns = "NTSTATUS"
+params = [
+    "ULONG ExpansionId",
+    "ULONG_PTR Argument1",
+    "ULONG_PTR Argument2",
+    "ULONG_PTR Argument3",
+    "ULONG_PTR Argument4",
+]
+
+[[export]]
+ordinal = 0x30D
+name = "PsCamDeviceRequest"
+returns = "NTSTATUS"
+params = ["union _PSCAM_DEVICE_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x30E
+name = "McaDeviceRequest"
+returns = "NTSTATUS"
+params = ["struct _MCA_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x30F
+name = "DetroitDeviceRequest"
+returns = "NTSTATUS"
+params = ["struct _DETROIT_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x310
+name = "XeCryptSha256Init"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA256_STATE *pShaState"]
+
+[[export]]
+ordinal = 0x311
+name = "XeCryptSha256Update"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA256_STATE *pShaState", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x312
+name = "XeCryptSha256Final"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA256_STATE *pShaState", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x313
+name = "XeCryptSha256"
+returns = "VOID"
+params = [
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x314
+name = "XeCryptSha384Init"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState"]
+
+[[export]]
+ordinal = 0x315
+name = "XeCryptSha384Update"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x316
+name = "XInputdGetDevicePid"
+returns = "NTSTATUS"
+params = ["PULONG DevicePid"]
+
+[[export]]
+ordinal = 0x317
+name = "HalGetNotedArgonErrors"
+returns = "UCHAR"
+params = []
+
+[[export]]
+ordinal = 0x318
+name = "XeCryptSha384Final"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x319
+name = "HalReadArgonEeprom"
+returns = "NTSTATUS"
+params = ["ULONG Index", "PUCHAR Buffer", "SHORT BufferSize", "PSHORT ReturnedSize"]
+
+[[export]]
+ordinal = 0x31A
+name = "HalWriteArgonEeprom"
+returns = "NTSTATUS"
+params = ["ULONG Index", "const UCHAR *Buffer", "SHORT Length", "PSHORT WrittenLength"]
+
+[[export]]
+ordinal = 0x31B
+name = "XeKeysFcrtLoad"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x31C
+name = "XeKeysFcrtSave"
+returns = "NTSTATUS"
+params = ["PVOID Fcrt"]
+
+[[export]]
+ordinal = 0x31D
+name = "XeKeysFcrtSet"
+returns = "NTSTATUS"
+params = ["PVOID Fcrt"]
+
+[[export]]
+ordinal = 0x31E
+name = "XeCryptSha384"
+returns = "VOID"
+params = [
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x31F
+name = "XeCryptSha512Init"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState"]
+
+[[export]]
+ordinal = 0x320
+name = "XAudioRegisterRenderDriverMECClient"
+returns = "HRESULT"
+params = ["XAUDIORENDERDRVCLIENT *ClientData", "PVOID *Client"]
+
+[[export]]
+ordinal = 0x321
+name = "XAudioUnregisterRenderDriverMECClient"
+returns = "HRESULT"
+params = ["PVOID Client"]
+
+[[export]]
+ordinal = 0x322
+name = "XAudioCaptureRenderDriverFrame"
+returns = "HRESULT"
+params = ["PVOID Client", "const FLOAT *Samples"]
+
+[[export]]
+ordinal = 0x323
+name = "XeCryptSha512Update"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState", "PCBYTE pbInp", "DWORD cbInp"]
+
+[[export]]
+ordinal = 0x324
+name = "XeCryptSha512Final"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA512_STATE *pShaState", "PBYTE pbOut", "DWORD cbOut"]
+
+[[export]]
+ordinal = 0x325
+name = "XeCryptSha512"
+returns = "VOID"
+params = [
+    "PCBYTE pbInp1",
+    "DWORD cbInp1",
+    "PCBYTE pbInp2",
+    "DWORD cbInp2",
+    "PCBYTE pbInp3",
+    "DWORD cbInp3",
+    "PBYTE pbOut",
+    "DWORD cbOut",
+]
+
+[[export]]
+ordinal = 0x326
+name = "XeCryptBnQwNeCompare"
+returns = "int"
+params = ["const unsigned long long *pqwA", "const unsigned long long *pqwB", "DWORD cqw"]
+
+[[export]]
+ordinal = 0x327
+name = "XVoicedGetDirectionalData"
+returns = "ULONG"
+params = ["struct XVOICE_OBJECT *VoiceObject", "PFLOAT DirectionalData"]
+
+[[export]]
+ordinal = 0x328
+name = "DrvSetMicArrayStartCallback"
+returns = "NTSTATUS"
+params = ["long (*Callback)(unsigned char)"]
+
+[[export]]
+ordinal = 0x329
+name = "DevAuthGetStatistics"
+returns = "NTSTATUS"
+params = [
+    "ULONG Type",
+    "struct _DEVAUTH_STATISTICS *Statistics",
+    "ULONG Count",
+    "PULONG ReturnedCount",
+]
+
+[[export]]
+ordinal = 0x32A
+name = "NullCableRequest"
+
+[[export]]
+ordinal = 0x32B
+name = "XeKeysRevokeIsDeviceRevoked"
+returns = "BOOL"
+params = ["ULONG DeviceId", "ULONG Version", "UCHAR Type1", "UCHAR Type2", "UCHAR Type3"]
+
+[[export]]
+ordinal = 0x32C
+name = "DumpUpdateDumpSettings"
+returns = "VOID"
+params = ["const struct _XECRYPT_RSAPUB_2048 *PublicKey", "PCSZ Settings"]
+
+[[export]]
+ordinal = 0x32D
+name = "EtxConsumerDisableEventType"
+returns = "NTSTATUS"
+params = ["struct _ETX_CONSUMER *Consumer", "struct _ETX_EVENT_TYPE *TrackedEventType"]
+
+[[export]]
+ordinal = 0x32E
+name = "EtxConsumerEnableEventType"
+returns = "NTSTATUS"
+params = ["struct _ETX_CONSUMER *Consumer", "struct _ETX_EVENT_TYPE *TrackedEventType"]
+
+[[export]]
+ordinal = 0x32F
+name = "EtxConsumerProcessLogs"
+returns = "NTSTATUS"
+params = [
+    "struct _ETX_CONSUMER *Consumer",
+    "long (*Callback)(void *, struct _ETX_EVENT_TYPE *, const struct _ETX_COMPONENT_ID *, unsigned long, union _LARGE_INTEGER, unsigned long, unsigned long, struct _ETX_EVENT_DESCRIPTOR *, void *, unsigned long)",
+    "PVOID Context",
+    "PVOID Reserved",
+]
+
+[[export]]
+ordinal = 0x330
+name = "EtxConsumerRegister"
+returns = "NTSTATUS"
+params = ["ULONG Flags", "ULONG ConsumerSize", "PKEVENT Event", "struct _ETX_CONSUMER *Consumer"]
+
+[[export]]
+ordinal = 0x331
+name = "EtxConsumerUnregister"
+returns = "NTSTATUS"
+params = ["struct _ETX_CONSUMER *Consumer"]
+
+[[export]]
+ordinal = 0x332
+name = "EtxProducerLog"
+returns = "NTSTATUS"
+params = [
+    "struct _ETX_PRODUCER *Producer",
+    "ULONG EventIndex",
+    "ULONGLONG Keyword",
+    "ULONG DataSize",
+]
+variadic = true
+# The SysV caller passes the variadic arguments after the 64-bit Keyword in
+# registers and stack words that the ppc32 thunk cannot move without their
+# types, so only powerpc64 code calls it.
+ppc64_only = true
+
+[[export]]
+ordinal = 0x333
+name = "EtxProducerLogV"
+
+[[export]]
+ordinal = 0x334
+name = "EtxProducerRegister"
+returns = "NTSTATUS"
+params = [
+    "const struct _ETX_COMPONENT_ID *ComponentId",
+    "struct _ETX_EVENT_DESCRIPTOR *EventDescriptors",
+    "ULONG EventDescriptorCount",
+    "ULONG Flags",
+    "ULONG ProducerSize",
+    "struct _ETX_PRODUCER *Producer",
+]
+
+[[export]]
+ordinal = 0x335
+name = "EtxProducerUnregister"
+returns = "NTSTATUS"
+params = ["struct _ETX_PRODUCER *Producer"]
+
+[[export]]
+ordinal = 0x336
+name = "EtxConsumerFlushBuffers"
+returns = "NTSTATUS"
+params = ["struct _ETX_CONSUMER *Consumer", "PVOID Reserved"]
+
+[[export]]
+ordinal = 0x337
+name = "EtxProducerLogXwpp"
+returns = "NTSTATUS"
+params = [
+    "struct _ETX_PRODUCER *Producer",
+    "ULONG MessageId",
+    "ULONGLONG Keyword",
+    "ULONG DataSize",
+]
+variadic = true
+# As EtxProducerLog.
+ppc64_only = true
+
+[[export]]
+ordinal = 0x338
+name = "EtxProducerLogXwppV"
+
+[[export]]
+ordinal = 0x339
+name = "UsbdEnableDisableRootHubPort"
+returns = "NTSTATUS"
+params = ["ULONG HostController", "ULONG Port", "unsigned long Enable"]
+
+[[export]]
+ordinal = 0x33A
+name = "EtxBufferRegister"
+returns = "VOID"
+params = ["PVOID Base", "ULONG Size", "KPROCESS_TYPE ProcessType"]
+
+[[export]]
+ordinal = 0x33B
+name = "EtxBufferUnregister"
+returns = "VOID"
+params = ["PVOID Base", "ULONG Size", "KPROCESS_TYPE ProcessType"]
+
+[[export]]
+ordinal = 0x33C
+name = "DumpRegisterDedicatedDataBlock"
+returns = "VOID"
+params = ["ULONG Index", "ULONGLONG Address", "ULONG Size"]
+
+[[export]]
+ordinal = 0x33D
+name = "XeKeysDvdAuthExSave"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x33E
+name = "XeKeysDvdAuthExInstall"
+returns = "NTSTATUS"
+params = ["PVOID Data1", "PVOID Data2"]
+
+[[export]]
+ordinal = 0x33F
+name = "XexShimDisable"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x340
+name = "XexShimEnable"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x341
+name = "XexShimEntryDisable"
+returns = "NTSTATUS"
+params = ["ULONG ShimId"]
+
+[[export]]
+ordinal = 0x342
+name = "XexShimEntryEnable"
+returns = "NTSTATUS"
+params = ["ULONG ShimId"]
+
+[[export]]
+ordinal = 0x343
+name = "XexShimEntryRegister"
+returns = "NTSTATUS"
+params = ["ULONG ShimId", "ULONG Ordinal", "ULONG Replacement"]
+
+[[export]]
+ordinal = 0x344
+name = "XexShimLock"
+returns = "NTSTATUS"
+params = []
+
+[[export]]
+ordinal = 0x345
+name = "XboxKrnlVersion4Digit"
+variable = "const XBOX_KRNL_VERSION"
+
+[[export]]
+ordinal = 0x346
+name = "XeKeysObfuscateEx"
+returns = "NTSTATUS"
+params = ["BOOL Roamable", "PVOID Input", "ULONG InputSize", "PVOID Output", "PVOID Header"]
+
+[[export]]
+ordinal = 0x347
+name = "XeKeysUnObfuscateEx"
+returns = "NTSTATUS"
+params = ["BOOL Roamable", "PVOID Input", "ULONG InputSize", "PVOID Output", "PVOID Header"]
+
+[[export]]
+ordinal = 0x348
+name = "XexTitleHash"
+returns = "NTSTATUS"
+params = ["PCBYTE Key", "ULONG KeySize", "PBYTE Digest", "ULONG DigestSize"]
+
+[[export]]
+ordinal = 0x349
+name = "XexTitleHashClose"
+returns = "NTSTATUS"
+params = ["PVOID Handle", "PBYTE Digest", "ULONG DigestSize"]
+
+[[export]]
+ordinal = 0x34A
+name = "XexTitleHashContinue"
+returns = "NTSTATUS"
+params = ["PVOID Handle"]
+
+[[export]]
+ordinal = 0x34B
+name = "XexTitleHashOpen"
+returns = "NTSTATUS"
+params = ["PVOID Reserved", "ULONG ChunkSize", "PCBYTE Key", "ULONG KeySize", "PVOID *Handle"]
+
+[[export]]
+ordinal = 0x34C
+name = "XAudioGetRenderDriverTic"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x34D
+name = "XAudioEnableDucker"
+returns = "VOID"
+params = ["BOOL Enable"]
+
+[[export]]
+ordinal = 0x34E
+name = "XAudioSetDuckerLevel"
+returns = "VOID"
+params = ["FLOAT Level"]
+
+[[export]]
+ordinal = 0x34F
+name = "XAudioIsDuckerEnabled"
+returns = "BOOL"
+params = []
+
+[[export]]
+ordinal = 0x350
+name = "XAudioGetDuckerLevel"
+returns = "FLOAT"
+params = []
+
+[[export]]
+ordinal = 0x351
+name = "XAudioGetDuckerThreshold"
+returns = "FLOAT"
+params = []
+
+[[export]]
+ordinal = 0x352
+name = "XAudioSetDuckerThreshold"
+returns = "VOID"
+params = ["FLOAT Threshold"]
+
+[[export]]
+ordinal = 0x353
+name = "XAudioGetDuckerAttackTime"
+returns = "FLOAT"
+params = []
+
+[[export]]
+ordinal = 0x354
+name = "XAudioSetDuckerAttackTime"
+returns = "VOID"
+params = ["FLOAT AttackTime"]
+
+[[export]]
+ordinal = 0x355
+name = "XAudioGetDuckerReleaseTime"
+returns = "FLOAT"
+params = []
+
+[[export]]
+ordinal = 0x356
+name = "XAudioSetDuckerReleaseTime"
+returns = "VOID"
+params = ["FLOAT ReleaseTime"]
+
+[[export]]
+ordinal = 0x357
+name = "XAudioGetDuckerHoldTime"
+returns = "FLOAT"
+params = []
+
+[[export]]
+ordinal = 0x358
+name = "XAudioSetDuckerHoldTime"
+returns = "VOID"
+params = ["FLOAT HoldTime"]
+
+[[export]]
+ordinal = 0x359
+name = "DevAuthShouldAlwaysEnforce"
+returns = "BOOL"
+params = []
+
+[[export]]
+ordinal = 0x35A
+name = "XAudioGetUnderrunCount"
+returns = "ULONG"
+params = ["PULONG I2SUnderruns", "PULONG SpdifUnderruns", "PULONG SoftwareUnderruns"]
+
+[[export]]
+ordinal = 0x35B
+name = "DrvSetAudioLatencyCallback"
+returns = "NTSTATUS"
+params = ["long (*Callback)(unsigned char)"]
+
+[[export]]
+ordinal = 0x35C
+name = "XVoicedIsActiveProcess"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x35D
+name = "KeExecuteOnProtectedStack"
+returns = "VOID"
+params = ["void (*Routine)(void *)", "PVOID Context"]
+
+[[export]]
+ordinal = 0x35E
+name = "XeKeysVerifyPIRSSignature"
+returns = "BOOL"
+params = ["PCBYTE Salt", "PCBYTE Hash", "PCBYTE Signature"]
+
+[[export]]
+ordinal = 0x35F
+name = "XeCryptAesCtr"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_AES_STATE *pAesState",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbCounter",
+]
+
+[[export]]
+ordinal = 0x360
+name = "XeCryptAesCbcMac"
+returns = "VOID"
+params = ["PCBYTE pbKey", "PCBYTE pbInp", "DWORD cbInp", "PBYTE pbOut"]
+
+[[export]]
+ordinal = 0x361
+name = "XeCryptAesDmMac"
+returns = "VOID"
+params = ["PCBYTE pbIv", "PCBYTE pbInp", "DWORD cbInp", "PBYTE pbOut"]
+
+[[export]]
+ordinal = 0x362
+name = "EmaExecute"
+returns = "NTSTATUS"
+params = ["PVOID Context"]
+
+[[export]]
+ordinal = 0x363
+name = "XeKeysGetTruncatedSecondaryConsoleId"
+returns = "NTSTATUS"
+params = ["PQWORD SecondaryConsoleId"]
+
+[[export]]
+ordinal = 0x364
+name = "ExFreeDebugPool"
+
+[[export]]
+ordinal = 0x365
+name = "VdQueryVideoCapabilities"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x366
+name = "UsbdGetDeviceRootPortType"
+returns = "ULONG"
+params = ["struct _USBD_DEVICE_NODE *Device"]
+
+[[export]]
+ordinal = 0x367
+name = "VdGet3dVideoFormat"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x368
+name = "VdGetWSS2Data"
+returns = "unsigned long"
+params = ["PULONG Data0", "PULONG Data1", "PULONG Data2", "PULONG Data3", "PULONG Data4"]
+
+[[export]]
+ordinal = 0x369
+name = "VdSet3dVideoFormat"
+returns = "ULONG"
+params = ["ULONG Format"]
+
+[[export]]
+ordinal = 0x36A
+name = "VdSetWSS2Data"
+returns = "unsigned long"
+params = ["ULONG Data0", "ULONG Data1", "ULONG Data2", "ULONG Data3", "ULONG Data4"]
+
+[[export]]
+ordinal = 0x36B
+name = "XexReserveCodeBuffer"
+
+[[export]]
+ordinal = 0x36C
+name = "XexCommitCodeBuffer"
+
+[[export]]
+ordinal = 0x36D
+name = "RtlSetVectoredExceptionHandler"
+returns = "VOID"
+params = ["long (*Handler)(struct _EXCEPTION_POINTERS *)"]
+
+[[export]]
+ordinal = 0x36E
+name = "RtlClearVectoredExceptionHandler"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x36F
+name = "XAudioSetProcessFrameCallback"
+returns = "VOID"
+params = ["void (*Callback)(void *, unsigned long)"]
+
+[[export]]
+ordinal = 0x370
+name = "UsbdGetRootHubDeviceNode"
+returns = "struct _USBD_DEVICE_NODE *"
+params = ["ULONG HostController"]
+
+[[export]]
+ordinal = 0x371
+name = "UsbdGetPortDeviceNode"
+returns = "struct _USBD_DEVICE_NODE *"
+params = ["struct _USBD_DEVICE_NODE *Hub", "ULONG Port"]
+
+[[export]]
+ordinal = 0x372
+name = "UsbdGetNatalHub"
+returns = "struct _USBD_DEVICE_NODE *"
+params = []
+
+[[export]]
+ordinal = 0x373
+name = "UsbdGetNatalHardwareVersion"
+returns = "ULONG"
+params = []
+
+[[export]]
+ordinal = 0x374
+name = "UsbdNatalHubRegisterNotificationCallback"
+returns = "VOID"
+params = ["void (*Callback)(long, unsigned long)"]
+
+[[export]]
+ordinal = 0x375
+name = "KeCallAndBlockOnDpcRoutine"
+returns = "VOID"
+params = [
+    "PKDEFERRED_ROUTINE Routine",
+    "PVOID DeferredContext",
+    "ULONG Processor",
+    "PVOID SystemArgument1",
+    "PVOID SystemArgument2",
+]
+
+[[export]]
+ordinal = 0x376
+name = "KeCallAndWaitForDpcRoutine"
+returns = "NTSTATUS"
+params = [
+    "PKDEFERRED_ROUTINE Routine",
+    "PVOID DeferredContext",
+    "ULONG Processor",
+    "PVOID SystemArgument1",
+    "PVOID SystemArgument2",
+]
+
+[[export]]
+ordinal = 0x377
+name = "TidDeviceRequest"
+returns = "NTSTATUS"
+params = ["struct _TID_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x378
+name = "DmPrintData"
+returns = "VOID"
+params = [
+    "ULONG PrintToDebugger",
+    "ULONG Category",
+    "PCSZ File",
+    "LONG FileLength",
+    "LONG Line",
+    "PCSZ Format",
+]
+variadic = true
+
+[[export]]
+ordinal = 0x379
+name = "VdSetStudioRGBMode"
+doc = "Exported under the C++ name ?VdSetStudioRGBMode@@YAXXZ."
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x37A
+name = "UsbdTitleDriverResetAllUnrecognizedPorts"
+returns = "VOID"
+params = ["struct _USBD_TITLE_DRIVER_RESET_CONTEXT *Context"]
+
+[[export]]
+ordinal = 0x37B
+name = "UsbdTitleDriverSetUnrecognizedPort"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "BOOL Unrecognized"]
+
+[[export]]
+ordinal = 0x37C
+name = "UsbdResetEndpoint"
+returns = "VOID"
+params = ["struct _USBD_DEVICE_NODE *Device", "struct _USBD_ENDPOINT *Endpoint"]
+
+[[export]]
+ordinal = 0x37D
+name = "UsbdSetTimer"
+returns = "VOID"
+params = ["struct _USBD_TIMER *Timer", "ULONG Milliseconds"]
+
+[[export]]
+ordinal = 0x37E
+name = "UsbdCancelTimer"
+returns = "unsigned long"
+params = ["struct _USBD_TIMER *Timer"]
+
+[[export]]
+ordinal = 0x37F
+name = "UsbdQueueIsochTransfer"
+returns = "VOID"
+params = [
+    "struct _USBD_DEVICE_NODE *Device",
+    "struct _USBD_ISOCH_TRANSFER *Request",
+    "PUSHORT FrameLength",
+]
+
+[[export]]
+ordinal = 0x380
+name = "KeSetPageRelocationCallback"
+returns = "VOID"
+params = ["void (*Callback)(void *, unsigned long, unsigned int, long *)"]
+
+[[export]]
+ordinal = 0x381
+name = "XexRegisterUsermodeModule"
+
+[[export]]
+ordinal = 0x382
+name = "SerenityDongleRequest"
+returns = "NTSTATUS"
+params = ["struct _SERENITY_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x383
+name = "TitleDeviceAuthRequest"
+returns = "NTSTATUS"
+params = ["struct _TITLE_DEVICE_AUTH_REQUEST *Request"]
+
+[[export]]
+ordinal = 0x384
+name = "KeRegisterSwapNotification"
+
+[[export]]
+ordinal = 0x385
+name = "XInputdGetFailedConnectionOrBind"
+returns = "NTSTATUS"
+params = ["PULONG Mask"]
+
+[[export]]
+ordinal = 0x386
+name = "XInputdSetFailedConnectionOrBindCallback"
+returns = "NTSTATUS"
+params = ["void (*Callback)(unsigned long)"]
+
+[[export]]
+ordinal = 0x388
+name = "XInputdSetMinMaxAuthDelay"
+returns = "VOID"
+params = ["ULONGLONG MinimumDelay", "ULONGLONG MaximumDelay"]
+
+[[export]]
+ordinal = 0x389
+name = "VgcHandler_SetHandlers"
+returns = "NTSTATUS"
+params = ["ULONG Index", "const struct _VGC_HANDLERS *Handlers"]
+
+[[export]]
+ordinal = 0x38A
+name = "VvcHandlerCancelTransfers"
+returns = "VOID"
+params = ["struct _XVOICE_EXTENSION *Extension", "ULONG Index", "struct XVOICE_OBJECT *Owner"]
+
+[[export]]
+ordinal = 0x38B
+name = "VvcHandlerRetrieveVoiceExtension"
+returns = "struct _XVOICE_EXTENSION *"
+params = ["ULONG Index"]
+
+[[export]]
+ordinal = 0x38D
+name = "MmResetLowestAvailablePages"
+
+[[export]]
+ordinal = 0x394
+name = "VeSetHandlers"
+returns = "NTSTATUS"
+params = ["struct _XAUDIO_FRAME_TAP *Tap"]
+
+[[export]]
+ordinal = 0x395
+name = "HalConfigureVeDevice"
+returns = "VOID"
+params = []
+
+[[export]]
+ordinal = 0x396
+name = "XeCryptSha224Init"
+returns = "VOID"
+params = ["struct _XECRYPT_SHA256_STATE *pShaState"]
+
+[[export]]
+ordinal = 0x397
+name = "XeCryptAesCreateKeySchedule"
+returns = "VOID"
+params = ["PCBYTE pbKey", "DWORD cbKey", "struct _XECRYPT_AES_KEY_SCHEDULE *pAesState"]
+
+[[export]]
+ordinal = 0x398
+name = "XeCryptAesEncryptOne"
+returns = "VOID"
+params = ["const struct _XECRYPT_AES_KEY_SCHEDULE *pAesState", "PCBYTE pbInp", "PBYTE pbOut"]
+
+[[export]]
+ordinal = 0x399
+name = "XeCryptAesDecryptOne"
+returns = "VOID"
+params = ["const struct _XECRYPT_AES_KEY_SCHEDULE *pAesState", "PCBYTE pbInp", "PBYTE pbOut"]
+
+[[export]]
+ordinal = 0x39A
+name = "XeCryptAesCbcEncrypt"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_AES_KEY_SCHEDULE *pAesState",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbFeed",
+]
+
+[[export]]
+ordinal = 0x39B
+name = "XeCryptAesCbcDecrypt"
+returns = "VOID"
+params = [
+    "const struct _XECRYPT_AES_KEY_SCHEDULE *pAesState",
+    "PCBYTE pbInp",
+    "DWORD cbInp",
+    "PBYTE pbOut",
+    "PBYTE pbFeed",
+]
+
+[[export]]
+ordinal = 0x39C
+name = "XeCryptAesGcmInitialize"
+returns = "LONG"
+params = [
+    "PCBYTE pbKey",
+    "DWORD cbKey",
+    "unsigned int Direction",
+    "struct _XECRYPT_AESGCM_STATE *pGcmState",
+]
+
+[[export]]
+ordinal = 0x39D
+name = "XeCryptAesGcmUpdate"
+returns = "LONG"
+params = [
+    "struct _XECRYPT_AESGCM_STATE *pGcmState",
+    "unsigned int Stage",
+    "PCBYTE pbInp",
+    "QWORD cbInp",
+    "PBYTE pbOut",
+]
+
+[[export]]
+ordinal = 0x39E
+name = "XeCryptAesGcmFinalize"
+returns = "LONG"
+params = ["struct _XECRYPT_AESGCM_STATE *pGcmState", "PBYTE pbTag", "DWORD cbTag"]
+
+[[export]]
+ordinal = 0x39F
+name = "XeCryptEccGetCurveParameters"
+returns = "DWORD"
+params = ["LONG iCurve", "const unsigned long **ppdwCurve"]
+
+[[export]]
+ordinal = 0x3A0
+name = "XeCryptEccEcdhGenerateKeypair"
+returns = "DWORD"
+params = [
+    "const unsigned long *pdwCurve",
+    "PCBYTE pbPrivateKey",
+    "DWORD cbPrivateKey",
+    "PBYTE pbPublicKey",
+    "DWORD cbPublicKey",
+]
+
+[[export]]
+ordinal = 0x3A1
+name = "XeCryptEccEcdhExponentiate"
+returns = "DWORD"
+params = [
+    "const unsigned long *pdwCurve",
+    "PCBYTE pbExponent",
+    "DWORD cbExponent",
+    "PCBYTE pbBase",
+    "DWORD cbBase",
+    "PBYTE pbResult",
+    "DWORD cbResult",
+]
+
+[[export]]
+ordinal = 0x3A2
+name = "XeCryptEccEcdsaGenerateSignature"
+returns = "DWORD"
+params = [
+    "const unsigned long *pdwCurve",
+    "PCBYTE pbHash",
+    "DWORD cbHash",
+    "PCBYTE pbPrivateKey",
+    "DWORD cbPrivateKey",
+    "PBYTE pbR",
+    "DWORD cbR",
+    "PBYTE pbS",
+    "DWORD cbS",
+]
+
+[[export]]
+ordinal = 0x3A3
+name = "XeCryptEccEcdsaVerifySignature"
+returns = "DWORD"
+params = [
+    "const unsigned long *pdwCurve",
+    "PCBYTE pbHash",
+    "DWORD cbHash",
+    "PCBYTE pbPublicKey",
+    "DWORD cbPublicKey",
+    "PCBYTE pbR",
+    "DWORD cbR",
+    "PCBYTE pbS",
+    "DWORD cbS",
+    "PBOOL pfValid",
+]

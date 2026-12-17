@@ -66,19 +66,12 @@ pub fn manifest_export_table(
     sections: &[pe::Section],
     base: u32,
 ) -> Result<Option<Vec<u8>>> {
-    let Some(ExportSettings {
-        library,
-        min_version,
-    }) = &manifest.exports
-    else {
+    let Some(ExportSettings { library, min_version }) = &manifest.exports else {
         if exports.is_empty() {
             return Ok(None);
         }
 
-        return Err(XexLinkError::ExportsWithoutTable {
-            count: exports.len(),
-        }
-        .into_report());
+        return Err(XexLinkError::ExportsWithoutTable { count: exports.len() }.into_report());
     };
 
     // The table stores the image base as its upper half only.
@@ -87,18 +80,13 @@ pub fn manifest_export_table(
     }
 
     if u32::from(manifest.version) < u32::from(*min_version) {
-        return Err(XexLinkError::ExportVersionBelowMinimum {
-            version: manifest.version,
-            minimum: *min_version,
-        }
-        .into_report());
+        return Err(
+            XexLinkError::ExportVersionBelowMinimum { version: manifest.version, minimum: *min_version }.into_report()
+        );
     }
 
-    let identity = ExportIdentity {
-        module_id: library.table_id(),
-        version: manifest.version,
-        min_version: *min_version,
-    };
+    let identity =
+        ExportIdentity { module_id: library.table_id(), version: manifest.version, min_version: *min_version };
 
     Ok(Some(build_export_table(exports, sections, base, identity)?))
 }
@@ -118,11 +106,8 @@ fn build_export_table(
     // Leading words of the stock xbdm.xex export table.
     const EXPORT_TABLE_MAGIC: [u32; 3] = [0x4800_0000, 0x0048_5645, 0x4800_0000];
 
-    let slot_count = exports
-        .iter()
-        .map(|export| export.ordinal)
-        .max()
-        .map_or(0, |last| last - FIRST_EXPORT_ORDINAL + 1);
+    let slot_count =
+        exports.iter().map(|export| export.ordinal).max().map_or(0, |last| last - FIRST_EXPORT_ORDINAL + 1);
     let mut offsets: Vec<Option<u32>> = vec![None; usize::from(slot_count)];
     for export in exports {
         let in_image = sections.iter().any(|section| {
@@ -130,19 +115,12 @@ fn build_export_table(
             export.va >= start && export.va < start + section.virtual_size
         });
         if !in_image {
-            return Err(XexLinkError::BadExportAddress {
-                ordinal: export.ordinal,
-                va: export.va,
-            }
-            .into_report());
+            return Err(XexLinkError::BadExportAddress { ordinal: export.ordinal, va: export.va }.into_report());
         }
 
         let slot = &mut offsets[usize::from(export.ordinal - FIRST_EXPORT_ORDINAL)];
         if slot.is_some() {
-            return Err(XexLinkError::DuplicateExport {
-                ordinal: export.ordinal,
-            }
-            .into_report());
+            return Err(XexLinkError::DuplicateExport { ordinal: export.ordinal }.into_report());
         }
 
         *slot = Some(export.va - base);
@@ -195,12 +173,7 @@ mod tests {
     fn xbdm_identity() -> ExportIdentity {
         ExportIdentity {
             module_id: 0xeceb_8109,
-            version: Version {
-                major: 2,
-                minor: 0,
-                build: 21256,
-                revision: 0,
-            },
+            version: Version { major: 2, minor: 0, build: 21256, revision: 0 },
             min_version: DEFAULT_IMPORT_MIN_VERSION,
         }
     }
@@ -210,32 +183,15 @@ mod tests {
         let base = 0x91f0_0000;
         // Stock ordinals 1, 2, 4, 5 (4 and 5 share an address); 3 left unused.
         let exports = [
-            Export {
-                ordinal: 2,
-                va: 0x91f3_30d0,
-            },
-            Export {
-                ordinal: 1,
-                va: 0x91f3_30e0,
-            },
-            Export {
-                ordinal: 4,
-                va: 0x91f3_3b58,
-            },
-            Export {
-                ordinal: 5,
-                va: 0x91f3_3b58,
-            },
+            Export { ordinal: 2, va: 0x91f3_30d0 },
+            Export { ordinal: 1, va: 0x91f3_30e0 },
+            Export { ordinal: 4, va: 0x91f3_3b58 },
+            Export { ordinal: 5, va: 0x91f3_3b58 },
         ];
 
         let table = build_export_table(&exports, &[text_section()], base, xbdm_identity()).unwrap();
 
-        let words: Vec<u32> = table
-            .as_chunks::<4>()
-            .0
-            .iter()
-            .map(|word| u32::from_be_bytes(*word))
-            .collect();
+        let words: Vec<u32> = table.as_chunks::<4>().0.iter().map(|word| u32::from_be_bytes(*word)).collect();
         assert_eq!(
             words,
             [
@@ -262,69 +218,31 @@ mod tests {
     #[test]
     fn export_table_rejects_duplicate_ordinals_and_foreign_addresses() {
         let base = 0x91f0_0000;
-        let duplicate = [
-            Export {
-                ordinal: 7,
-                va: 0x91f1_0000,
-            },
-            Export {
-                ordinal: 7,
-                va: 0x91f1_0010,
-            },
-        ];
-        let error =
-            build_export_table(&duplicate, &[text_section()], base, xbdm_identity()).unwrap_err();
-        assert!(matches!(
-            error.current_context(),
-            XexLinkError::DuplicateExport { ordinal: 7 }
-        ));
+        let duplicate = [Export { ordinal: 7, va: 0x91f1_0000 }, Export { ordinal: 7, va: 0x91f1_0010 }];
+        let error = build_export_table(&duplicate, &[text_section()], base, xbdm_identity()).unwrap_err();
+        assert!(matches!(error.current_context(), XexLinkError::DuplicateExport { ordinal: 7 }));
 
-        let outside = [Export {
-            ordinal: 1,
-            va: 0x91fa_0000,
-        }];
-        let error =
-            build_export_table(&outside, &[text_section()], base, xbdm_identity()).unwrap_err();
-        assert!(matches!(
-            error.current_context(),
-            XexLinkError::BadExportAddress {
-                ordinal: 1,
-                va: 0x91fa_0000
-            }
-        ));
+        let outside = [Export { ordinal: 1, va: 0x91fa_0000 }];
+        let error = build_export_table(&outside, &[text_section()], base, xbdm_identity()).unwrap_err();
+        assert!(matches!(error.current_context(), XexLinkError::BadExportAddress { ordinal: 1, va: 0x91fa_0000 }));
     }
 
     #[test]
     fn export_table_records_a_custom_id_or_zero() {
         let base = 0x91f0_0000;
-        let exports = [Export {
-            ordinal: 1,
-            va: 0x91f1_0000,
-        }];
+        let exports = [Export { ordinal: 1, va: 0x91f1_0000 }];
         let id_words = |library: ExportLibrary| {
             let manifest = Manifest {
                 version: DEFAULT_IMPORT_MIN_VERSION,
-                exports: Some(ExportSettings {
-                    library,
-                    min_version: DEFAULT_IMPORT_MIN_VERSION,
-                }),
+                exports: Some(ExportSettings { library, min_version: DEFAULT_IMPORT_MIN_VERSION }),
                 ..Manifest::default()
             };
-            let table = manifest_export_table(&manifest, &exports, &[text_section()], base)
-                .unwrap()
-                .unwrap();
-            let word = |index: usize| {
-                u32::from_be_bytes(table[index * 4..index * 4 + 4].try_into().unwrap())
-            };
+            let table = manifest_export_table(&manifest, &exports, &[text_section()], base).unwrap().unwrap();
+            let word = |index: usize| u32::from_be_bytes(table[index * 4..index * 4 + 4].try_into().unwrap());
             [word(3), word(4)]
         };
 
-        assert_eq!(
-            id_words(ExportLibrary::Custom {
-                library_id: 0x1234_5678
-            }),
-            [0x1234, 0x5678]
-        );
+        assert_eq!(id_words(ExportLibrary::Custom { library_id: 0x1234_5678 }), [0x1234, 0x5678]);
         assert_eq!(id_words(ExportLibrary::Unidentified), [0, 0]);
     }
 }

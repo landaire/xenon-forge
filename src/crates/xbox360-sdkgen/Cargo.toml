@@ -1,0 +1,16 @@
+[package]
+name = "xbox360-sdkgen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Generate the C headers, import thunks and Rust declarations of Xbox 360 imports from API descriptions"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+toml = { version = "1.1", default-features = false, features = ["std", "serde", "parse"] }
+
+[dev-dependencies]
+insta = "1.47"

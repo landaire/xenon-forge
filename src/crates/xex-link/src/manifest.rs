@@ -30,18 +30,8 @@ pub use self::error::ManifestError;
 pub use self::error::ManifestWarning;
 
 pub const DEFAULT_LOAD_ADDRESS: VirtualAddress = VirtualAddress(0x8200_0000);
-pub const DEFAULT_IMPORT_VERSION: Version = Version {
-    major: 2,
-    minor: 0,
-    build: 21173,
-    revision: 0,
-};
-pub const DEFAULT_IMPORT_MIN_VERSION: Version = Version {
-    major: 2,
-    minor: 0,
-    build: 1861,
-    revision: 0,
-};
+pub const DEFAULT_IMPORT_VERSION: Version = Version { major: 2, minor: 0, build: 21173, revision: 0 };
+pub const DEFAULT_IMPORT_MIN_VERSION: Version = Version { major: 2, minor: 0, build: 1861, revision: 0 };
 /// TLS slots of a title without `tls_slots`, the XDK default. Without a
 /// TLS_INFO header the kernel gives a title no slots, and std aborts.
 pub const DEFAULT_TITLE_TLS_SLOTS: u32 = 64;
@@ -118,10 +108,7 @@ impl Default for Manifest {
             bounding_path: None,
             compress: false,
             encryption_target: None,
-            imports: ImportVersions {
-                version: DEFAULT_IMPORT_VERSION,
-                min_version: DEFAULT_IMPORT_MIN_VERSION,
-            },
+            imports: ImportVersions { version: DEFAULT_IMPORT_VERSION, min_version: DEFAULT_IMPORT_MIN_VERSION },
             exports: None,
             tls_slots: Some(DEFAULT_TITLE_TLS_SLOTS),
         }
@@ -133,10 +120,7 @@ impl Manifest {
     /// Settings the loader is known to refuse are kept and reported as
     /// warnings.
     pub fn parse(path: &Path, text: &str) -> Result<(Self, Vec<ManifestWarning>), ManifestError> {
-        let fail = |kind| ManifestError {
-            path: path.to_path_buf(),
-            kind,
-        };
+        let fail = |kind| ManifestError { path: path.to_path_buf(), kind };
 
         let raw: RawManifest = toml::from_str(text).map_err(|error| {
             fail(ManifestErrorKind::Parse {
@@ -174,11 +158,8 @@ impl RawManifest {
         let defaults = Manifest::default();
         let mut warnings = Vec::new();
 
-        let image_flags_location = self
-            .image_flags
-            .as_ref()
-            .and_then(|names| names.first())
-            .map(|name| Location::at(text, name.span().start));
+        let image_flags_location =
+            self.image_flags.as_ref().and_then(|names| names.first()).map(|name| Location::at(text, name.span().start));
         let mut image_flags: ImageFlags = match self.image_flags {
             Some(names) => flags(text, ManifestKey::ImageFlags, names)?,
             None => defaults.image_flags,
@@ -189,10 +170,7 @@ impl RawManifest {
         };
 
         let (load_address, location) = match self.load_address {
-            Some(address) => (
-                address.get_ref().0,
-                Some(Location::at(text, address.span().start)),
-            ),
+            Some(address) => (address.get_ref().0, Some(Location::at(text, address.span().start))),
             None => (defaults.load_address.0, None),
         };
 
@@ -203,29 +181,19 @@ impl RawManifest {
                 let page = *page_size.get_ref();
                 let page_location = Location::at(text, page_size.span().start);
                 if page != SMALL_PAGE && page != LARGE_PAGE {
-                    return Err(ManifestErrorKind::InvalidPageSize {
-                        page_size: page,
-                        location: page_location,
-                    });
+                    return Err(ManifestErrorKind::InvalidPageSize { page_size: page, location: page_location });
                 }
                 if page == LARGE_PAGE && image_flags.contains(ImageFlags::SMALL_PAGES) {
-                    return Err(ManifestErrorKind::ConflictingPageSize {
-                        location: page_location,
-                    });
+                    return Err(ManifestErrorKind::ConflictingPageSize { location: page_location });
                 }
                 Some((page, Some(page_location)))
             }
-            None if image_flags.contains(ImageFlags::SMALL_PAGES) => {
-                Some((SMALL_PAGE, image_flags_location))
-            }
+            None if image_flags.contains(ImageFlags::SMALL_PAGES) => Some((SMALL_PAGE, image_flags_location)),
             None => None,
         };
         let required = image_page_size(load_address);
         if required.is_none() {
-            warnings.push(ManifestWarning::LoadAddressOutsideImages {
-                address: load_address,
-                location,
-            });
+            warnings.push(ManifestWarning::LoadAddressOutsideImages { address: load_address, location });
         }
         let page = match (requested, required) {
             (Some((page, page_location)), Some(required)) if page != required => {
@@ -243,34 +211,23 @@ impl RawManifest {
         };
         image_flags.set(ImageFlags::SMALL_PAGES, page == SMALL_PAGE);
         if load_address % page != 0 {
-            return Err(ManifestErrorKind::UnalignedLoadAddress {
-                address: load_address,
-                align: page,
-                location,
-            });
+            return Err(ManifestErrorKind::UnalignedLoadAddress { address: load_address, align: page, location });
         }
         let load_address = VirtualAddress(load_address);
 
         let bounding_path = self
             .bounding_path
             .map(|value| {
-                BoundingPath::new(value.get_ref().as_str()).map_err(|_| {
-                    ManifestErrorKind::InvalidBoundingPath {
-                        location: Location::at(text, value.span().start),
-                        value: value.into_inner(),
-                    }
+                BoundingPath::new(value.get_ref().as_str()).map_err(|_| ManifestErrorKind::InvalidBoundingPath {
+                    location: Location::at(text, value.span().start),
+                    value: value.into_inner(),
                 })
             })
             .transpose()?;
 
         let imports = match self.imports {
             Some(imports) => ImportVersions {
-                version: version(
-                    text,
-                    ManifestKey::ImportsVersion,
-                    imports.version,
-                    defaults.imports.version,
-                )?,
+                version: version(text, ManifestKey::ImportsVersion, imports.version, defaults.imports.version)?,
                 min_version: version(
                     text,
                     ManifestKey::ImportsMinVersion,
@@ -280,22 +237,14 @@ impl RawManifest {
             },
             None => defaults.imports,
         };
-        let exports = self
-            .exports
-            .map(|exports| exports.resolve(text))
-            .transpose()?;
+        let exports = self.exports.map(|exports| exports.resolve(text)).transpose()?;
 
         let manifest = Manifest {
             title_id: self.title_id.unwrap_or(defaults.title_id),
             media_id: self.media_id.unwrap_or(defaults.media_id),
             load_address,
             version: version(text, ManifestKey::Version, self.version, defaults.version)?,
-            base_version: version(
-                text,
-                ManifestKey::BaseVersion,
-                self.base_version,
-                defaults.base_version,
-            )?,
+            base_version: version(text, ManifestKey::BaseVersion, self.base_version, defaults.base_version)?,
             image_flags,
             module_flags,
             bounding_path,
@@ -311,9 +260,7 @@ impl RawManifest {
             tls_slots: match self.tls_slots {
                 Some(0) => None,
                 Some(slots) => Some(slots),
-                None => module_flags
-                    .contains(ModuleFlags::TITLE)
-                    .then_some(DEFAULT_TITLE_TLS_SLOTS),
+                None => module_flags.contains(ModuleFlags::TITLE).then_some(DEFAULT_TITLE_TLS_SLOTS),
             },
         };
         Ok((manifest, warnings))
@@ -350,31 +297,20 @@ impl RawExports {
                     location: Location::at(text, library_id.span().start),
                 });
             }
-            (Some(name), None) => ExportLibrary::System(
-                LIBRARIES
-                    .iter()
-                    .find(|module| module.name == name.get_ref())
-                    .ok_or_else(|| ManifestErrorKind::UnknownExportModule {
+            (Some(name), None) => {
+                ExportLibrary::System(LIBRARIES.iter().find(|module| module.name == name.get_ref()).ok_or_else(
+                    || ManifestErrorKind::UnknownExportModule {
                         location: Location::at(text, name.span().start),
                         name: name.get_ref().clone(),
-                    })?,
-            ),
-            (None, Some(library_id)) => ExportLibrary::Custom {
-                library_id: library_id.into_inner(),
-            },
+                    },
+                )?)
+            }
+            (None, Some(library_id)) => ExportLibrary::Custom { library_id: library_id.into_inner() },
             (None, None) => ExportLibrary::Unidentified,
         };
-        let min_version = version(
-            text,
-            ManifestKey::ExportsMinVersion,
-            self.min_version,
-            DEFAULT_IMPORT_MIN_VERSION,
-        )?;
+        let min_version = version(text, ManifestKey::ExportsMinVersion, self.min_version, DEFAULT_IMPORT_MIN_VERSION)?;
 
-        Ok(ExportSettings {
-            library,
-            min_version,
-        })
+        Ok(ExportSettings { library, min_version })
     }
 }
 
@@ -399,21 +335,14 @@ fn version(
 /// Parse a version as dotted `major.minor.build.revision`, or a packed `0xHEX`.
 fn parse_version(value: &str) -> Result<Version, VersionError> {
     if !value.contains('.') {
-        let digits = value
-            .strip_prefix("0x")
-            .or_else(|| value.strip_prefix("0X"))
-            .unwrap_or(value);
-        return u32::from_str_radix(digits, 16)
-            .map(Version::from)
-            .map_err(VersionError::Packed);
+        let digits = value.strip_prefix("0x").or_else(|| value.strip_prefix("0X")).unwrap_or(value);
+        return u32::from_str_radix(digits, 16).map(Version::from).map_err(VersionError::Packed);
     }
 
     let mut parts = [0u16; 4];
     for (index, field) in value.split('.').enumerate() {
         let part = parts.get_mut(index).ok_or(VersionError::TooManyFields)?;
-        *part = field
-            .parse::<u16>()
-            .map_err(|error| VersionError::Field { index, error })?;
+        *part = field.parse::<u16>().map_err(|error| VersionError::Field { index, error })?;
     }
 
     // Version packs as major:4, minor:4, build:16, revision:8. Reject fields
@@ -429,20 +358,11 @@ fn parse_version(value: &str) -> Result<Version, VersionError> {
         return Err(VersionError::RevisionRange);
     }
 
-    Ok(Version {
-        major,
-        minor,
-        build,
-        revision,
-    })
+    Ok(Version { major, minor, build, revision })
 }
 
 /// Union of flag names or packed `0xHEX` values.
-fn flags<F>(
-    text: &str,
-    key: ManifestKey,
-    names: Vec<Spanned<String>>,
-) -> Result<F, ManifestErrorKind>
+fn flags<F>(text: &str, key: ManifestKey, names: Vec<Spanned<String>>) -> Result<F, ManifestErrorKind>
 where
     F: Flags<Bits = u32>,
 {
@@ -451,12 +371,11 @@ where
             Some(hex) => u32::from_str_radix(hex, 16).ok().map(F::from_bits_retain),
             None => F::from_name(name.get_ref()),
         };
-        flag.map(|flag| flags.union(flag))
-            .ok_or_else(|| ManifestErrorKind::InvalidFlag {
-                key,
-                location: Location::at(text, name.span().start),
-                name: name.into_inner(),
-            })
+        flag.map(|flag| flags.union(flag)).ok_or_else(|| ManifestErrorKind::InvalidFlag {
+            key,
+            location: Location::at(text, name.span().start),
+            name: name.into_inner(),
+        })
     })
 }
 
@@ -468,9 +387,7 @@ mod tests {
         parse_with_warnings(text).map(|(manifest, _)| manifest)
     }
 
-    fn parse_with_warnings(
-        text: &str,
-    ) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
+    fn parse_with_warnings(text: &str) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
         Manifest::parse(Path::new("xex.toml"), text).map_err(|error| error.kind)
     }
 
@@ -510,39 +427,18 @@ min_version = "2.0.1861.0"
                 title_id: TitleId(0x4845_4C4F),
                 media_id: MediaId(0x1234_5678),
                 load_address: VirtualAddress(0x91F0_0000),
-                version: Version {
-                    major: 2,
-                    minor: 0,
-                    build: 21256,
-                    revision: 0
-                },
-                base_version: Version {
-                    major: 2,
-                    minor: 0,
-                    build: 0,
-                    revision: 0
-                },
+                version: Version { major: 2, minor: 0, build: 21256, revision: 0 },
+                base_version: Version { major: 2, minor: 0, build: 0, revision: 0 },
                 image_flags: ImageFlags::SMALL_PAGES | ImageFlags::from_bits_retain(0x4000_0000),
                 module_flags: ModuleFlags::TITLE | ModuleFlags::DLL,
                 bounding_path: Some(
-                    BoundingPath::new(r"\Device\Harddisk0\Partition1\DEVKIT\FlashEx\xbdm.xex")
-                        .unwrap()
+                    BoundingPath::new(r"\Device\Harddisk0\Partition1\DEVKIT\FlashEx\xbdm.xex").unwrap()
                 ),
                 compress: true,
                 encryption_target: Some(EncryptionTarget::Retail),
                 imports: ImportVersions {
-                    version: Version {
-                        major: 2,
-                        minor: 0,
-                        build: 17559,
-                        revision: 0
-                    },
-                    min_version: Version {
-                        major: 2,
-                        minor: 0,
-                        build: 1888,
-                        revision: 0
-                    },
+                    version: Version { major: 2, minor: 0, build: 17559, revision: 0 },
+                    min_version: Version { major: 2, minor: 0, build: 1888, revision: 0 },
                 },
                 exports: Some(ExportSettings {
                     library: ExportLibrary::System(&LIBRARIES[2]),
@@ -557,29 +453,16 @@ min_version = "2.0.1861.0"
     fn tls_slots_default_to_64_for_titles_only() {
         assert_eq!(parse("").unwrap().tls_slots, Some(DEFAULT_TITLE_TLS_SLOTS));
         assert_eq!(parse("module_flags = [\"DLL\"]").unwrap().tls_slots, None);
-        assert_eq!(
-            parse("module_flags = [\"DLL\"]\ntls_slots = 8")
-                .unwrap()
-                .tls_slots,
-            Some(8)
-        );
+        assert_eq!(parse("module_flags = [\"DLL\"]\ntls_slots = 8").unwrap().tls_slots, Some(8));
         assert_eq!(parse("tls_slots = 0").unwrap().tls_slots, None);
     }
 
     #[test]
     fn exports_take_a_system_module_a_custom_id_or_no_id() {
         let library = |text| parse(text).unwrap().exports.unwrap().library;
-        assert_eq!(
-            library("[exports]\nmodule = \"xam.xex\""),
-            ExportLibrary::System(&LIBRARIES[1])
-        );
+        assert_eq!(library("[exports]\nmodule = \"xam.xex\""), ExportLibrary::System(&LIBRARIES[1]));
         let custom = library("[exports]\nlibrary_id = 0x12345678");
-        assert_eq!(
-            custom,
-            ExportLibrary::Custom {
-                library_id: 0x1234_5678
-            }
-        );
+        assert_eq!(custom, ExportLibrary::Custom { library_id: 0x1234_5678 });
         assert_eq!(custom.table_id(), 0x1234_5678);
         let unidentified = library("[exports]\nmin_version = \"2.0.0.0\"");
         assert_eq!(unidentified, ExportLibrary::Unidentified);
@@ -623,35 +506,21 @@ min_version = "2.0.1861.0"
                     location: at(2, 13),
                 }],
             ),
-            (
-                "load_address = 0x91D00000\npage_size = 0x1000",
-                true,
-                vec![],
-            ),
+            ("load_address = 0x91D00000\npage_size = 0x1000", true, vec![]),
             (
                 "load_address = 0xA0000000",
                 false,
-                vec![ManifestWarning::LoadAddressOutsideImages {
-                    address: 0xA000_0000,
-                    location: at(1, 16),
-                }],
+                vec![ManifestWarning::LoadAddressOutsideImages { address: 0xA000_0000, location: at(1, 16) }],
             ),
             (
                 "load_address = 0x10001000\npage_size = 0x1000",
                 true,
-                vec![ManifestWarning::LoadAddressOutsideImages {
-                    address: 0x1000_1000,
-                    location: at(1, 16),
-                }],
+                vec![ManifestWarning::LoadAddressOutsideImages { address: 0x1000_1000, location: at(1, 16) }],
             ),
         ];
         for (text, small, expected) in cases {
             let (manifest, warnings) = parse_with_warnings(text).unwrap();
-            assert_eq!(
-                manifest.image_flags.contains(ImageFlags::SMALL_PAGES),
-                small,
-                "{text}"
-            );
+            assert_eq!(manifest.image_flags.contains(ImageFlags::SMALL_PAGES), small, "{text}");
             assert_eq!(warnings, expected, "{text}");
         }
     }
@@ -676,18 +545,10 @@ min_version = "2.0.1861.0"
                     location: Some(at(1, 16)),
                 },
             ),
-            (
-                "page_size = 0x2000",
-                ManifestErrorKind::InvalidPageSize {
-                    page_size: 0x2000,
-                    location: at(1, 13),
-                },
-            ),
+            ("page_size = 0x2000", ManifestErrorKind::InvalidPageSize { page_size: 0x2000, location: at(1, 13) }),
             (
                 "image_flags = [\"SMALL_PAGES\"]\npage_size = 0x10000",
-                ManifestErrorKind::ConflictingPageSize {
-                    location: at(2, 13),
-                },
+                ManifestErrorKind::ConflictingPageSize { location: at(2, 13) },
             ),
             (
                 "module_flags = [\"TITLE\", \"GAME\"]",
@@ -717,23 +578,15 @@ min_version = "2.0.1861.0"
             ),
             (
                 "[exports]\nmodule = \"xboxkrnl.xex\"",
-                ManifestErrorKind::UnknownExportModule {
-                    name: "xboxkrnl.xex".to_string(),
-                    location: at(2, 10),
-                },
+                ManifestErrorKind::UnknownExportModule { name: "xboxkrnl.xex".to_string(), location: at(2, 10) },
             ),
             (
                 "[exports]\nmodule = \"xbdm.xex\"\nlibrary_id = 0x12345678",
-                ManifestErrorKind::ConflictingExportLibrary {
-                    location: at(3, 14),
-                },
+                ManifestErrorKind::ConflictingExportLibrary { location: at(3, 14) },
             ),
             (
                 "bounding_path = \"\"",
-                ManifestErrorKind::InvalidBoundingPath {
-                    value: String::new(),
-                    location: at(1, 17),
-                },
+                ManifestErrorKind::InvalidBoundingPath { value: String::new(), location: at(1, 17) },
             ),
         ];
         for (text, expected) in cases {
@@ -745,10 +598,7 @@ min_version = "2.0.1861.0"
     fn schema_errors_report_their_location() {
         let cases = [
             ("title_id = 1\ntitle = 2", at(2, 1)),
-            (
-                "[imports]\nversion = \"2.0.0.0\"\nmax_version = \"2.0.0.0\"",
-                at(3, 1),
-            ),
+            ("[imports]\nversion = \"2.0.0.0\"\nmax_version = \"2.0.0.0\"", at(3, 1)),
             ("encrypt = \"xbox\"", at(1, 11)),
             ("title_id = 0x100000000", at(1, 12)),
             ("[exports]\nid = 0x12345678", at(2, 1)),

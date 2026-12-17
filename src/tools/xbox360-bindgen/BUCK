@@ -1,0 +1,28 @@
+load("@prelude//rust/buildscript:buildscript_platform.bzl", "transition_alias")
+
+rust_binary(
+    name = "xbox360-bindgen-impl",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_bindgen",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    # The default paths, relative to the project root.
+    env = {
+        "CARGO_MANIFEST_DIR": "src/tools/xbox360-bindgen",
+    },
+    deps = [
+        "//src/crates/xbox360-sdkgen:xbox360_sdkgen",
+        "//third-party/rust:bindgen",
+        "//third-party/rust:clang",
+        "//third-party/rust:clap",
+    ],
+)
+
+# Generates src/crates/xbox360-sys/src/ffi.rs from the headers. It loads
+# libclang at run time: LIBCLANG_PATH, or llvm-config on PATH.
+transition_alias(
+    name = "xbox360-bindgen",
+    actual = ":xbox360-bindgen-impl",
+    incoming_transition = "//platforms:host-tool-build-transition",
+    visibility = ["PUBLIC"],
+)

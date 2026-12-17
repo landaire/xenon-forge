@@ -32,31 +32,19 @@ pub fn collect_sections(elf: &object::File, base: u32) -> Result<Vec<pe::Section
         }
 
         if addr < base {
-            return Err(XexLinkError::SectionBelowBase {
-                name: sec.name().unwrap_or("?").to_string(),
-                addr,
-                base,
-            }
-            .into_report());
+            return Err(XexLinkError::SectionBelowBase { name: sec.name().unwrap_or("?").to_string(), addr, base }
+                .into_report());
         }
 
         let (characteristics, data) = match sec.kind() {
-            SectionKind::Text => (
-                pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ,
-                section_data(&sec)?,
-            ),
-            SectionKind::ReadOnlyData | SectionKind::ReadOnlyString => (
-                pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ,
-                section_data(&sec)?,
-            ),
-            SectionKind::Data => (
-                pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE,
-                section_data(&sec)?,
-            ),
-            SectionKind::UninitializedData => (
-                pe::SCN_UNINITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE,
-                Vec::new(),
-            ),
+            SectionKind::Text => (pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ, section_data(&sec)?),
+            SectionKind::ReadOnlyData | SectionKind::ReadOnlyString => {
+                (pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ, section_data(&sec)?)
+            }
+            SectionKind::Data => (pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE, section_data(&sec)?),
+            SectionKind::UninitializedData => {
+                (pe::SCN_UNINITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE, Vec::new())
+            }
             // Allocated sections of other ELF types, such as .init_array,
             // load like the section their flags describe.
             _ => {
@@ -110,12 +98,7 @@ pub fn record_section<'data>(
 
     let data = sec.data().map_err(|e| XexLinkError::Elf(e).into_report())?;
     if data.len() % record_size != 0 {
-        return Err(XexLinkError::PartialRecord {
-            name: name.to_string(),
-            size: data.len(),
-            record_size,
-        }
-        .into_report());
+        return Err(XexLinkError::PartialRecord { name: name.to_string(), size: data.len(), record_size }.into_report());
     }
 
     Ok(Some((sec.address() as u32, data)))
@@ -124,16 +107,14 @@ pub fn record_section<'data>(
 pub(crate) fn is_allocated<'data>(sec: &impl ObjectSection<'data>) -> bool {
     const SHF_ALLOC: u64 = 0x2;
 
-    matches!(sec.flags(), SectionFlags::Elf { sh_flags } if sh_flags & SHF_ALLOC != 0)
-        && sec.address() != 0
+    matches!(sec.flags(), SectionFlags::Elf { sh_flags } if sh_flags & SHF_ALLOC != 0) && sec.address() != 0
 }
 
 /// Whether `name` is `section` or one of its per-record sections
 /// (`section.*`). Linker scripts that do not merge the per-record sections
 /// leave them as separate output sections.
 pub(crate) fn is_record_section(name: &str, section: &str) -> bool {
-    name.strip_prefix(section)
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    name.strip_prefix(section).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
 }
 
 fn section_data<'data>(sec: &impl ObjectSection<'data>) -> Result<Vec<u8>> {

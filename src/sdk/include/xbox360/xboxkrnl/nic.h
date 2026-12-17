@@ -45,9 +45,6 @@ typedef struct _NIC_STATS {
 C_ASSERT(__builtin_offsetof(NIC_STATS, XmitPackets) == 0x30);
 C_ASSERT(sizeof(NIC_STATS) == 0x5C);
 
-/** Fills a network interface statistics structure for the NIC_DEVICE_* bits of DeviceMask. */
-XBOXKRNL_IMPORT(0x209) ULONG NicGetStats(ULONG DeviceMask, PNIC_STATS Stats);
-
 XBOX360_EXTERN_C_END
 
 #endif

@@ -18,5 +18,7 @@
 #include <xbox360/xboxkrnl/xaudio.h>
 #include <xbox360/xboxkrnl/nic.h>
 #include <xbox360/xboxkrnl/usb.h>
+/* The imports, generated from src/sdk/api/xboxkrnl.toml. */
+#include <xbox360/xboxkrnl/exports.h>
 
 #endif

@@ -26,21 +26,6 @@ typedef struct _XAUDIORENDERDRVCLIENT {
 
 C_ASSERT(sizeof(XAUDIORENDERDRVCLIENT) == 8);
 
-/** Registers an audio render client. The client handle is stored at Client. */
-XBOXKRNL_IMPORT(0x1F3) HRESULT XAudioRegisterRenderDriverClient(const XAUDIORENDERDRVCLIENT *ClientData, PVOID *Client);
-
-/** Removes an audio render client. */
-XBOXKRNL_IMPORT(0x1F4) HRESULT XAudioUnregisterRenderDriverClient(PVOID Client);
-
-/** Submits a frame of samples for an audio render client. */
-XBOXKRNL_IMPORT(0x1F5) HRESULT XAudioSubmitRenderDriverFrame(PVOID Client, const FLOAT *Samples);
-
-/** Returns the audio render driver thread object. */
-XBOXKRNL_IMPORT(0x1FE) struct _KTHREAD *XAudioGetRenderDriverThread(VOID);
-
-/** Sets the speaker configuration (the XConfig audio flags value). */
-XBOXKRNL_IMPORT(0x200) HRESULT XAudioSetSpeakerConfig(ULONG SpeakerConfig, ULONG Reserved);
-
 XBOX360_EXTERN_C_END
 
 #endif

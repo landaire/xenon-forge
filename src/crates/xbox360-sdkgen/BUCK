@@ -1,0 +1,56 @@
+load("@prelude//rust/buildscript:buildscript_platform.bzl", "transition_alias")
+
+_DEPS = [
+    "//third-party/rust:serde",
+    "//third-party/rust:thiserror",
+    "//third-party/rust:toml",
+]
+
+rust_library(
+    name = "xbox360_sdkgen",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_sdkgen",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = _DEPS,
+    # xbox360-bindgen generates the thunks of annotated headers with it.
+    visibility = ["//src/tools/xbox360-bindgen:"],
+)
+
+rust_test(
+    name = "xbox360_sdkgen-test",
+    srcs = glob(["src/**/*.rs", "src/snapshots/*.snap"]),
+    crate = "xbox360_sdkgen",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    # insta finds the snapshots relative to the package directory.
+    env = {
+        "CARGO_MANIFEST_DIR": ".",
+        "INSTA_WORKSPACE_ROOT": ".",
+    },
+    run_env = {
+        "CARGO_MANIFEST_DIR": "src/crates/xbox360-sdkgen",
+    },
+    deps = _DEPS + ["//third-party/rust:insta"],
+)
+
+rust_binary(
+    name = "xbox360-sdkgen-impl",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_sdkgen",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    deps = _DEPS + [
+        ":xbox360_sdkgen",
+        "//third-party/rust:clap",
+    ],
+)
+
+# Generates the SDK's headers and thunks from src/sdk/api; downstream SDKs
+# run it on their own API descriptions.
+transition_alias(
+    name = "xbox360-sdkgen",
+    actual = ":xbox360-sdkgen-impl",
+    incoming_transition = "//platforms:host-tool-build-transition",
+    visibility = ["PUBLIC"],
+)

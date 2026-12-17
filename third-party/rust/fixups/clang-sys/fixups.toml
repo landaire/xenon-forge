@@ -1,0 +1,3 @@
+# With the `runtime` feature the build script only rejects `static`;
+# libclang is loaded at run time.
+buildscript.run = false

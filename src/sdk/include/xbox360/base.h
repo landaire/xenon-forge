@@ -61,6 +61,21 @@
 #define XAM_IMPORT(ordinal)      XBOX360_IMPORT(xam, ordinal)
 #define XBDM_IMPORT(ordinal)     XBOX360_IMPORT(xbdm, ordinal)
 
+/*
+ * An import that only powerpc64 ILP32 code (_XBOX_VER) can call: the
+ * powerpc (SysV) thunk library has no function for it, because the SysV
+ * convention passes its arguments where the thunk cannot move them, such
+ * as variadic arguments after a 64-bit fixed argument. Calling it from
+ * powerpc code is a compile error. xbox360-bindgen reads the annotation
+ * and gives the Rust declaration #[cfg(target_arch = "powerpc64")].
+ */
+#ifdef _XBOX_VER
+#define XBOX360_PPC64_ONLY __attribute__((annotate("xbox360_ppc64_only")))
+#else
+#define XBOX360_PPC64_ONLY \
+    __attribute__((annotate("xbox360_ppc64_only"), unavailable("only powerpc64 code can call it")))
+#endif
+
 #define DECLSPEC_NORETURN         __attribute__((noreturn))
 #define DECLSPEC_ALIGN(Alignment) __attribute__((aligned(Alignment)))
 #define C_ASSERT(Expression)      _Static_assert(Expression, #Expression)

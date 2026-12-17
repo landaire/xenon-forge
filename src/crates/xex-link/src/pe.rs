@@ -97,11 +97,7 @@ impl PeImage {
         }
 
         let image_size = align_up(
-            self.sections
-                .iter()
-                .map(|section| section.rva + section.virtual_size)
-                .max()
-                .unwrap_or(0),
+            self.sections.iter().map(|section| section.rva + section.virtual_size).max().unwrap_or(0),
             self.section_alignment,
         );
 
@@ -226,10 +222,7 @@ fn align_up(value: u32, align: u32) -> u32 {
 }
 
 fn name_str(name: &[u8; 8]) -> String {
-    let end = name
-        .iter()
-        .position(|&byte| byte == 0)
-        .unwrap_or(name.len());
+    let end = name.iter().position(|&byte| byte == 0).unwrap_or(name.len());
 
     String::from_utf8_lossy(&name[..end]).into_owned()
 }

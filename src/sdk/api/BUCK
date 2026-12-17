@@ -1,0 +1,71 @@
+load("//buck:sdkgen.bzl", "generated_check_test")
+
+# The API descriptions of the SDK's imports, which src/crates/xbox360-sdkgen
+# turns into the headers include/xbox360/xboxkrnl/exports.h and
+# include/xbox360/xam/exports.h and the thunk library of xbox360-sys.
+# Downstream SDKs pass them to xbox360-sdkgen with --base and --types.
+[
+    export_file(
+        name = name,
+        visibility = ["PUBLIC"],
+    )
+    for name in [
+        "types.toml",
+        "xam.toml",
+        "xboxkrnl.toml",
+    ]
+]
+
+_ARGUMENTS = [
+    "--types",
+    "src/sdk/api/types.toml",
+    "--api",
+    "src/sdk/api/xboxkrnl.toml",
+    "--header",
+    "src/sdk/include/xbox360/xboxkrnl/exports.h",
+    "--api",
+    "src/sdk/api/xam.toml",
+    "--header",
+    "src/sdk/include/xbox360/xam/exports.h",
+    "--thunks-ppc32",
+    "src/crates/xbox360-sys/thunks/ppc32.S",
+    "--thunks-ppc64",
+    "src/crates/xbox360-sys/thunks/ppc64.S",
+]
+
+# xbox360-bindgen turns the headers, generated ones included, into the
+# Rust bindings of xbox360-sys.
+_BINDGEN_ARGUMENTS = [
+    "--include",
+    "src/sdk/include",
+    "--header",
+    "src/sdk/include/xbox360/xbox360.h",
+    "--rust",
+    "src/crates/xbox360-sys/src/ffi.rs",
+]
+
+# Fails when a generated file differs from what the descriptions and the
+# headers give; `buck2 run //src/sdk/api:generate`, then
+# `buck2 run //src/sdk/api:generate-ffi` regenerate them.
+generated_check_test(
+    name = "generated-test",
+    bindgen_arguments = _BINDGEN_ARGUMENTS,
+    sdkgen_arguments = _ARGUMENTS,
+    srcs = [
+        "types.toml",
+        "xam.toml",
+        "xboxkrnl.toml",
+    ],
+)
+
+command_alias(
+    name = "generate",
+    exe = "//src/crates/xbox360-sdkgen:xbox360-sdkgen",
+    args = _ARGUMENTS,
+)
+
+command_alias(
+    name = "generate-ffi",
+    exe = "//src/tools/xbox360-bindgen:xbox360-bindgen",
+    args = _BINDGEN_ARGUMENTS,
+)

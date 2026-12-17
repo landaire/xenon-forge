@@ -13,23 +13,11 @@ pub struct ManifestError {
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum ManifestErrorKind {
     #[error("{}{message}", location_prefix(.location))]
-    Parse {
-        location: Option<Location>,
-        message: String,
-    },
+    Parse { location: Option<Location>, message: String },
     #[error("{location}: invalid {key} {value:?}: {reason}")]
-    InvalidVersion {
-        key: ManifestKey,
-        value: String,
-        location: Location,
-        reason: VersionError,
-    },
+    InvalidVersion { key: ManifestKey, value: String, location: Location, reason: VersionError },
     #[error("{location}: invalid {key} entry {name:?}; expected a flag name or 0xHEX")]
-    InvalidFlag {
-        key: ManifestKey,
-        name: String,
-        location: Location,
-    },
+    InvalidFlag { key: ManifestKey, name: String, location: Location },
     #[error(
         "{location}: unknown export module {name:?}; expected xboxkrnl.exe, xam.xex, or xbdm.xex, or set library_id = 0xHEX instead for another module"
     )]
@@ -42,11 +30,7 @@ pub enum ManifestErrorKind {
         "{}load address {address:#010x} is not a multiple of the 0x{align:x} page size",
         location_prefix(.location)
     )]
-    UnalignedLoadAddress {
-        address: u32,
-        align: u32,
-        location: Option<Location>,
-    },
+    UnalignedLoadAddress { address: u32, align: u32, location: Option<Location> },
     #[error("{location}: page_size {page_size:#x} is neither 0x1000 nor 0x10000")]
     InvalidPageSize { page_size: u32, location: Location },
     #[error("{location}: page_size 0x10000 contradicts SMALL_PAGES in image_flags")]
@@ -60,20 +44,12 @@ pub enum ManifestWarning {
         "{}load address {address:#010x} is outside 0x80000000-0x9fffffff; a development kit refused images elsewhere",
         location_prefix(.location)
     )]
-    LoadAddressOutsideImages {
-        address: u32,
-        location: Option<Location>,
-    },
+    LoadAddressOutsideImages { address: u32, location: Option<Location> },
     #[error(
         "{}page size {page_size:#x} at load address {address:#010x}; the loader requires {required:#x} there and refuses the image with 0xC000007B",
         location_prefix(.location)
     )]
-    PageSizeMismatch {
-        address: u32,
-        page_size: u32,
-        required: u32,
-        location: Option<Location>,
-    },
+    PageSizeMismatch { address: u32, page_size: u32, required: u32, location: Option<Location> },
 }
 
 /// Version text is dotted `major.minor.build.revision` or a packed `0xHEX`.
@@ -106,10 +82,7 @@ impl Location {
         let before = &text[..offset];
         let line_start = before.rfind('\n').map_or(0, |newline| newline + 1);
 
-        Self {
-            line: before.matches('\n').count() + 1,
-            column: before[line_start..].chars().count() + 1,
-        }
+        Self { line: before.matches('\n').count() + 1, column: before[line_start..].chars().count() + 1 }
     }
 }
 
@@ -146,7 +119,5 @@ impl std::fmt::Display for ManifestKey {
 }
 
 fn location_prefix(location: &Option<Location>) -> String {
-    location
-        .map(|location| format!("{location}: "))
-        .unwrap_or_default()
+    location.map(|location| format!("{location}: ")).unwrap_or_default()
 }

@@ -38,18 +38,9 @@ const RECORD_TYPE_CUSTOM_VARIABLE: u32 = 0x80;
 
 // Import library index -> exporting module. The xbox360-sys thunks encode the index.
 pub const LIBRARIES: &[ExportingModule] = &[
-    ExportingModule {
-        name: "xboxkrnl.exe",
-        import_id: 0x45dc_17e0,
-    },
-    ExportingModule {
-        name: "xam.xex",
-        import_id: 0xfca1_5c76,
-    },
-    ExportingModule {
-        name: "xbdm.xex",
-        import_id: 0xeceb_8109,
-    },
+    ExportingModule { name: "xboxkrnl.exe", import_id: 0x45dc_17e0 },
+    ExportingModule { name: "xam.xex", import_id: 0xfca1_5c76 },
+    ExportingModule { name: "xbdm.xex", import_id: 0xeceb_8109 },
 ];
 
 /// An importable system module. The loader rejects an import library whose
@@ -148,13 +139,7 @@ pub fn collect_import_libraries(elf: &object::File) -> Result<BTreeMap<u32, Cust
 }
 
 fn parse_import_library_descriptor(va: u32, bytes: &[u8]) -> Result<(CustomImportLibrary, usize)> {
-    let fail = |reason: &str| {
-        XexLinkError::BadImportLibraryDescriptor {
-            va,
-            reason: reason.to_string(),
-        }
-        .into_report()
-    };
+    let fail = |reason: &str| XexLinkError::BadImportLibraryDescriptor { va, reason: reason.to_string() }.into_report();
 
     if bytes.len() < IMPORT_LIBRARY_HEADER_SIZE {
         return Err(fail("truncated descriptor header"));
@@ -186,9 +171,7 @@ fn parse_import_library_descriptor(va: u32, bytes: &[u8]) -> Result<(CustomImpor
     if bytes[end..total].iter().any(|&b| b != 0) {
         return Err(fail("non-zero alignment padding in descriptor"));
     }
-    let name = std::str::from_utf8(name_bytes)
-        .map_err(|_| fail("library name is not UTF-8"))?
-        .to_string();
+    let name = std::str::from_utf8(name_bytes).map_err(|_| fail("library name is not UTF-8"))?.to_string();
 
     Ok((
         CustomImportLibrary {
@@ -206,9 +189,7 @@ fn parse_import_library_descriptor(va: u32, bytes: &[u8]) -> Result<(CustomImpor
 pub fn collect_variable_libraries(elf: &object::File) -> Result<BTreeMap<u32, u32>> {
     let mut mapping = BTreeMap::new();
     for sec in elf.sections() {
-        let Some((_, data)) =
-            record_section(&sec, VARIABLE_LIBRARY_SECTION, VARIABLE_LIBRARY_RECORD_SIZE)?
-        else {
+        let Some((_, data)) = record_section(&sec, VARIABLE_LIBRARY_SECTION, VARIABLE_LIBRARY_RECORD_SIZE)? else {
             continue;
         };
 
@@ -229,10 +210,7 @@ pub fn collect_variable_libraries(elf: &object::File) -> Result<BTreeMap<u32, u3
 
 /// Scan `.xthunks` and every `.xthunks.*` section and return every import
 /// thunk with its VA, library, and ordinal.
-pub fn collect_thunks(
-    elf: &object::File,
-    custom_libraries: &BTreeMap<u32, CustomImportLibrary>,
-) -> Result<Vec<Thunk>> {
+pub fn collect_thunks(elf: &object::File, custom_libraries: &BTreeMap<u32, CustomImportLibrary>) -> Result<Vec<Thunk>> {
     const THUNK_SECTION: &str = ".xthunks";
 
     let mut thunks = Vec::new();
@@ -255,19 +233,15 @@ pub fn collect_thunks(
                         return Err(XexLinkError::BadThunk { va, record }.into_report());
                     }
                     let descriptor_va = BigEndian::read_u32(&slot[4..8]);
-                    let library = custom_libraries.get(&descriptor_va).ok_or_else(|| {
-                        XexLinkError::MissingImportLibrary { va, descriptor_va }.into_report()
-                    })?;
+                    let library = custom_libraries
+                        .get(&descriptor_va)
+                        .ok_or_else(|| XexLinkError::MissingImportLibrary { va, descriptor_va }.into_report())?;
                     ImportLibraryRef::Custom(library.clone())
                 }
                 _ => return Err(XexLinkError::BadThunk { va, record }.into_report()),
             };
 
-            thunks.push(Thunk {
-                va,
-                library,
-                ordinal: (record & 0xFFFF) as u16,
-            });
+            thunks.push(Thunk { va, library, ordinal: (record & 0xFFFF) as u16 });
         }
     }
 
@@ -307,19 +281,15 @@ pub fn collect_variables(
                     let descriptor_va = *variable_libraries
                         .get(&va)
                         .ok_or_else(|| XexLinkError::MissingVariableLibrary { va }.into_report())?;
-                    let library = custom_libraries.get(&descriptor_va).ok_or_else(|| {
-                        XexLinkError::MissingImportLibrary { va, descriptor_va }.into_report()
-                    })?;
+                    let library = custom_libraries
+                        .get(&descriptor_va)
+                        .ok_or_else(|| XexLinkError::MissingImportLibrary { va, descriptor_va }.into_report())?;
                     ImportLibraryRef::Custom(library.clone())
                 }
                 _ => return Err(XexLinkError::BadVariable { va, record }.into_report()),
             };
 
-            variables.push(Variable {
-                va,
-                library,
-                ordinal: (record & 0xFFFF) as u16,
-            });
+            variables.push(Variable { va, library, ordinal: (record & 0xFFFF) as u16 });
         }
     }
 
@@ -338,21 +308,12 @@ fn register_library(
                 return Err(XexLinkError::UnknownLibrary(*index).into_report());
             }
             let key = LibraryKey::Builtin(*index);
-            by_library.entry(key.clone()).or_insert_with(|| LibraryEntry {
-                spec: None,
-                records: Vec::new(),
-            });
+            by_library.entry(key.clone()).or_insert_with(|| LibraryEntry { spec: None, records: Vec::new() });
             Ok(key)
         }
         ImportLibraryRef::Custom(spec) => {
-            if LIBRARIES
-                .iter()
-                .any(|builtin| builtin.name.eq_ignore_ascii_case(&spec.name))
-            {
-                return Err(XexLinkError::ConflictingImportLibrary {
-                    name: spec.name.clone(),
-                }
-                .into_report());
+            if LIBRARIES.iter().any(|builtin| builtin.name.eq_ignore_ascii_case(&spec.name)) {
+                return Err(XexLinkError::ConflictingImportLibrary { name: spec.name.clone() }.into_report());
             }
             let key = LibraryKey::Custom(spec.name.to_ascii_lowercase());
             match by_library.get(&key) {
@@ -364,20 +325,11 @@ fn register_library(
                             || !prev.name.eq_ignore_ascii_case(&spec.name)
                     }) =>
                 {
-                    return Err(XexLinkError::ConflictingImportLibrary {
-                        name: spec.name.clone(),
-                    }
-                    .into_report());
+                    return Err(XexLinkError::ConflictingImportLibrary { name: spec.name.clone() }.into_report());
                 }
                 Some(_) => {}
                 None => {
-                    by_library.insert(
-                        key.clone(),
-                        LibraryEntry {
-                            spec: Some(spec.clone()),
-                            records: Vec::new(),
-                        },
-                    );
+                    by_library.insert(key.clone(), LibraryEntry { spec: Some(spec.clone()), records: Vec::new() });
                 }
             }
             Ok(key)
@@ -400,10 +352,7 @@ pub fn prepare_direct_imports(
     const RECORD_TYPE_THUNK_TARGET: u32 = 2;
 
     if thunks.is_empty() && variables.is_empty() {
-        return Ok(DirectImports {
-            libraries: Vec::new(),
-            iat: Vec::new(),
-        });
+        return Ok(DirectImports { libraries: Vec::new(), iat: Vec::new() });
     }
 
     let mut by_library: BTreeMap<LibraryKey, LibraryEntry> = BTreeMap::new();
@@ -417,29 +366,21 @@ pub fn prepare_direct_imports(
     }
 
     if by_library.len() > usize::from(u8::MAX) {
-        return Err(XexLinkError::TooManyImportLibraries {
-            count: by_library.len(),
-        }
-        .into_report());
+        return Err(XexLinkError::TooManyImportLibraries { count: by_library.len() }.into_report());
     }
 
-    let dense_library_indices: BTreeMap<LibraryKey, u8> = by_library
-        .keys()
-        .enumerate()
-        .map(|(index, key)| (key.clone(), index as u8))
-        .collect();
+    let dense_library_indices: BTreeMap<LibraryKey, u8> =
+        by_library.keys().enumerate().map(|(index, key)| (key.clone(), index as u8)).collect();
 
     let mut iat = Vec::with_capacity(thunks.len() * 4);
     for (index, (thunk, key)) in thunks.iter().zip(&thunk_keys).enumerate() {
         let library_index = dense_library_indices[key];
         let slot = record_slot(sections, base, thunk.va, THUNK_SIZE)
             .ok_or_else(|| XexLinkError::ImportSlotOutsideImage { va: thunk.va }.into_report())?;
-        let thunk_record =
-            (RECORD_TYPE_THUNK << 24) | (u32::from(library_index) << 16) | u32::from(thunk.ordinal);
+        let thunk_record = (RECORD_TYPE_THUNK << 24) | (u32::from(library_index) << 16) | u32::from(thunk.ordinal);
         BigEndian::write_u32(&mut slot[0..4], thunk_record);
-        let target_record = (RECORD_TYPE_THUNK_TARGET << 24)
-            | (u32::from(library_index) << 16)
-            | u32::from(thunk.ordinal);
+        let target_record =
+            (RECORD_TYPE_THUNK_TARGET << 24) | (u32::from(library_index) << 16) | u32::from(thunk.ordinal);
         BigEndian::write_u32(&mut slot[4..8], target_record);
         BigEndian::write_u32(&mut slot[8..12], 0x7d69_03a6);
         BigEndian::write_u32(&mut slot[12..16], 0x4e80_0420);
@@ -447,27 +388,15 @@ pub fn prepare_direct_imports(
         let iat_record = (u32::from(library_index) << 16) | u32::from(thunk.ordinal);
         iat.extend_from_slice(&iat_record.to_be_bytes());
         let slot_va = iat_va + (index * 4) as u32;
-        by_library
-            .get_mut(key)
-            .expect("registered library")
-            .records
-            .extend_from_slice(&[slot_va, thunk.va]);
+        by_library.get_mut(key).expect("registered library").records.extend_from_slice(&[slot_va, thunk.va]);
     }
 
     for (variable, key) in variables.iter().zip(&variable_keys) {
         let library_index = dense_library_indices[key];
-        let slot = record_slot(sections, base, variable.va, VARIABLE_SIZE).ok_or_else(|| {
-            XexLinkError::ImportSlotOutsideImage { va: variable.va }.into_report()
-        })?;
-        BigEndian::write_u32(
-            slot,
-            (u32::from(library_index) << 16) | u32::from(variable.ordinal),
-        );
-        by_library
-            .get_mut(key)
-            .expect("registered library")
-            .records
-            .push(variable.va);
+        let slot = record_slot(sections, base, variable.va, VARIABLE_SIZE)
+            .ok_or_else(|| XexLinkError::ImportSlotOutsideImage { va: variable.va }.into_report())?;
+        BigEndian::write_u32(slot, (u32::from(library_index) << 16) | u32::from(variable.ordinal));
+        by_library.get_mut(key).expect("registered library").records.push(variable.va);
     }
 
     let mut libraries = Vec::with_capacity(by_library.len());
@@ -549,22 +478,11 @@ mod tests {
             characteristics: pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ,
         }];
         let thunks = vec![
-            Thunk {
-                va: base + 0x1_0000,
-                library: ImportLibraryRef::Builtin(0),
-                ordinal: 3,
-            },
-            Thunk {
-                va: base + 0x1_0000 + THUNK_SIZE as u32,
-                library: ImportLibraryRef::Builtin(1),
-                ordinal: 0x33,
-            },
+            Thunk { va: base + 0x1_0000, library: ImportLibraryRef::Builtin(0), ordinal: 3 },
+            Thunk { va: base + 0x1_0000 + THUNK_SIZE as u32, library: ImportLibraryRef::Builtin(1), ordinal: 0x33 },
         ];
 
-        let DirectImports {
-            libraries: imports,
-            iat,
-        } = prepare_direct_imports(
+        let DirectImports { libraries: imports, iat } = prepare_direct_imports(
             &thunks,
             &[],
             &mut sections,
@@ -578,21 +496,11 @@ mod tests {
         assert_eq!(iat, [0, 0, 0, 3, 0, 1, 0, 0x33]);
         assert_eq!(imports.len(), 2);
         assert_eq!(imports[0].records, [IAT_VA, base + 0x1_0000]);
-        assert_eq!(
-            imports[1].records,
-            [IAT_VA + 4, base + 0x1_0000 + THUNK_SIZE as u32]
-        );
-        assert_eq!(
-            &sections[0].data[4..16],
-            &[
-                0x02, 0, 0, 3, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20
-            ]
-        );
+        assert_eq!(imports[1].records, [IAT_VA + 4, base + 0x1_0000 + THUNK_SIZE as u32]);
+        assert_eq!(&sections[0].data[4..16], &[0x02, 0, 0, 3, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20]);
         assert_eq!(
             &sections[0].data[THUNK_SIZE + 4..THUNK_SIZE * 2],
-            &[
-                0x02, 0x01, 0, 0x33, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20
-            ]
+            &[0x02, 0x01, 0, 0x33, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20]
         );
     }
 
@@ -606,16 +514,9 @@ mod tests {
             data: vec![0u8; THUNK_SIZE],
             characteristics: pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ,
         }];
-        let thunks = [Thunk {
-            va: base + 0x1_0000,
-            library: ImportLibraryRef::Builtin(1),
-            ordinal: 0x33,
-        }];
+        let thunks = [Thunk { va: base + 0x1_0000, library: ImportLibraryRef::Builtin(1), ordinal: 0x33 }];
 
-        let DirectImports {
-            libraries: imports,
-            iat,
-        } = prepare_direct_imports(
+        let DirectImports { libraries: imports, iat } = prepare_direct_imports(
             &thunks,
             &[],
             &mut sections,
@@ -629,12 +530,7 @@ mod tests {
         assert_eq!(imports.len(), 1);
         assert_eq!(imports[0].name, "xam.xex");
         assert_eq!(iat, [0, 0, 0, 0x33]);
-        assert_eq!(
-            &sections[0].data[4..16],
-            &[
-                0x02, 0, 0, 0x33, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20
-            ]
-        );
+        assert_eq!(&sections[0].data[4..16], &[0x02, 0, 0, 0x33, 0x7d, 0x69, 0x03, 0xa6, 0x4e, 0x80, 0x04, 0x20]);
         assert_eq!(&sections[0].data[..4], &[0x01, 0, 0, 0x33]);
     }
 
@@ -659,22 +555,10 @@ mod tests {
                 characteristics: pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE,
             },
         ];
-        let thunks = [Thunk {
-            va: base + 0x1_0000,
-            library: ImportLibraryRef::Builtin(1),
-            ordinal: 0x33,
-        }];
+        let thunks = [Thunk { va: base + 0x1_0000, library: ImportLibraryRef::Builtin(1), ordinal: 0x33 }];
         let variables = [
-            Variable {
-                va: base + 0x2_0000,
-                library: ImportLibraryRef::Builtin(1),
-                ordinal: 0x10,
-            },
-            Variable {
-                va: base + 0x2_0004,
-                library: ImportLibraryRef::Builtin(2),
-                ordinal: 0x156,
-            },
+            Variable { va: base + 0x2_0000, library: ImportLibraryRef::Builtin(1), ordinal: 0x10 },
+            Variable { va: base + 0x2_0004, library: ImportLibraryRef::Builtin(2), ordinal: 0x156 },
         ];
 
         let imports = prepare_direct_imports(
@@ -691,10 +575,7 @@ mod tests {
 
         assert_eq!(imports.len(), 2);
         assert_eq!(imports[0].name, "xam.xex");
-        assert_eq!(
-            imports[0].records,
-            [IAT_VA, base + 0x1_0000, base + 0x2_0000]
-        );
+        assert_eq!(imports[0].records, [IAT_VA, base + 0x1_0000, base + 0x2_0000]);
         assert_eq!(imports[1].name, "xbdm.xex");
         assert_eq!(imports[1].records, [base + 0x2_0004]);
         assert_eq!(sections[1].data, [0, 0, 0, 0x10, 0, 1, 0x01, 0x56]);
@@ -703,18 +584,8 @@ mod tests {
     #[test]
     fn custom_import_libraries_assign_dense_indices_and_versions() {
         let base = 0x8200_0000;
-        let custom_version = Version {
-            major: 1,
-            minor: 2,
-            build: 34,
-            revision: 0,
-        };
-        let custom_min = Version {
-            major: 1,
-            minor: 0,
-            build: 0,
-            revision: 0,
-        };
+        let custom_version = Version { major: 1, minor: 2, build: 34, revision: 0 };
+        let custom_min = Version { major: 1, minor: 0, build: 0, revision: 0 };
         let alpha = CustomImportLibrary {
             name: "alpha.xex".to_string(),
             import_id: 0x1111_2222,
@@ -744,22 +615,11 @@ mod tests {
             },
         ];
         let thunks = [
-            Thunk {
-                va: base + 0x1_0000,
-                library: ImportLibraryRef::Custom(beta.clone()),
-                ordinal: 5,
-            },
-            Thunk {
-                va: base + 0x1_0000 + THUNK_SIZE as u32,
-                library: ImportLibraryRef::Builtin(0),
-                ordinal: 3,
-            },
+            Thunk { va: base + 0x1_0000, library: ImportLibraryRef::Custom(beta.clone()), ordinal: 5 },
+            Thunk { va: base + 0x1_0000 + THUNK_SIZE as u32, library: ImportLibraryRef::Builtin(0), ordinal: 3 },
         ];
-        let variables = [Variable {
-            va: base + 0x2_0000,
-            library: ImportLibraryRef::Custom(alpha.clone()),
-            ordinal: 9,
-        }];
+        let variables =
+            [Variable { va: base + 0x2_0000, library: ImportLibraryRef::Custom(alpha.clone()), ordinal: 9 }];
 
         let DirectImports { libraries, iat } = prepare_direct_imports(
             &thunks,
@@ -839,12 +699,7 @@ mod tests {
 
     #[test]
     fn custom_library_descriptor_round_trips_and_validates() {
-        let ver = u32::from(Version {
-            major: 1,
-            minor: 0,
-            build: 42,
-            revision: 0,
-        });
+        let ver = u32::from(Version { major: 1, minor: 0, build: 42, revision: 0 });
         let bytes = encode_descriptor("mod.xex", 0xdead_beef, ver, 0);
         let (parsed, size) = parse_import_library_descriptor(0x8205_0000, &bytes).unwrap();
         assert_eq!(size, bytes.len());
@@ -856,9 +711,6 @@ mod tests {
         let mut bad_magic = bytes.clone();
         bad_magic[0] = 0;
         let err = parse_import_library_descriptor(0x8205_0000, &bad_magic).unwrap_err();
-        assert!(matches!(
-            err.current_context(),
-            XexLinkError::BadImportLibraryDescriptor { .. }
-        ));
+        assert!(matches!(err.current_context(), XexLinkError::BadImportLibraryDescriptor { .. }));
     }
 }

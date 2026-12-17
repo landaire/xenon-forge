@@ -510,6 +510,40 @@ pub const XE_CONSOLE_TYPE_KEY_3A: u32 = 2147483648;
 pub const NIC_DEVICE_EMAC: u32 = 1;
 pub const NIC_DEVICE_WIRELESS: u32 = 2;
 pub const NIC_DEVICE_KD: u32 = 16;
+pub const XBOXKRNL_ORDINAL_KeEnterUserMode: u32 = 96;
+pub const XBOXKRNL_ORDINAL_KeGetSocRegister: u32 = 105;
+pub const XBOXKRNL_ORDINAL_KeLeaveUserMode: u32 = 126;
+pub const XBOXKRNL_ORDINAL_KeRestoreVectorUnitState: u32 = 145;
+pub const XBOXKRNL_ORDINAL_KeSaveVectorUnitState: u32 = 150;
+pub const XBOXKRNL_ORDINAL_KeSetCurrentStackPointers: u32 = 155;
+pub const XBOXKRNL_ORDINAL_KeSetSocRegister: u32 = 164;
+pub const XBOXKRNL_ORDINAL_KeSetTimer: u32 = 166;
+pub const XBOXKRNL_ORDINAL_KeSweepDcacheRange: u32 = 170;
+pub const XBOXKRNL_ORDINAL__vscprintf: u32 = 332;
+pub const XBOXKRNL_ORDINAL_vsprintf: u32 = 334;
+pub const XBOXKRNL_ORDINAL__vscwprintf: u32 = 335;
+pub const XBOXKRNL_ORDINAL__vsnwprintf: u32 = 336;
+pub const XBOXKRNL_ORDINAL__vswprintf: u32 = 337;
+pub const XBOXKRNL_ORDINAL_XexRegisterLoader: u32 = 413;
+pub const XBOXKRNL_ORDINAL_XexRegisterLoader_479: u32 = 479;
+pub const XBOXKRNL_ORDINAL_XeKeysReserved666: u32 = 666;
+pub const XBOXKRNL_ORDINAL_KeDisablePFMInterrupt: u32 = 670;
+pub const XBOXKRNL_ORDINAL_KeSetProfilerISR: u32 = 671;
+pub const XBOXKRNL_ORDINAL_KeGetImagePageTableEntry: u32 = 676;
+pub const XBOXKRNL_ORDINAL_XexDisableVerboseDbgPrint: u32 = 715;
+pub const XBOXKRNL_ORDINAL_XexImportTraceEnable: u32 = 719;
+pub const XBOXKRNL_ORDINAL_XexSetExecutablePrivilege: u32 = 723;
+pub const XBOXKRNL_ORDINAL_WifiGetAssociationIE: u32 = 766;
+pub const XBOXKRNL_ORDINAL_WifiPrepareAuthenticationContext: u32 = 768;
+pub const XBOXKRNL_ORDINAL_NullCableRequest: u32 = 810;
+pub const XBOXKRNL_ORDINAL_EtxProducerLogV: u32 = 819;
+pub const XBOXKRNL_ORDINAL_EtxProducerLogXwppV: u32 = 824;
+pub const XBOXKRNL_ORDINAL_ExFreeDebugPool: u32 = 868;
+pub const XBOXKRNL_ORDINAL_XexReserveCodeBuffer: u32 = 875;
+pub const XBOXKRNL_ORDINAL_XexCommitCodeBuffer: u32 = 876;
+pub const XBOXKRNL_ORDINAL_XexRegisterUsermodeModule: u32 = 897;
+pub const XBOXKRNL_ORDINAL_KeRegisterSwapNotification: u32 = 900;
+pub const XBOXKRNL_ORDINAL_MmResetLowestAvailablePages: u32 = 909;
 pub const SOCKET_ERROR: i32 = -1;
 pub const AF_INET: u32 = 2;
 pub const SOCK_STREAM: u32 = 1;
@@ -631,6 +665,473 @@ pub const WAIT_FAILED: u32 = 4294967295;
 pub const HEAP_ZERO_MEMORY: u32 = 8;
 pub const DUPLICATE_CLOSE_SOURCE: u32 = 1;
 pub const DUPLICATE_SAME_ACCESS: u32 = 2;
+pub const XAM_ORDINAL_NetDll_XNetServerToInAddr: u32 = 58;
+pub const XAM_ORDINAL_NetDll_XNetInAddrToXnAddr: u32 = 60;
+pub const XAM_ORDINAL_NetDll_XNetInAddrToServer: u32 = 61;
+pub const XAM_ORDINAL_NetDll_XNetInAddrToString: u32 = 62;
+pub const XAM_ORDINAL_NetDll_XNetUnregisterInAddr: u32 = 63;
+pub const XAM_ORDINAL_NetDll_XNetConnect: u32 = 65;
+pub const XAM_ORDINAL_NetDll_XNetGetConnectStatus: u32 = 66;
+pub const XAM_ORDINAL_NetDll_XNetDnsReverseLookup: u32 = 85;
+pub const XAM_ORDINAL_NetDll_XNetDnsReverseRelease: u32 = 86;
+pub const XAM_ORDINAL_NetDll_XnpQosHistorySaveMeasurements: u32 = 136;
+pub const XAM_ORDINAL_NetDll_XnpQosHistoryGetEntries: u32 = 137;
+pub const XAM_ORDINAL_NetDll_XnpQosHistoryGetAggregateMeasurement: u32 = 138;
+pub const XAM_ORDINAL_NetDll_XnpConfigUPnPPortAndExternalAddr: u32 = 143;
+pub const XAM_ORDINAL_XnpGetXwppRuntimeFilter: u32 = 199;
+pub const XAM_ORDINAL_XNetLogonGetLoggedOnUsers: u32 = 301;
+pub const XAM_ORDINAL_XNetLogonSetConsoleCertificate: u32 = 308;
+pub const XAM_ORDINAL_XNetLogonInitOverrideInfo: u32 = 317;
+pub const XAM_ORDINAL_XGetLaunchDataSize: u32 = 423;
+pub const XAM_ORDINAL_XamGetGameInfo: u32 = 427;
+pub const XAM_ORDINAL_XLaunchMedia: u32 = 428;
+pub const XAM_ORDINAL_XamSetDvdSpindleSpeed: u32 = 429;
+pub const XAM_ORDINAL_XamIsTitleTerminatePending: u32 = 444;
+pub const XAM_ORDINAL_XamCustomSetBannerImage: u32 = 471;
+pub const XAM_ORDINAL_XamDbgPrint: u32 = 480;
+pub const XAM_ORDINAL_XamGetMediaInfoEx: u32 = 483;
+pub const XAM_ORDINAL_XamAllocMountIPTVHeap: u32 = 494;
+pub const XAM_ORDINAL_XamAllocUnmountIPTVHeap: u32 = 495;
+pub const XAM_ORDINAL_XamAllocFreeIPTVHeap: u32 = 496;
+pub const XAM_ORDINAL_XamFeatureSetMask: u32 = 514;
+pub const XAM_ORDINAL_XamFeatureEnableDisable: u32 = 515;
+pub const XAM_ORDINAL_XamOrdinal_516: u32 = 516;
+pub const XAM_ORDINAL_XamContentCreateEx: u32 = 601;
+pub const XAM_ORDINAL_XamShutdown: u32 = 661;
+pub const XAM_ORDINAL_XamOrdinal_666: u32 = 666;
+pub const XAM_ORDINAL_XamOrdinal_667: u32 = 667;
+pub const XAM_ORDINAL_XamOrdinal_668: u32 = 668;
+pub const XAM_ORDINAL_XamOrdinal_800: u32 = 800;
+pub const XAM_ORDINAL_XamOrdinal_801: u32 = 801;
+pub const XAM_ORDINAL_XamOrdinal_802: u32 = 802;
+pub const XAM_ORDINAL_XamOrdinal_803: u32 = 803;
+pub const XAM_ORDINAL_XamOrdinal_804: u32 = 804;
+pub const XAM_ORDINAL_XamOrdinal_805: u32 = 805;
+pub const XAM_ORDINAL_XamOrdinal_806: u32 = 806;
+pub const XAM_ORDINAL_XamOrdinal_807: u32 = 807;
+pub const XAM_ORDINAL_XamOrdinal_808: u32 = 808;
+pub const XAM_ORDINAL_XamOrdinal_809: u32 = 809;
+pub const XAM_ORDINAL_XamOrdinal_810: u32 = 810;
+pub const XAM_ORDINAL_XamOrdinal_811: u32 = 811;
+pub const XAM_ORDINAL_XamOrdinal_812: u32 = 812;
+pub const XAM_ORDINAL_XamOrdinal_813: u32 = 813;
+pub const XAM_ORDINAL_XamOrdinal_814: u32 = 814;
+pub const XAM_ORDINAL_XamOrdinal_815: u32 = 815;
+pub const XAM_ORDINAL_XamOrdinal_816: u32 = 816;
+pub const XAM_ORDINAL_XamOrdinal_817: u32 = 817;
+pub const XAM_ORDINAL_XamOrdinal_818: u32 = 818;
+pub const XAM_ORDINAL_XamOrdinal_819: u32 = 819;
+pub const XAM_ORDINAL_XamOrdinal_820: u32 = 820;
+pub const XAM_ORDINAL_XamOrdinal_821: u32 = 821;
+pub const XAM_ORDINAL_XamOrdinal_822: u32 = 822;
+pub const XAM_ORDINAL_XamOrdinal_823: u32 = 823;
+pub const XAM_ORDINAL_XamOrdinal_824: u32 = 824;
+pub const XAM_ORDINAL_XamOrdinal_825: u32 = 825;
+pub const XAM_ORDINAL_XamOrdinal_826: u32 = 826;
+pub const XAM_ORDINAL_XamOrdinal_827: u32 = 827;
+pub const XAM_ORDINAL_XamOrdinal_828: u32 = 828;
+pub const XAM_ORDINAL_XamOrdinal_829: u32 = 829;
+pub const XAM_ORDINAL_XamOrdinal_830: u32 = 830;
+pub const XAM_ORDINAL_XamOrdinal_831: u32 = 831;
+pub const XAM_ORDINAL_XamOrdinal_832: u32 = 832;
+pub const XAM_ORDINAL_XamOrdinal_833: u32 = 833;
+pub const XAM_ORDINAL_XamOrdinal_834: u32 = 834;
+pub const XAM_ORDINAL_XamOrdinal_835: u32 = 835;
+pub const XAM_ORDINAL_XamOrdinal_836: u32 = 836;
+pub const XAM_ORDINAL_XamOrdinal_837: u32 = 837;
+pub const XAM_ORDINAL_XamOrdinal_838: u32 = 838;
+pub const XAM_ORDINAL_XamOrdinal_839: u32 = 839;
+pub const XAM_ORDINAL_XamOrdinal_840: u32 = 840;
+pub const XAM_ORDINAL_XamOrdinal_841: u32 = 841;
+pub const XAM_ORDINAL_XamOrdinal_842: u32 = 842;
+pub const XAM_ORDINAL_XamOrdinal_843: u32 = 843;
+pub const XAM_ORDINAL_XamOrdinal_844: u32 = 844;
+pub const XAM_ORDINAL_XamOrdinal_845: u32 = 845;
+pub const XAM_ORDINAL_XamOrdinal_846: u32 = 846;
+pub const XAM_ORDINAL_XamOrdinal_847: u32 = 847;
+pub const XAM_ORDINAL_XamOrdinal_848: u32 = 848;
+pub const XAM_ORDINAL_XamOrdinal_849: u32 = 849;
+pub const XAM_ORDINAL_XamOrdinal_850: u32 = 850;
+pub const XAM_ORDINAL_XamOrdinal_851: u32 = 851;
+pub const XAM_ORDINAL_XamOrdinal_852: u32 = 852;
+pub const XAM_ORDINAL_XamOrdinal_853: u32 = 853;
+pub const XAM_ORDINAL_XamOrdinal_855: u32 = 855;
+pub const XAM_ORDINAL_XamOrdinal_856: u32 = 856;
+pub const XAM_ORDINAL_XamOrdinal_857: u32 = 857;
+pub const XAM_ORDINAL_XamOrdinal_858: u32 = 858;
+pub const XAM_ORDINAL_XamOrdinal_859: u32 = 859;
+pub const XAM_ORDINAL_XamOrdinal_860: u32 = 860;
+pub const XAM_ORDINAL_XamOrdinal_861: u32 = 861;
+pub const XAM_ORDINAL_XamOrdinal_862: u32 = 862;
+pub const XAM_ORDINAL_XamOrdinal_863: u32 = 863;
+pub const XAM_ORDINAL_XamOrdinal_864: u32 = 864;
+pub const XAM_ORDINAL_XamOrdinal_865: u32 = 865;
+pub const XAM_ORDINAL_XamOrdinal_866: u32 = 866;
+pub const XAM_ORDINAL_XamOrdinal_867: u32 = 867;
+pub const XAM_ORDINAL_XamOrdinal_868: u32 = 868;
+pub const XAM_ORDINAL_XamOrdinal_869: u32 = 869;
+pub const XAM_ORDINAL_XamOrdinal_870: u32 = 870;
+pub const XAM_ORDINAL_XamOrdinal_871: u32 = 871;
+pub const XAM_ORDINAL_XamOrdinal_872: u32 = 872;
+pub const XAM_ORDINAL_XamOrdinal_873: u32 = 873;
+pub const XAM_ORDINAL_XamOrdinal_874: u32 = 874;
+pub const XAM_ORDINAL_XamOrdinal_875: u32 = 875;
+pub const XAM_ORDINAL_XamOrdinal_876: u32 = 876;
+pub const XAM_ORDINAL_XamOrdinal_877: u32 = 877;
+pub const XAM_ORDINAL_XamOrdinal_878: u32 = 878;
+pub const XAM_ORDINAL_XamOrdinal_879: u32 = 879;
+pub const XAM_ORDINAL_XamOrdinal_880: u32 = 880;
+pub const XAM_ORDINAL_XamOrdinal_881: u32 = 881;
+pub const XAM_ORDINAL_XamOrdinal_882: u32 = 882;
+pub const XAM_ORDINAL_XamOrdinal_883: u32 = 883;
+pub const XAM_ORDINAL_XamOrdinal_884: u32 = 884;
+pub const XAM_ORDINAL_XamOrdinal_885: u32 = 885;
+pub const XAM_ORDINAL_XamOrdinal_886: u32 = 886;
+pub const XAM_ORDINAL_XamOrdinal_887: u32 = 887;
+pub const XAM_ORDINAL_XamOrdinal_888: u32 = 888;
+pub const XAM_ORDINAL_XamOrdinal_889: u32 = 889;
+pub const XAM_ORDINAL_XamOrdinal_890: u32 = 890;
+pub const XAM_ORDINAL_XamOrdinal_891: u32 = 891;
+pub const XAM_ORDINAL_XamOrdinal_892: u32 = 892;
+pub const XAM_ORDINAL_XamOrdinal_893: u32 = 893;
+pub const XAM_ORDINAL_XamOrdinal_894: u32 = 894;
+pub const XAM_ORDINAL_XamOrdinal_895: u32 = 895;
+pub const XAM_ORDINAL_XamOrdinal_896: u32 = 896;
+pub const XAM_ORDINAL_XamOrdinal_897: u32 = 897;
+pub const XAM_ORDINAL_XamOrdinal_898: u32 = 898;
+pub const XAM_ORDINAL_XamOrdinal_899: u32 = 899;
+pub const XAM_ORDINAL_XamOrdinal_900: u32 = 900;
+pub const XAM_ORDINAL_XamOrdinal_901: u32 = 901;
+pub const XAM_ORDINAL_XamOrdinal_902: u32 = 902;
+pub const XAM_ORDINAL_XamOrdinal_903: u32 = 903;
+pub const XAM_ORDINAL_XamOrdinal_904: u32 = 904;
+pub const XAM_ORDINAL_XamOrdinal_905: u32 = 905;
+pub const XAM_ORDINAL_XamOrdinal_906: u32 = 906;
+pub const XAM_ORDINAL_XamOrdinal_907: u32 = 907;
+pub const XAM_ORDINAL_XamOrdinal_908: u32 = 908;
+pub const XAM_ORDINAL_XamOrdinal_909: u32 = 909;
+pub const XAM_ORDINAL_XamOrdinal_910: u32 = 910;
+pub const XAM_ORDINAL_XamOrdinal_911: u32 = 911;
+pub const XAM_ORDINAL_XamOrdinal_912: u32 = 912;
+pub const XAM_ORDINAL_XamOrdinal_913: u32 = 913;
+pub const XAM_ORDINAL_XamOrdinal_914: u32 = 914;
+pub const XAM_ORDINAL_XamOrdinal_915: u32 = 915;
+pub const XAM_ORDINAL_XamOrdinal_916: u32 = 916;
+pub const XAM_ORDINAL_XamOrdinal_917: u32 = 917;
+pub const XAM_ORDINAL_XamOrdinal_918: u32 = 918;
+pub const XAM_ORDINAL_XamOrdinal_919: u32 = 919;
+pub const XAM_ORDINAL_XamOrdinal_920: u32 = 920;
+pub const XAM_ORDINAL_XamOrdinal_921: u32 = 921;
+pub const XAM_ORDINAL_XamOrdinal_922: u32 = 922;
+pub const XAM_ORDINAL_XamOrdinal_923: u32 = 923;
+pub const XAM_ORDINAL_XamOrdinal_924: u32 = 924;
+pub const XAM_ORDINAL_XamOrdinal_925: u32 = 925;
+pub const XAM_ORDINAL_XamOrdinal_926: u32 = 926;
+pub const XAM_ORDINAL_XamOrdinal_927: u32 = 927;
+pub const XAM_ORDINAL_XamOrdinal_928: u32 = 928;
+pub const XAM_ORDINAL_XamOrdinal_929: u32 = 929;
+pub const XAM_ORDINAL_XamOrdinal_930: u32 = 930;
+pub const XAM_ORDINAL_XamOrdinal_931: u32 = 931;
+pub const XAM_ORDINAL_XamOrdinal_932: u32 = 932;
+pub const XAM_ORDINAL_XamOrdinal_933: u32 = 933;
+pub const XAM_ORDINAL_XamOrdinal_934: u32 = 934;
+pub const XAM_ORDINAL_XamOrdinal_935: u32 = 935;
+pub const XAM_ORDINAL_XamOrdinal_936: u32 = 936;
+pub const XAM_ORDINAL_XamOrdinal_937: u32 = 937;
+pub const XAM_ORDINAL_XamOrdinal_938: u32 = 938;
+pub const XAM_ORDINAL_XamOrdinal_939: u32 = 939;
+pub const XAM_ORDINAL_XamOrdinal_940: u32 = 940;
+pub const XAM_ORDINAL_XamOrdinal_941: u32 = 941;
+pub const XAM_ORDINAL_XamOrdinal_942: u32 = 942;
+pub const XAM_ORDINAL_XamOrdinal_943: u32 = 943;
+pub const XAM_ORDINAL_XamOrdinal_944: u32 = 944;
+pub const XAM_ORDINAL_XamOrdinal_945: u32 = 945;
+pub const XAM_ORDINAL_XamOrdinal_946: u32 = 946;
+pub const XAM_ORDINAL_XamOrdinal_947: u32 = 947;
+pub const XAM_ORDINAL_XamOrdinal_948: u32 = 948;
+pub const XAM_ORDINAL_XamOrdinal_949: u32 = 949;
+pub const XAM_ORDINAL_XamOrdinal_950: u32 = 950;
+pub const XAM_ORDINAL_XamOrdinal_951: u32 = 951;
+pub const XAM_ORDINAL_XamOrdinal_952: u32 = 952;
+pub const XAM_ORDINAL_XamOrdinal_953: u32 = 953;
+pub const XAM_ORDINAL_XamOrdinal_954: u32 = 954;
+pub const XAM_ORDINAL_XamOrdinal_979: u32 = 979;
+pub const XAM_ORDINAL_XamSetAutomation: u32 = 980;
+pub const XAM_ORDINAL_XAutomationpInputPress: u32 = 984;
+pub const XAM_ORDINAL_XAutomationpInputSetState: u32 = 985;
+pub const XAM_ORDINAL_XampSystemInput: u32 = 989;
+pub const XAM_ORDINAL_XamOrdinal_991: u32 = 991;
+pub const XAM_ORDINAL_XamOrdinal_994: u32 = 994;
+pub const XAM_ORDINAL_XamOrdinal_995: u32 = 995;
+pub const XAM_ORDINAL_XamOrdinal_1000: u32 = 1000;
+pub const XAM_ORDINAL_XamOrdinal_1001: u32 = 1001;
+pub const XAM_ORDINAL_XamOrdinal_1002: u32 = 1002;
+pub const XAM_ORDINAL_XamOrdinal_1003: u32 = 1003;
+pub const XAM_ORDINAL_XamOrdinal_1004: u32 = 1004;
+pub const XAM_ORDINAL_XamOrdinal_1005: u32 = 1005;
+pub const XAM_ORDINAL_XamOrdinal_1006: u32 = 1006;
+pub const XAM_ORDINAL_XamOrdinal_1007: u32 = 1007;
+pub const XAM_ORDINAL_XamOrdinal_1008: u32 = 1008;
+pub const XAM_ORDINAL_XamOrdinal_1015: u32 = 1015;
+pub const XAM_ORDINAL_XamOrdinal_1016: u32 = 1016;
+pub const XAM_ORDINAL_XamOrdinal_1017: u32 = 1017;
+pub const XAM_ORDINAL_XamOrdinal_1018: u32 = 1018;
+pub const XAM_ORDINAL_XamOrdinal_1019: u32 = 1019;
+pub const XAM_ORDINAL_XamOrdinal_1021: u32 = 1021;
+pub const XAM_ORDINAL_XamOrdinal_1022: u32 = 1022;
+pub const XAM_ORDINAL_XamOrdinal_1024: u32 = 1024;
+pub const XAM_ORDINAL_XamOrdinal_1025: u32 = 1025;
+pub const XAM_ORDINAL_XamOrdinal_1026: u32 = 1026;
+pub const XAM_ORDINAL_XamOrdinal_1038: u32 = 1038;
+pub const XAM_ORDINAL_XamOrdinal_1039: u32 = 1039;
+pub const XAM_ORDINAL_XamOrdinal_1044: u32 = 1044;
+pub const XAM_ORDINAL_XamOrdinal_1045: u32 = 1045;
+pub const XAM_ORDINAL_XamOrdinal_1046: u32 = 1046;
+pub const XAM_ORDINAL_XamOrdinal_1047: u32 = 1047;
+pub const XAM_ORDINAL_XamOrdinal_1048: u32 = 1048;
+pub const XAM_ORDINAL_XamOrdinal_1049: u32 = 1049;
+pub const XAM_ORDINAL_XamOrdinal_1050: u32 = 1050;
+pub const XAM_ORDINAL_XamOrdinal_1051: u32 = 1051;
+pub const XAM_ORDINAL_XamOrdinal_1052: u32 = 1052;
+pub const XAM_ORDINAL_XamOrdinal_1053: u32 = 1053;
+pub const XAM_ORDINAL_XamOrdinal_1054: u32 = 1054;
+pub const XAM_ORDINAL_XamOrdinal_1055: u32 = 1055;
+pub const XAM_ORDINAL_XamOrdinal_1056: u32 = 1056;
+pub const XAM_ORDINAL_XamOrdinal_1057: u32 = 1057;
+pub const XAM_ORDINAL_XamOrdinal_1058: u32 = 1058;
+pub const XAM_ORDINAL_XamOrdinal_1059: u32 = 1059;
+pub const XAM_ORDINAL_XamOrdinal_1060: u32 = 1060;
+pub const XAM_ORDINAL_XamOrdinal_1062: u32 = 1062;
+pub const XAM_ORDINAL_XamOrdinal_1063: u32 = 1063;
+pub const XAM_ORDINAL_XamOrdinal_1064: u32 = 1064;
+pub const XAM_ORDINAL_XamOrdinal_1065: u32 = 1065;
+pub const XAM_ORDINAL_XamOrdinal_1066: u32 = 1066;
+pub const XAM_ORDINAL_XamOrdinal_1068: u32 = 1068;
+pub const XAM_ORDINAL_XamOrdinal_1069: u32 = 1069;
+pub const XAM_ORDINAL_XamOrdinal_1070: u32 = 1070;
+pub const XAM_ORDINAL_XamOrdinal_1073: u32 = 1073;
+pub const XAM_ORDINAL_XamOrdinal_1074: u32 = 1074;
+pub const XAM_ORDINAL_XamOrdinal_1075: u32 = 1075;
+pub const XAM_ORDINAL_XamOrdinal_1076: u32 = 1076;
+pub const XAM_ORDINAL_XamOrdinal_1077: u32 = 1077;
+pub const XAM_ORDINAL_XamOrdinal_1078: u32 = 1078;
+pub const XAM_ORDINAL_XamOrdinal_1079: u32 = 1079;
+pub const XAM_ORDINAL_XamOrdinal_1080: u32 = 1080;
+pub const XAM_ORDINAL_XamOrdinal_1081: u32 = 1081;
+pub const XAM_ORDINAL_XamOrdinal_1082: u32 = 1082;
+pub const XAM_ORDINAL_XamOrdinal_1083: u32 = 1083;
+pub const XAM_ORDINAL_XamOrdinal_1084: u32 = 1084;
+pub const XAM_ORDINAL_XamOrdinal_1086: u32 = 1086;
+pub const XAM_ORDINAL_XamOrdinal_1087: u32 = 1087;
+pub const XAM_ORDINAL_XamOrdinal_1088: u32 = 1088;
+pub const XAM_ORDINAL_XamOrdinal_1089: u32 = 1089;
+pub const XAM_ORDINAL_XamOrdinal_1090: u32 = 1090;
+pub const XAM_ORDINAL_XamOrdinal_1091: u32 = 1091;
+pub const XAM_ORDINAL_XamOrdinal_1093: u32 = 1093;
+pub const XAM_ORDINAL_XamOrdinal_1096: u32 = 1096;
+pub const XAM_ORDINAL_XamOrdinal_1097: u32 = 1097;
+pub const XAM_ORDINAL_XamOrdinal_1098: u32 = 1098;
+pub const XAM_ORDINAL_XamOrdinal_1099: u32 = 1099;
+pub const XAM_ORDINAL_XamOrdinal_1101: u32 = 1101;
+pub const XAM_ORDINAL_XamOrdinal_1102: u32 = 1102;
+pub const XAM_ORDINAL_XamOrdinal_1103: u32 = 1103;
+pub const XAM_ORDINAL_XamOrdinal_1104: u32 = 1104;
+pub const XAM_ORDINAL_XamOrdinal_1105: u32 = 1105;
+pub const XAM_ORDINAL_XamOrdinal_1108: u32 = 1108;
+pub const XAM_ORDINAL_XamOrdinal_1109: u32 = 1109;
+pub const XAM_ORDINAL_XamOrdinal_1110: u32 = 1110;
+pub const XAM_ORDINAL_XamOrdinal_1111: u32 = 1111;
+pub const XAM_ORDINAL_XamOrdinal_1112: u32 = 1112;
+pub const XAM_ORDINAL_XamOrdinal_1113: u32 = 1113;
+pub const XAM_ORDINAL_XamOrdinal_1114: u32 = 1114;
+pub const XAM_ORDINAL_XamOrdinal_1116: u32 = 1116;
+pub const XAM_ORDINAL_XamOrdinal_1117: u32 = 1117;
+pub const XAM_ORDINAL_XamOrdinal_1118: u32 = 1118;
+pub const XAM_ORDINAL_XamOrdinal_1119: u32 = 1119;
+pub const XAM_ORDINAL_XamOrdinal_1120: u32 = 1120;
+pub const XAM_ORDINAL_XamOrdinal_1121: u32 = 1121;
+pub const XAM_ORDINAL_XamOrdinal_1122: u32 = 1122;
+pub const XAM_ORDINAL_XamOrdinal_1123: u32 = 1123;
+pub const XAM_ORDINAL_XamOrdinal_1124: u32 = 1124;
+pub const XAM_ORDINAL_XamOrdinal_1125: u32 = 1125;
+pub const XAM_ORDINAL_XamOrdinal_1126: u32 = 1126;
+pub const XAM_ORDINAL_XamOrdinal_1127: u32 = 1127;
+pub const XAM_ORDINAL_XamOrdinal_1128: u32 = 1128;
+pub const XAM_ORDINAL_XamOrdinal_1129: u32 = 1129;
+pub const XAM_ORDINAL_XamShowNuiDeviceSelectorUI: u32 = 1136;
+pub const XAM_ORDINAL_XamXMemAlloc: u32 = 1161;
+pub const XAM_ORDINAL_XamXMemFree: u32 = 1162;
+pub const XAM_ORDINAL_XamXMemSize: u32 = 1163;
+pub const XAM_ORDINAL_XamOrdinal_1167: u32 = 1167;
+pub const XAM_ORDINAL_XamOrdinal_1200: u32 = 1200;
+pub const XAM_ORDINAL_XamPixSetDirtyCounters: u32 = 1226;
+pub const XAM_ORDINAL_XamOrdinal_1319: u32 = 1319;
+pub const XAM_ORDINAL_XMarketplaceAcquireFreeContent: u32 = 1324;
+pub const XAM_ORDINAL_XamOrdinal_1329: u32 = 1329;
+pub const XAM_ORDINAL_XamOrdinal_1330: u32 = 1330;
+pub const XAM_ORDINAL_XamOrdinal_1331: u32 = 1331;
+pub const XAM_ORDINAL_XamOrdinal_1332: u32 = 1332;
+pub const XAM_ORDINAL_XamOrdinal_1333: u32 = 1333;
+pub const XAM_ORDINAL_XamOrdinal_1334: u32 = 1334;
+pub const XAM_ORDINAL_XamOrdinal_1336: u32 = 1336;
+pub const XAM_ORDINAL_XamOrdinal_1341: u32 = 1341;
+pub const XAM_ORDINAL_XamOrdinal_1388: u32 = 1388;
+pub const XAM_ORDINAL_XamOfflineTimerSetData: u32 = 1424;
+pub const XAM_ORDINAL_XamOfflineTimerResume: u32 = 1425;
+pub const XAM_ORDINAL_XamOfflineTimerSuspend: u32 = 1426;
+pub const XAM_ORDINAL_XamOfflineTimerIsRunning: u32 = 1427;
+pub const XAM_ORDINAL_XamOfflineTimerIsEnabled: u32 = 1428;
+pub const XAM_ORDINAL_XamOfflineTimerGetTimeRemaining: u32 = 1429;
+pub const XAM_ORDINAL_XamTrackPerformancePoint: u32 = 1437;
+pub const XAM_ORDINAL_XamOfflineTimerForceQuery: u32 = 1496;
+pub const XAM_ORDINAL_XamAvatarAddCustomAsset: u32 = 1509;
+pub const XAM_ORDINAL_XamAvatarRemoveCustomAsset: u32 = 1510;
+pub const XAM_ORDINAL_XamAvatarAddCustomVertexOverride: u32 = 1516;
+pub const XAM_ORDINAL_XamAvatarRemoveAllCustomVertexOverrides: u32 = 1517;
+pub const XAM_ORDINAL_XamAvatarSetOverrideBitmap: u32 = 1520;
+pub const XAM_ORDINAL_XamAvatarSetAdapters: u32 = 1528;
+pub const XAM_ORDINAL_XamOrdinal_1573: u32 = 1573;
+pub const XAM_ORDINAL_XamOrdinal_1574: u32 = 1574;
+pub const XAM_ORDINAL_XamShowDirectAcquireUI: u32 = 1703;
+pub const XAM_ORDINAL_XamOrdinal_2003: u32 = 2003;
+pub const XAM_ORDINAL_XamOrdinal_2004: u32 = 2004;
+pub const XAM_ORDINAL_XSetLastActiveUserData: u32 = 2014;
+pub const XAM_ORDINAL_XGetLastActiveUserData: u32 = 2015;
+pub const XAM_ORDINAL_XamOrdinal_2055: u32 = 2055;
+pub const XAM_ORDINAL_XamOrdinal_2056: u32 = 2056;
+pub const XAM_ORDINAL_XamOrdinal_2057: u32 = 2057;
+pub const XAM_ORDINAL_XamOrdinal_2058: u32 = 2058;
+pub const XAM_ORDINAL_XamOrdinal_2059: u32 = 2059;
+pub const XAM_ORDINAL_XamOrdinal_2060: u32 = 2060;
+pub const XAM_ORDINAL_XamOrdinal_2061: u32 = 2061;
+pub const XAM_ORDINAL_XamOrdinal_2062: u32 = 2062;
+pub const XAM_ORDINAL_XamOrdinal_2063: u32 = 2063;
+pub const XAM_ORDINAL_XamOrdinal_2064: u32 = 2064;
+pub const XAM_ORDINAL_XamOrdinal_2065: u32 = 2065;
+pub const XAM_ORDINAL_XamOrdinal_2066: u32 = 2066;
+pub const XAM_ORDINAL_XamOrdinal_2067: u32 = 2067;
+pub const XAM_ORDINAL_XamOrdinal_2068: u32 = 2068;
+pub const XAM_ORDINAL_XamOrdinal_2069: u32 = 2069;
+pub const XAM_ORDINAL_XamOrdinal_2070: u32 = 2070;
+pub const XAM_ORDINAL_XamOrdinal_2071: u32 = 2071;
+pub const XAM_ORDINAL_XamOrdinal_2072: u32 = 2072;
+pub const XAM_ORDINAL_XamOrdinal_2073: u32 = 2073;
+pub const XAM_ORDINAL_XamOrdinal_2074: u32 = 2074;
+pub const XAM_ORDINAL_XamOrdinal_2075: u32 = 2075;
+pub const XAM_ORDINAL_XamOrdinal_2076: u32 = 2076;
+pub const XAM_ORDINAL_XamOrdinal_2077: u32 = 2077;
+pub const XAM_ORDINAL_XamOrdinal_2078: u32 = 2078;
+pub const XAM_ORDINAL_XamOrdinal_2079: u32 = 2079;
+pub const XAM_ORDINAL_XamOrdinal_2080: u32 = 2080;
+pub const XAM_ORDINAL_XamCodeCoverageFileOpen: u32 = 2081;
+pub const XAM_ORDINAL_XamCodeCoverageFileClose: u32 = 2082;
+pub const XAM_ORDINAL_XamCodeCoverageFileLseek: u32 = 2083;
+pub const XAM_ORDINAL_XamCodeCoverageFileRead: u32 = 2084;
+pub const XAM_ORDINAL_XamCodeCoverageFileWrite: u32 = 2085;
+pub const XAM_ORDINAL_XamCodeCoverageFcntl: u32 = 2086;
+pub const XAM_ORDINAL_XampHeapGetInfo: u32 = 2087;
+pub const XAM_ORDINAL_XampHeapGetCount: u32 = 2088;
+pub const XAM_ORDINAL_XamOrdinal_2090: u32 = 2090;
+pub const XAM_ORDINAL_XamOrdinal_2092: u32 = 2092;
+pub const XAM_ORDINAL_XamOrdinal_2093: u32 = 2093;
+pub const XAM_ORDINAL_XamOrdinal_2094: u32 = 2094;
+pub const XAM_ORDINAL_XamOrdinal_2095: u32 = 2095;
+pub const XAM_ORDINAL_XamOrdinal_2096: u32 = 2096;
+pub const XAM_ORDINAL_XamOrdinal_2097: u32 = 2097;
+pub const XAM_ORDINAL_XamOrdinal_2098: u32 = 2098;
+pub const XAM_ORDINAL_XamOrdinal_2099: u32 = 2099;
+pub const XAM_ORDINAL_XamOrdinal_2103: u32 = 2103;
+pub const XAM_ORDINAL_XamOrdinal_2109: u32 = 2109;
+pub const XAM_ORDINAL_XamOrdinal_2110: u32 = 2110;
+pub const XAM_ORDINAL_XamOrdinal_2111: u32 = 2111;
+pub const XAM_ORDINAL_XamNuiCameraRememberFloor: u32 = 2149;
+pub const XAM_ORDINAL_XamIsNuiAutomationEnabled: u32 = 2170;
+pub const XAM_ORDINAL_XamIsNatalPlaybackEnabled: u32 = 2171;
+pub const XAM_ORDINAL_XamOrdinal_2200: u32 = 2200;
+pub const XAM_ORDINAL_XamOrdinal_2201: u32 = 2201;
+pub const XAM_ORDINAL_XamOrdinal_2202: u32 = 2202;
+pub const XAM_ORDINAL_XamOrdinal_2203: u32 = 2203;
+pub const XAM_ORDINAL_XamOrdinal_2204: u32 = 2204;
+pub const XAM_ORDINAL_XamOrdinal_2205: u32 = 2205;
+pub const XAM_ORDINAL_XamOrdinal_2206: u32 = 2206;
+pub const XAM_ORDINAL_XamOrdinal_2207: u32 = 2207;
+pub const XAM_ORDINAL_XamOrdinal_2208: u32 = 2208;
+pub const XAM_ORDINAL_XamOrdinal_2209: u32 = 2209;
+pub const XAM_ORDINAL_XamOrdinal_2210: u32 = 2210;
+pub const XAM_ORDINAL_XamOrdinal_2211: u32 = 2211;
+pub const XAM_ORDINAL_XamOrdinal_2212: u32 = 2212;
+pub const XAM_ORDINAL_XamOrdinal_2213: u32 = 2213;
+pub const XAM_ORDINAL_XamOrdinal_2214: u32 = 2214;
+pub const XAM_ORDINAL_XamOrdinal_2215: u32 = 2215;
+pub const XAM_ORDINAL_XamOrdinal_2216: u32 = 2216;
+pub const XAM_ORDINAL_XamOrdinal_2218: u32 = 2218;
+pub const XAM_ORDINAL_XamOrdinal_2219: u32 = 2219;
+pub const XAM_ORDINAL_XamOrdinal_2220: u32 = 2220;
+pub const XAM_ORDINAL_XamOrdinal_2221: u32 = 2221;
+pub const XAM_ORDINAL_XamOrdinal_2222: u32 = 2222;
+pub const XAM_ORDINAL_XamOrdinal_2223: u32 = 2223;
+pub const XAM_ORDINAL_XamOrdinal_2224: u32 = 2224;
+pub const XAM_ORDINAL_XamOrdinal_2225: u32 = 2225;
+pub const XAM_ORDINAL_XamOrdinal_2226: u32 = 2226;
+pub const XAM_ORDINAL_XamOrdinal_2227: u32 = 2227;
+pub const XAM_ORDINAL_XamOrdinal_2228: u32 = 2228;
+pub const XAM_ORDINAL_XamOrdinal_2229: u32 = 2229;
+pub const XAM_ORDINAL_XamOrdinal_2235: u32 = 2235;
+pub const XAM_ORDINAL_XamOrdinal_2236: u32 = 2236;
+pub const XAM_ORDINAL_XamOrdinal_2237: u32 = 2237;
+pub const XAM_ORDINAL_XamOrdinal_2238: u32 = 2238;
+pub const XAM_ORDINAL_XamOrdinal_2239: u32 = 2239;
+pub const XAM_ORDINAL_XamOrdinal_2240: u32 = 2240;
+pub const XAM_ORDINAL_XamOrdinal_2241: u32 = 2241;
+pub const XAM_ORDINAL_XamOrdinal_2242: u32 = 2242;
+pub const XAM_ORDINAL_XamOrdinal_2243: u32 = 2243;
+pub const XAM_ORDINAL_XamOrdinal_2244: u32 = 2244;
+pub const XAM_ORDINAL_XamOrdinal_2245: u32 = 2245;
+pub const XAM_ORDINAL_XamOrdinal_2246: u32 = 2246;
+pub const XAM_ORDINAL_XamOrdinal_2247: u32 = 2247;
+pub const XAM_ORDINAL_XamOrdinal_2248: u32 = 2248;
+pub const XAM_ORDINAL_XamOrdinal_2249: u32 = 2249;
+pub const XAM_ORDINAL_XamOrdinal_2250: u32 = 2250;
+pub const XAM_ORDINAL_XamOrdinal_2251: u32 = 2251;
+pub const XAM_ORDINAL_XamOrdinal_2252: u32 = 2252;
+pub const XAM_ORDINAL_XamOrdinal_2253: u32 = 2253;
+pub const XAM_ORDINAL_XamOrdinal_2254: u32 = 2254;
+pub const XAM_ORDINAL_XamOrdinal_2255: u32 = 2255;
+pub const XAM_ORDINAL_XamOrdinal_2256: u32 = 2256;
+pub const XAM_ORDINAL_XamOrdinal_2257: u32 = 2257;
+pub const XAM_ORDINAL_XamOrdinal_2258: u32 = 2258;
+pub const XAM_ORDINAL_XamOrdinal_2262: u32 = 2262;
+pub const XAM_ORDINAL_XamOrdinal_2263: u32 = 2263;
+pub const XAM_ORDINAL_XamOrdinal_2264: u32 = 2264;
+pub const XAM_ORDINAL_XamOrdinal_2265: u32 = 2265;
+pub const XAM_ORDINAL_XamOrdinal_2266: u32 = 2266;
+pub const XAM_ORDINAL_XamOrdinal_2267: u32 = 2267;
+pub const XAM_ORDINAL_XamOrdinal_2268: u32 = 2268;
+pub const XAM_ORDINAL_XamXtwManagerGetVariableCount: u32 = 2300;
+pub const XAM_ORDINAL_XamXtwManagerGetId: u32 = 2301;
+pub const XAM_ORDINAL_XamXtwManagerGetValue: u32 = 2302;
+pub const XAM_ORDINAL_XamXtwManagerSetValue: u32 = 2303;
+pub const XAM_ORDINAL_XamXtwManagerIncrement: u32 = 2304;
+pub const XAM_ORDINAL_XamXtwManagerDecrement: u32 = 2305;
+pub const XAM_ORDINAL_XamXtwManagerResetValue: u32 = 2306;
+pub const XAM_ORDINAL_XamXtwManagerResetAll: u32 = 2307;
+pub const XAM_ORDINAL_XamXtwManagerGetDataFilePath: u32 = 2308;
+pub const XAM_ORDINAL_XamXtwManagerDeleteDataFile: u32 = 2309;
+pub const XAM_ORDINAL_XamXtwManagerSave: u32 = 2310;
+pub const XAM_ORDINAL_XamXtwManagerLoad: u32 = 2311;
+pub const XAM_ORDINAL_XamGetXTweakManager: u32 = 2312;
+pub const XAM_ORDINAL_XamMediaVerificationInject: u32 = 2495;
+pub const XAM_ORDINAL_XamBackgroundDownloadCacheLegacyMappingInfo: u32 = 2526;
+pub const XAM_ORDINAL_XamBackgroundDownloadGetLegacyId: u32 = 2528;
+pub const XAM_ORDINAL_XamOrdinal_2530: u32 = 2530;
+pub const XAM_ORDINAL_XamOrdinal_2531: u32 = 2531;
+pub const XAM_ORDINAL_XamOrdinal_2662: u32 = 2662;
+pub const XAM_ORDINAL_XamOrdinal_2670: u32 = 2670;
+pub const XAM_ORDINAL_XamOrdinal_2671: u32 = 2671;
+pub const XAM_ORDINAL_XamOrdinal_2672: u32 = 2672;
+pub const XAM_ORDINAL_XamOrdinal_2673: u32 = 2673;
+pub const XAM_ORDINAL_XamOrdinal_2674: u32 = 2674;
+pub const XAM_ORDINAL_XamOrdinal_2675: u32 = 2675;
 pub type VOID = core::ffi::c_void;
 pub type PVOID = *mut core::ffi::c_void;
 pub type PCVOID = *const core::ffi::c_void;
@@ -6384,6 +6885,501 @@ pub type PNIC_STATS = *mut _NIC_STATS;
 pub type PXUSBCAM_COMPLETION_ROUTINE = ::core::option::Option<
     unsafe extern "C" fn(Status: LONG, Context: PVOID),
 >;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct CEnetAddr {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct CNicUser {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct LZXDECOMPRESS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct NIC_ATTACH_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAUDIODRVPERFCOUNTER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XMALOOPDATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XMEDIAPACKET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XVOICE_OBJECT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CONTENT_STORAGE_NOTIFICATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _D3DFILTER_PARAMETERS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _DETROIT_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _DEVAUTH_STATISTICS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _DUMP_COLLECTION_FACILITY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ERWLOCK {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ETX_COMPONENT_ID {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ETX_CONSUMER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ETX_EVENT_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ETX_EVENT_TYPE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ETX_PRODUCER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _EVENT_BASIC_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _EX_ALARM {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _EX_XCONFIG_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _FILE_OBJECT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _HAL_HDDVD_ROM_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _HAL_POWER_DOWN_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _HARDWARE_SCALER_PARAMETERS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _HDCP_NOTIFICATION_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _IMAGE_XEX_HEADER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _IO_COMPLETION_BASIC_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KAPC {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KDEVICE_QUEUE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KDEVICE_QUEUE_ENTRY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KDRIVER_NOTIFICATION_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KINTERRUPT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KMUTANT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _KQUEUE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _LDI_CONTEXT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _LDRX_PATCH_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _MCA_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _MIC_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _MTPD_COMPLETION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _MTPD_OPERATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _MUTANT_BASIC_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _NLS844_CASE_TABLE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _NOMNIL_EXTENSION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _PERSIST_DISPLAY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _RAW_DUMP_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _RGC_BIND_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _RMC_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SEMAPHORE_BASIC_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SERENITY_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SHARE_ACCESS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _STF_CREATE_PACKET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SVOD_CREATE_PACKET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SYSTEM_COMMAND_BUFFER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _TID_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _TIMER_BASIC_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _TIME_FIELDS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _TITLE_DEVICE_AUTH_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_ASYNC_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_ASYNC_TRANSFER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_DEVICE_NODE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_DRIVER_OBJECT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_ENDPOINT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_ISOCH_TRANSFER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_TIMER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USBD_TITLE_DRIVER_RESET_CONTEXT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USB_CONTROL_SETUP_PACKET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USB_DEVICE_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _USB_ENDPOINT_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _VDP_CSC_MATRIX_SET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _VD_DISPLAY_MODE_OVERRIDE_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _VD_HSIO_TRAINING_STATUS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _VD_NOTIFICATION_REGISTRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _VGC_HANDLERS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _WIFI_AUTHENTICATION_CONTEXT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _WIFI_BSS_DESCRIPTION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _WIFI_CIPHER_SET {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAUDIO_FRAME_TAP {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCAM_OBJECT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_AESGCM_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_AES_KEY_SCHEDULE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_AES_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_DES3_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_DH_GROUP {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_HMACMD5_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_HMACSHA_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_MD5_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RC4_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RSA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RSAPUB_2048 {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SHA256_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SHA512_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SHA_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SIG {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XE_CONSOLE_CERTIFICATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XE_CONSOLE_SIGNATURE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XVOICE_EXTENSION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct _PSCAM_DEVICE_REQUEST {
+    _unused: [u8; 0],
+}
 pub type PXOVERLAPPED_COMPLETION_ROUTINE = ::core::option::Option<
     unsafe extern "C" fn(ErrorCode: DWORD, Length: DWORD, Overlapped: *mut _XOVERLAPPED),
 >;
@@ -7210,17 +8206,959 @@ pub type XPLAY_TIMER_DATA = _XPLAY_TIMER_DATA;
 pub type PXPLAY_TIMER_DATA = *mut _XPLAY_TIMER_DATA;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _FILE_OBJECT {
-    pub _address: u8,
+pub struct CUpdateTask {
+    _unused: [u8; 0],
 }
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct CWebReporting {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct CXuiAutomation {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct D3DResource {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct D3DTexture {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct HINSTANCE__ {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct IXamAdaptersCollection {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct IXamUserGlobalStateAdapter {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct IXuiDevice {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct UPNP_ACTION_OUTPUT_PARAMETER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct UPNP_DEVICE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct UPNP_DEVICE_DESCRIPTION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct UPNP_EVENT_VARIABLE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct UPNP_SERVICE_DESCRIPTION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct URL_COMPONENTS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct URL_COMPONENTSW {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct USERINFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAMINSTRUMENTATION_FORMAT_EX {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAMINSTRUMENTATION_SOURCE_CONFIG {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAM_IMAGE_BUDGET_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAM_ONLINE_SCHEMA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAM_XLFS_INIT_UPLOAD_QUEUE_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAM_XLFS_UNINIT_UPLOAD_QUEUE_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XAM_XLFS_UNMOUNT_UPLOAD_INSTANCE_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XCUSTOMACTION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XML_DOWNLOAD_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNDNS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNKEY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNKID {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNOTIFICATION_AREA_RANGE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNQOS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNQOSLISTENSTATS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNetCapBuffer {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XNetLogonMachineAccount {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XPLAYERLIST_BUTTON {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XPLAYERLIST_RESULT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XPLAYERLIST_USER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XUIImageInfo {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XnKeyInfo {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XnQosLookupInfo {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XnSecAssocInfo {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct XnTitleState {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ACTIVE_DASHAPP_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _BACKGROUND_DOWNLOAD_ITEM {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _BACKGROUND_DOWNLOAD_LEGACY_ITEM {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CQVal {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CSVChal {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CURL_CACHE_ENTRY_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CURL_COMPONENTS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _CURL_OPEN_CACHE_ENTRY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _ContractManagerData {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _FILETIME {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _GUID {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _NATAL_QUERY_STATUS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _NETWORKSTORAGE_GETTITLEPROPERTIES_RESULTS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _NUICAM_DEPTH_CALIBRATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _OVERLAPPED {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _PROFILEENUMRESULT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _SGADDR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _TIME_ZONE_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _UPDATE_STATUS_CODE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _WIN32_FILE_ATTRIBUTE_DATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _WSABUF {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _X509_CERTIFICATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMACCOUNTINFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMINSTRUMENTATION_FORMAT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMP_XAUTH_SETTINGS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMTASKATTRIBUTES {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAMTASKPERIODICCONTEXT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_APPLIES_TO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_CACHE_OPEN_FILE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_CHALLENGE_RESPONSE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_D3D_RESOURCE_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_DASH_REBOOT_DATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_FITNESS_EVENT_QUERY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_FITNESS_TITLE_SUMMARY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_FORMAT_CURRENCY_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_GET_CURRENCY_FORMAT_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_KIOSK_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_LRC_MEDIA_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_LRC_TEXT_CHANGED_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_MIC_ARRAY_AUDIO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NETWORK_STATUS_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NETWORK_STORAGE_SIGN_IN_TEST_MOCK_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NUI_FRAME_DATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NUI_PLAYER_ENGAGEMENT_DATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NUI_SKELETON_FRAME_SCORES {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_NUI_TILT_STATUS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_PLAYTO_PLAYBACK_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_PLAYTO_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_SOCIAL_NETWORK_POST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_USER_BALANCE_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_USER_DEVICE_BINDING {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_USER_REPORTING_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAM_XLFS_MOUNT_UPLOAD_INSTANCE_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XASYNCMESSAGE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAVATAR_INITIALIZE_DESCRIPTOR {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XAVATAR_METADATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCONFIG_CONSOLECONTRACTDATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCONTENT_DATA_INTERNAL {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCONTENT_HEADER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCONTENT_METADATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCONTENT_MOUNTED_PACKAGE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XCUSTOMACTION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XDEVICE_DATA {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XEX_EXECUTION_ID {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XHTTP_PERF_COUNTERS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XINPUT_CAPABILITIES_EX {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XINPUT_CONTROL_REQUEST {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XINPUT_DEVICE_STATS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XINPUT_RAW {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_CONSOLE_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_LAST_UPNP_STATUS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_SERVICE_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_TITLE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_USER_PARAM {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNET_LOGON_USER_STATE {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNQOSHISTORYENTRY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNQOSHISTORYHEADER {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XNTOOLCALLBACKS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XPARTY_FORMATION_COMPLETION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XPARTY_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XPARTY_INFO_LEGACY {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XPARTY_NETWORK_COUNTERS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XSECURITY_FAILURE_INFORMATION {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XSHOWNETWORKSTORAGESYNCUI_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XSHOWSOCIALPOSTUI_PARAMS {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XSWAPDISC_ERROR_TEXT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUIBRUSH {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUIOBJ {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUSER_PROFILE_SETTING {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUSER_READ_PROFILE_SETTING_RESULT {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUSER_SIGNIN_INFO {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XUSER_STATS_SPEC {
+    _unused: [u8; 0],
+}
+pub type PXAM_AUDIO_CAPTURE_ROUTINE = ::core::option::Option<
+    unsafe extern "C" fn(arg1: *mut core::ffi::c_uchar) -> core::ffi::c_long,
+>;
+pub type XUI_TEXTURE_LOADER_HOOK = ::core::option::Option<
+    unsafe extern "C" fn(
+        arg1: *mut IXuiDevice,
+        arg2: *const core::ffi::c_ushort,
+        arg3: *mut XUIImageInfo,
+        arg4: *mut *mut D3DTexture,
+    ) -> core::ffi::c_long,
+>;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct _ETHREAD {
     pub _address: u8,
 }
 unsafe extern "C" {
+    /// Raises a breakpoint exception to the attached debugger.
+    pub fn DbgBreakPoint();
+    pub fn DbgBreakPointWithStatus(Status: ULONG);
+    /// Writes a formatted string to the debug output.
+    pub fn DbgPrint(Format: PCSZ, ...) -> ULONG;
+    pub fn DbgPrompt(Prompt: PCSZ, Response: PCHAR, Length: ULONG) -> ULONG;
+    pub fn DumpGetRawDumpInfo(
+        Info: *mut _RAW_DUMP_INFO,
+        MarkReported: core::ffi::c_ulong,
+    ) -> core::ffi::c_ulong;
+    /// Writes a crash dump for an exception record and context.
+    pub fn DumpWriteDump(
+        ExceptionRecord: *mut _EXCEPTION_RECORD,
+        ContextRecord: *mut _CONTEXT,
+        Flags: ULONG,
+    ) -> NTSTATUS;
+    pub fn ExAcquireReadWriteLockExclusive(ReadWriteLock: *mut _ERWLOCK);
+    pub fn ExAcquireReadWriteLockShared(ReadWriteLock: *mut _ERWLOCK);
+    pub fn ExAllocatePool(NumberOfBytes: SIZE_T) -> PVOID;
+    /** Allocates NumberOfBytes of pool memory with a four-character tag.
+ Returns the address or NULL.*/
+    pub fn ExAllocatePoolWithTag(NumberOfBytes: SIZE_T, Tag: ULONG) -> PVOID;
+    /** Allocates pool memory of type PoolType with a four-character tag.
+ Returns the address or NULL.*/
+    pub fn ExAllocatePoolTypeWithTag(
+        NumberOfBytes: SIZE_T,
+        Tag: ULONG,
+        PoolType: POOL_TYPE,
+    ) -> PVOID;
+    /** Console game region. The dashboard 2.0.6717 compares the first 16 bits
+ with 0x0101 to select Japanese video mode names.*/
+    pub static mut __imp_ExConsoleGameRegion: *mut core::ffi::c_ushort;
+    /** Creates a thread. With SystemRoutine NULL the thread enters StartRoutine
+ with StartContext. Returning from the start routine ends the thread with
+ the returned value as its exit code, as ExTerminateThread does. Zero
+ CreationFlags start it at once. ThreadHandle receives the thread handle,
+ or the referenced thread object with EX_CREATE_FLAG_RETURN_KTHREAD.*/
+    pub fn ExCreateThread(
+        ThreadHandle: PHANDLE,
+        StackSize: SIZE_T,
+        ThreadId: PULONG,
+        SystemRoutine: PKSYSTEM_ROUTINE,
+        StartRoutine: PKSTART_ROUTINE,
+        StartContext: PVOID,
+        CreationFlags: ULONG,
+    ) -> NTSTATUS;
+    pub static mut __imp_ExEventObjectType: *mut OBJECT_TYPE;
+    /// Frees pool memory.
+    pub fn ExFreePool(P: PVOID);
+    /** Reads a configuration setting into Buffer. The setting size is stored at
+ ResultSize when not null.*/
+    pub fn ExGetXConfigSetting(
+        Category: USHORT,
+        Setting: USHORT,
+        Buffer: PVOID,
+        BufferSize: USHORT,
+        ResultSize: PUSHORT,
+    ) -> NTSTATUS;
+    pub fn ExInitializeReadWriteLock(ReadWriteLock: *mut _ERWLOCK);
+    pub static mut __imp_ExMutantObjectType: *mut OBJECT_TYPE;
+    pub fn ExQueryPoolBlockSize(PoolBlock: PVOID) -> SIZE_T;
+    /** Registers a thread creation and deletion callback when Register is true
+ and removes it otherwise. Registration must stay valid while registered.*/
+    pub fn ExRegisterThreadNotification(
+        Registration: PEX_THREAD_REGISTRATION,
+        Register: BOOLEAN,
+    );
+    /** Registers a title termination callback when Register is true and removes
+ it otherwise. Registration must stay valid while registered.*/
+    pub fn ExRegisterTitleTerminateNotification(
+        Registration: PEX_TITLE_TERMINATE_REGISTRATION,
+        Register: BOOLEAN,
+    );
+    pub fn ExReleaseReadWriteLock(ReadWriteLock: *mut _ERWLOCK);
+    pub static mut __imp_ExSemaphoreObjectType: *mut OBJECT_TYPE;
+    /// Writes a configuration setting from Buffer.
+    pub fn ExSetXConfigSetting(
+        Category: USHORT,
+        Setting: USHORT,
+        Buffer: PVOID,
+        BufferSize: USHORT,
+    ) -> NTSTATUS;
+    /// Ends the current thread with ExitStatus without unwinding its stack.
+    pub fn ExTerminateThread(ExitStatus: NTSTATUS) -> !;
+    pub fn ExTerminateTitleProcess();
+    /// Object type of thread objects.
+    pub static mut __imp_ExThreadObjectType: *mut _OBJECT_TYPE;
+    pub static mut __imp_ExTimerObjectType: *mut OBJECT_TYPE;
+    pub fn MmDoubleMapMemory(
+        VirtualAddress: PVOID,
+        TargetAddress: PVOID,
+        NumberOfPages: ULONG,
+        ReadOnly: ULONG,
+    );
+    pub fn MmUnmapMemory(VirtualAddress: PVOID, NumberOfPages: ULONG);
+    pub fn XeKeysGetConsoleCertificate(
+        Certificate: *mut _XE_CONSOLE_CERTIFICATE,
+    ) -> NTSTATUS;
+    /// Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
+    pub fn FscGetCacheElementCount(ProcessType: ULONG) -> ULONG;
+    /// Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
+    pub fn FscSetCacheElementCount(ProcessType: ULONG, ElementCount: ULONG) -> NTSTATUS;
+    /// Returns the AV pack value the hardware reports.
+    pub fn HalGetCurrentAVPack() -> ULONG;
+    pub fn HalGpioControl(Operation: LONG, Value: ULONG, Mask: ULONG) -> ULONG;
+    /// Opens or closes the optical drive tray.
+    pub fn HalOpenCloseODDTray(Open: ULONG);
+    pub fn HalReadWritePCISpace(
+        BusNumber: ULONG,
+        DeviceNumber: ULONG,
+        FunctionNumber: ULONG,
+        RegisterNumber: ULONG,
+        Buffer: PVOID,
+        Length: ULONG,
+        WritePCISpace: core::ffi::c_ulong,
+    );
+    pub fn HalRegisterPowerDownNotification(
+        Registration: *mut _HAL_POWER_DOWN_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    /** Registers a system management controller event callback when Register
+ is true and removes it otherwise. Registration must stay valid while
+ registered.*/
+    pub fn HalRegisterSMCNotification(
+        Registration: PHAL_SMC_REGISTRATION,
+        Register: BOOLEAN,
+    );
+    /** Restarts or shuts down the console. Stock XBDM code continues after the
+ call, so it is not declared to diverge.*/
+    pub fn HalReturnToFirmware(Routine: FIRMWARE_REENTRY);
+    /** Sends a 16-byte message to the system management controller and
+ receives the 16-byte reply.*/
+    pub fn HalSendSMCMessage(Request: PSMC_MESSAGE, Reply: PSMC_MESSAGE);
+    pub fn HalSetAudioEnable(Enable: core::ffi::c_ulong);
+    /// Removes all entries from a singly linked list. Returns the first entry.
+    pub fn InterlockedFlushSList(ListHead: PSLIST_HEADER) -> PSINGLE_LIST_ENTRY;
+    /// Removes the first entry from a singly linked list. Returns the entry or NULL.
+    pub fn InterlockedPopEntrySList(ListHead: PSLIST_HEADER) -> PSINGLE_LIST_ENTRY;
+    pub fn InterlockedPushEntrySList(
+        ListHead: PSLIST_HEADER,
+        ListEntry: PSINGLE_LIST_ENTRY,
+    ) -> PSINGLE_LIST_ENTRY;
+    /// Acquires the device object lock. Returns the IRQL that IoReleaseDeviceObjectLock restores.
+    pub fn IoAcquireDeviceObjectLock() -> KIRQL;
+    /// Allocates an I/O request packet with StackSize stack locations. Returns it or NULL.
+    pub fn IoAllocateIrp(StackSize: CHAR) -> PIRP;
+    pub fn IoBuildAsynchronousFsdRequest(
+        MajorFunction: ULONG,
+        DeviceObject: PDEVICE_OBJECT,
+        Buffer: PVOID,
+        Length: ULONG,
+        StartingOffset: PLARGE_INTEGER,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+    ) -> PIRP;
+    pub fn IoBuildDeviceIoControlRequest(
+        IoControlCode: ULONG,
+        DeviceObject: PDEVICE_OBJECT,
+        InputBuffer: PVOID,
+        InputBufferLength: ULONG,
+        OutputBuffer: PVOID,
+        OutputBufferLength: ULONG,
+        Event: PKEVENT,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+    ) -> PIRP;
+    pub fn IoBuildSynchronousFsdRequest(
+        MajorFunction: ULONG,
+        DeviceObject: PDEVICE_OBJECT,
+        Buffer: PVOID,
+        Length: ULONG,
+        StartingOffset: PLARGE_INTEGER,
+        Event: PKEVENT,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+    ) -> PIRP;
+    pub fn IoCallDriver(DeviceObject: PDEVICE_OBJECT, Irp: PIRP) -> NTSTATUS;
+    pub fn IoCheckShareAccess(
+        DesiredAccess: ACCESS_MASK,
+        DesiredShareAccess: ULONG,
+        FileObject: *mut _FILE_OBJECT,
+        ShareAccess: *mut _SHARE_ACCESS,
+        Update: core::ffi::c_ulong,
+    ) -> NTSTATUS;
+    /// Completes an I/O request packet.
+    pub fn IoCompleteRequest(Irp: PIRP, PriorityBoost: CHAR);
+    pub static mut __imp_IoCompletionObjectType: *mut OBJECT_TYPE;
+    /// Creates a device object for a driver. The device object address is stored at DeviceObject.
+    pub fn IoCreateDevice(
+        DriverObject: PDRIVER_OBJECT,
+        DeviceExtensionSize: ULONG,
+        DeviceName: POBJECT_STRING,
+        DeviceType: ULONG,
+        Attributes: ULONG,
+        DeviceObject: *mut PDEVICE_OBJECT,
+    ) -> NTSTATUS;
+    pub fn IoCreateFile(
+        FileHandle: PHANDLE,
+        DesiredAccess: ACCESS_MASK,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+        AllocationSize: PLARGE_INTEGER,
+        FileAttributes: ULONG,
+        ShareAccess: ULONG,
+        Disposition: ULONG,
+        CreateOptions: ULONG,
+        Options: ULONG,
+    ) -> NTSTATUS;
+    pub fn IoDeleteDevice(DeviceObject: PDEVICE_OBJECT);
+    /// Object type of device objects.
+    pub static mut __imp_IoDeviceObjectType: *mut _OBJECT_TYPE;
+    /// Dismounts the file system volume on a device object.
+    pub fn IoDismountVolume(DeviceObject: PDEVICE_OBJECT) -> NTSTATUS;
+    /// Dismounts the file system volume that an open file belongs to.
+    pub fn IoDismountVolumeByFileHandle(FileHandle: HANDLE) -> NTSTATUS;
+    pub fn IoDismountVolumeByName(DeviceName: POBJECT_STRING) -> NTSTATUS;
+    pub static mut __imp_IoFileObjectType: *mut OBJECT_TYPE;
+    pub fn IoFreeIrp(Irp: PIRP);
+    pub fn IoInitializeIrp(Irp: PIRP, PacketSize: USHORT, StackSize: CHAR);
+    /// Completes an I/O request packet with an invalid device request status.
+    pub fn IoInvalidDeviceRequest(DeviceObject: PDEVICE_OBJECT, Irp: PIRP) -> NTSTATUS;
+    pub fn ExSetBetaFeaturesEnabled(BetaFeatures: ULONG) -> NTSTATUS;
+    pub fn IoQueueThreadIrp(Irp: PIRP);
+    /// Releases the device object lock and restores OldIrql.
+    pub fn IoReleaseDeviceObjectLock(OldIrql: KIRQL);
+    pub fn IoRemoveShareAccess(
+        FileObject: *mut _FILE_OBJECT,
+        ShareAccess: *mut _SHARE_ACCESS,
+    );
+    pub fn IoSetIoCompletion(
+        IoCompletion: PVOID,
+        KeyContext: PVOID,
+        ApcContext: PVOID,
+        IoStatus: NTSTATUS,
+        IoStatusInformation: ULONG_PTR,
+    ) -> NTSTATUS;
+    pub fn IoSetShareAccess(
+        DesiredAccess: ACCESS_MASK,
+        DesiredShareAccess: ULONG,
+        FileObject: *mut _FILE_OBJECT,
+        ShareAccess: *mut _SHARE_ACCESS,
+    );
+    /// Starts the next queued I/O request packet of a device.
+    pub fn IoStartNextPacket(DeviceObject: PDEVICE_OBJECT);
+    pub fn IoStartNextPacketByKey(DeviceObject: PDEVICE_OBJECT, Key: ULONG);
+    /// Starts or queues an I/O request packet on a device.
+    pub fn IoStartPacket(DeviceObject: PDEVICE_OBJECT, Irp: PIRP, Key: PULONG);
+    /// Sends a device I/O control request to a device object and waits for it.
+    pub fn IoSynchronousDeviceIoControlRequest(
+        IoControlCode: ULONG,
+        DeviceObject: PDEVICE_OBJECT,
+        InputBuffer: PVOID,
+        InputBufferLength: ULONG,
+        OutputBuffer: PVOID,
+        OutputBufferLength: ULONG,
+        ReturnedOutputBufferLength: PULONG,
+    ) -> NTSTATUS;
+    /// Sends a read or write request (an IRP_MJ_* value) to a device object and waits for it.
+    pub fn IoSynchronousFsdRequest(
+        MajorFunction: ULONG,
+        DeviceObject: PDEVICE_OBJECT,
+        Buffer: PVOID,
+        Length: ULONG,
+        StartingOffset: PLARGE_INTEGER,
+    ) -> NTSTATUS;
     /// Acquires a spin lock. The caller is already at DISPATCH_LEVEL.
     pub fn KeAcquireSpinLockAtRaisedIrql(SpinLock: PKSPIN_LOCK);
+    pub fn KeAlertResumeThread(Thread: PKTHREAD) -> ULONG;
+    pub fn KeAlertThread(Thread: PKTHREAD, AlertMode: KPROCESSOR_MODE) -> BOOLEAN;
+    pub fn KeBlowFuses(Flags: ULONG) -> ULONG;
+    pub fn KeBoostPriorityThread(Thread: PKTHREAD, Increment: KPRIORITY);
     /// Halts the system with a bug check code.
     pub fn KeBugCheck(BugCheckCode: ULONG) -> !;
     /// Halts the system with a bug check code and four parameters.
@@ -7233,8 +9171,15 @@ unsafe extern "C" {
     ) -> !;
     /// Cancels a timer. True when the timer was set.
     pub fn KeCancelTimer(Timer: PKTIMER) -> BOOLEAN;
+    pub fn KeConnectInterrupt(Interrupt: *mut _KINTERRUPT) -> core::ffi::c_ulong;
     /// Builds a thread context from kernel trap frames.
     pub fn KeContextFromKframes(TrapFrame: PKTRAP_FRAME, ContextRecord: *mut _CONTEXT);
+    pub fn KeContextToKframes(
+        TrapFrame: PKTRAP_FRAME,
+        ContextRecord: PCONTEXT,
+        ContextFlags: ULONG,
+    );
+    pub fn KeCreateUserMode(Mode: ULONG, PageTable: PVOID) -> NTSTATUS;
     /** Address of the debug monitor data block that the kernel reads, or 0.
  The debug monitor stores it. While a block is published, the kernel
  calls the routines it names, so the block must stay valid and its
@@ -7246,18 +9191,64 @@ unsafe extern "C" {
         Alertable: BOOLEAN,
         Interval: PLARGE_INTEGER,
     ) -> NTSTATUS;
+    pub fn KeDeleteUserMode(Mode: ULONG);
+    pub fn KeDisconnectInterrupt(Interrupt: *mut _KINTERRUPT) -> core::ffi::c_ulong;
+    pub fn KeEnableFpuExceptions(Enable: BOOL);
     /// Enables the processor performance monitor.
     pub fn KeEnablePPUPerformanceMonitor() -> ULONG;
     /// Disables normal kernel APC delivery to the current thread.
     pub fn KeEnterCriticalRegion();
     /// Flushes the data cache for an address range.
     pub fn KeFlushCacheRange(BaseAddress: PVOID, Length: ULONG);
+    pub fn KeFlushCurrentEntireTb();
+    pub fn KeFlushEntireTb();
+    pub fn KeFlushUserModeCurrentTb(Mode: ULONG);
+    pub fn KeFlushUserModeTb(Mode: ULONG);
     /// Returns the process type of the current thread.
     pub fn KeGetCurrentProcessType() -> KPROCESS_TYPE;
     /// Reads a performance monitor register.
     pub fn KeGetPMWRegister(Register: ULONG) -> ULONGLONG;
+    pub fn KeGetPRVRegister(Offset: ULONG) -> QWORD;
     /// Reads a special purpose register. Only the low word of the result is returned.
     pub fn KeGetSpecialPurposeRegister(Register: ULONG) -> ULONG;
+    pub fn KeLockL2(
+        Slot: ULONG,
+        BaseAddress: ULONG,
+        Size: ULONG,
+        ReplacementWays: ULONG,
+        LockedWays: ULONG,
+    ) -> NTSTATUS;
+    pub fn KeUnlockL2(Slot: ULONG);
+    pub fn KeInitializeApc(
+        Apc: *mut _KAPC,
+        Thread: PKTHREAD,
+        KernelRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut _KAPC,
+                arg2: *mut ::core::option::Option<
+                    unsafe extern "C" fn(
+                        arg1: *mut core::ffi::c_void,
+                        arg2: *mut core::ffi::c_void,
+                        arg3: *mut core::ffi::c_void,
+                    ),
+                >,
+                arg3: *mut *mut core::ffi::c_void,
+                arg4: *mut *mut core::ffi::c_void,
+                arg5: *mut *mut core::ffi::c_void,
+            ),
+        >,
+        RundownRoutine: ::core::option::Option<unsafe extern "C" fn(arg1: *mut _KAPC)>,
+        NormalRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: *mut core::ffi::c_void,
+                arg3: *mut core::ffi::c_void,
+            ),
+        >,
+        ApcMode: KPROCESSOR_MODE,
+        NormalContext: PVOID,
+    );
+    pub fn KeInitializeDeviceQueue(DeviceQueue: *mut _KDEVICE_QUEUE);
     /// Initializes a deferred procedure call object.
     pub fn KeInitializeDpc(
         Dpc: PKDPC,
@@ -7266,11 +9257,40 @@ unsafe extern "C" {
     );
     /// Initializes an event object.
     pub fn KeInitializeEvent(Event: PKEVENT, Type: EVENT_TYPE, State: BOOLEAN);
+    pub fn KeInitializeInterrupt(
+        Interrupt: *mut _KINTERRUPT,
+        ServiceRoutine: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut _KINTERRUPT, arg2: *mut core::ffi::c_void),
+        >,
+        ServiceContext: PVOID,
+        BusIrql: UCHAR,
+        InterruptMode: core::ffi::c_uint,
+        TargetProcessors: KAFFINITY,
+    );
+    pub fn KeInitializeMutant(Mutant: *mut _KMUTANT, InitialOwner: BOOLEAN);
+    pub fn KeInitializeQueue(Queue: *mut _KQUEUE, Count: ULONG);
     /// Initializes a semaphore object with a count and limit.
     pub fn KeInitializeSemaphore(Semaphore: PKSEMAPHORE, Count: LONG, Limit: LONG);
     /** Initializes a timer object for processes of ProcessType. Stock XBDM
  passes PROCESS_TYPE_SYSTEM for its capture timer.*/
     pub fn KeInitializeTimerEx(Timer: PKTIMER, Type: TIMER_TYPE, ProcessType: UCHAR);
+    pub fn KeInsertByKeyDeviceQueue(
+        DeviceQueue: *mut _KDEVICE_QUEUE,
+        DeviceQueueEntry: *mut _KDEVICE_QUEUE_ENTRY,
+        SortKey: ULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn KeInsertDeviceQueue(
+        DeviceQueue: *mut _KDEVICE_QUEUE,
+        DeviceQueueEntry: *mut _KDEVICE_QUEUE_ENTRY,
+    ) -> core::ffi::c_ulong;
+    pub fn KeInsertHeadQueue(Queue: *mut _KQUEUE, Entry: PLIST_ENTRY) -> LONG;
+    pub fn KeInsertQueue(Queue: *mut _KQUEUE, Entry: PLIST_ENTRY) -> LONG;
+    pub fn KeInsertQueueApc(
+        Apc: *mut _KAPC,
+        SystemArgument1: PVOID,
+        SystemArgument2: PVOID,
+        Increment: KPRIORITY,
+    ) -> core::ffi::c_ulong;
     /// Queues a deferred procedure call. True when it was queued.
     pub fn KeInsertQueueDpc(
         Dpc: PKDPC,
@@ -7284,12 +9304,26 @@ unsafe extern "C" {
     ) -> ULONG_PTR;
     /// Enables normal kernel APC delivery to the current thread.
     pub fn KeLeaveCriticalRegion();
+    pub fn KePulseEvent(Event: PKEVENT, Increment: KPRIORITY, Wait: BOOLEAN) -> LONG;
+    pub fn KeQueryBackgroundProcessors() -> KAFFINITY;
+    pub fn KeQueryBasePriorityThread(Thread: PKTHREAD) -> LONG;
+    pub fn KeQueryInterruptTime() -> ULONGLONG;
     /// Returns the timebase frequency.
     pub fn KeQueryPerformanceFrequency() -> ULONGLONG;
     /// Stores the system time as a FILETIME.
     pub fn KeQuerySystemTime(CurrentTime: PLARGE_INTEGER);
     /// Raises the IRQL to DISPATCH_LEVEL. Returns the previous IRQL.
     pub fn KeRaiseIrqlToDpcLevel() -> KIRQL;
+    pub fn KeRegisterDriverNotification(
+        Registration: *mut _KDRIVER_NOTIFICATION_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn KeReleaseMutant(
+        Mutant: *mut _KMUTANT,
+        Increment: KPRIORITY,
+        Abandoned: BOOLEAN,
+        Wait: BOOLEAN,
+    ) -> LONG;
     /// Releases a semaphore object. Returns the previous count.
     pub fn KeReleaseSemaphore(
         Semaphore: PKSEMAPHORE,
@@ -7299,27 +9333,56 @@ unsafe extern "C" {
     ) -> LONG;
     /// Releases a spin lock without changing the IRQL.
     pub fn KeReleaseSpinLockFromRaisedIrql(SpinLock: PKSPIN_LOCK);
+    pub fn KeRemoveByKeyDeviceQueue(
+        DeviceQueue: *mut _KDEVICE_QUEUE,
+        SortKey: ULONG,
+    ) -> *mut _KDEVICE_QUEUE_ENTRY;
+    pub fn KeRemoveDeviceQueue(
+        DeviceQueue: *mut _KDEVICE_QUEUE,
+    ) -> *mut _KDEVICE_QUEUE_ENTRY;
+    pub fn KeRemoveEntryDeviceQueue(
+        DeviceQueue: *mut _KDEVICE_QUEUE,
+        DeviceQueueEntry: *mut _KDEVICE_QUEUE_ENTRY,
+    ) -> BOOLEAN;
+    pub fn KeRemoveQueue(
+        Queue: *mut _KQUEUE,
+        WaitMode: KPROCESSOR_MODE,
+        Timeout: PLARGE_INTEGER,
+    ) -> PLIST_ENTRY;
     /// Removes a deferred procedure call from the queue. True when it was queued.
     pub fn KeRemoveQueueDpc(Dpc: PKDPC) -> BOOLEAN;
     /// Sets an event object to not signaled. Returns the previous state.
     pub fn KeResetEvent(Event: PKEVENT) -> LONG;
+    pub fn KeRestoreFloatingPointState();
     /// Decrements the suspend count of a thread object. Returns the previous count.
     pub fn KeResumeThread(Thread: PKTHREAD) -> ULONG;
+    pub fn KeRetireDpcList();
+    pub fn KeRundownQueue(Queue: *mut _KQUEUE) -> PLIST_ENTRY;
+    pub fn KeSaveFloatingPointState();
     /// Sets the processor affinity of a thread. The previous affinity is stored at PreviousAffinity.
     pub fn KeSetAffinityThread(
         Thread: PKTHREAD,
         Affinity: KAFFINITY,
         PreviousAffinity: PKAFFINITY,
     ) -> NTSTATUS;
+    pub fn KeSetBackgroundProcessors(Processors: KAFFINITY);
     /// Sets the base priority increment of a thread object.
     pub fn KeSetBasePriorityThread(Thread: PKTHREAD, Increment: LONG) -> LONG;
+    pub fn KeSetCurrentProcessType(ProcessType: ULONG);
+    pub fn KeSetDisableBoostThread(
+        Thread: PKTHREAD,
+        Disable: core::ffi::c_ulong,
+    ) -> BOOLEAN;
     /** Sets an event object to signaled. Returns the previous state. Increment
  is usually EVENT_INCREMENT.*/
     pub fn KeSetEvent(Event: PKEVENT, Increment: KPRIORITY, Wait: BOOLEAN) -> LONG;
+    pub fn KeSetEventBoostPriority(Event: PKEVENT, Thread: *mut PKTHREAD);
     /// Writes a performance monitor register. The export takes the 64-bit Value in one register.
     pub fn KeSetPMWRegister(Register: ULONG, Value: ULONGLONG);
+    pub fn KeSetPowerMode(PowerMode: LONG) -> ULONG;
     /// Writes a performance monitor register. The export takes the 64-bit Value in one register.
     pub fn KeSetPRVRegister(Register: ULONG, Value: ULONGLONG);
+    pub fn KeSetPriorityClassThread(Thread: PKTHREAD, HighPriority: BOOLEAN);
     /// Sets the priority of a thread object. Returns the previous priority.
     pub fn KeSetPriorityThread(Thread: PKTHREAD, Priority: KPRIORITY) -> KPRIORITY;
     /// Writes a special purpose register. The export takes the 64-bit Value in one register.
@@ -7340,8 +9403,9 @@ unsafe extern "C" {
     pub fn KeSuspendThread(Thread: PKTHREAD) -> ULONG;
     /// Invalidates the instruction cache for an address range.
     pub fn KeSweepIcacheRange(BaseAddress: PVOID, Length: SIZE_T);
+    pub fn KeTestAlertThread(AlertMode: KPROCESSOR_MODE) -> BOOLEAN;
     /// Kernel time stamp bundle.
-    pub static mut __imp_KeTimeStampBundle: PKTIME_STAMP_BUNDLE;
+    pub static mut __imp_KeTimeStampBundle: *mut _KTIME_STAMP_BUNDLE;
     /// Tries to acquire a spin lock at DISPATCH_LEVEL. True when acquired.
     pub fn KeTryToAcquireSpinLockAtRaisedIrql(SpinLock: PKSPIN_LOCK) -> BOOLEAN;
     /** Waits on several dispatcher objects. WaitBlockArray may be NULL for up
@@ -7372,319 +9436,26 @@ unsafe extern "C" {
     pub fn KfLowerIrql(NewIrql: KIRQL);
     /// Releases a spin lock and restores OldIrql.
     pub fn KfReleaseSpinLock(SpinLock: PKSPIN_LOCK, OldIrql: KIRQL);
-    /// Allocates a thread local storage index. Returns TLS_OUT_OF_INDEXES when none is free.
-    pub fn KeTlsAlloc() -> ULONG;
-    /// Frees a thread local storage index. True on success.
-    pub fn KeTlsFree(Index: ULONG) -> BOOLEAN;
-    /// Returns the value of a thread local storage index for the current thread.
-    pub fn KeTlsGetValue(Index: ULONG) -> PVOID;
-    /// Sets the value of a thread local storage index for the current thread. True on success.
-    pub fn KeTlsSetValue(Index: ULONG, Value: PVOID) -> BOOLEAN;
-    /// Creates an object directory.
-    pub fn NtCreateDirectoryObject(
-        DirectoryHandle: PHANDLE,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-    ) -> NTSTATUS;
-    /// Opens an object directory.
-    pub fn NtOpenDirectoryObject(
-        DirectoryHandle: PHANDLE,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-    ) -> NTSTATUS;
-    /// Reads one entry of an object directory. Context holds the enumeration position.
-    pub fn NtQueryDirectoryObject(
-        DirectoryHandle: HANDLE,
-        DirectoryInformation: POBJECT_DIRECTORY_INFORMATION,
-        Length: ULONG,
-        RestartScan: BOOLEAN,
-        Context: PULONG,
-        ReturnLength: PULONG,
-    ) -> NTSTATUS;
-    /// Allocates an object of type ObjectType with a body of ObjectBodySize bytes.
-    pub fn ObCreateObject(
-        ObjectType: POBJECT_TYPE,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        ObjectBodySize: ULONG,
-        Object: *mut PVOID,
-    ) -> NTSTATUS;
-    /// Creates a symbolic link object from SymbolicLinkName to DeviceName.
-    pub fn ObCreateSymbolicLink(
-        SymbolicLinkName: POBJECT_STRING,
-        DeviceName: POBJECT_STRING,
-    ) -> NTSTATUS;
-    /// Deletes the symbolic link object SymbolicLinkName.
-    pub fn ObDeleteSymbolicLink(SymbolicLinkName: POBJECT_STRING) -> NTSTATUS;
-    /// Releases a reference to an object.
-    pub fn ObDereferenceObject(Object: PVOID);
-    /** Inserts an object into the handle table and object directory. The handle
- is stored at Handle.*/
-    pub fn ObInsertObject(
-        Object: PVOID,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        ObjectPointerBias: ULONG,
-        Handle: PHANDLE,
-    ) -> NTSTATUS;
-    /// Finds a thread object by thread ID and references it.
-    pub fn ObLookupAnyThreadByThreadId(
-        ThreadId: HANDLE,
-        Thread: *mut PKTHREAD,
-    ) -> NTSTATUS;
-    /// Removes the permanent flag of a named object.
-    pub fn ObMakeTemporaryObject(Object: PVOID);
-    /// Opens a named object and stores a handle.
-    pub fn ObOpenObjectByName(
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        ObjectType: POBJECT_TYPE,
-        ParseContext: PVOID,
-        Handle: PHANDLE,
-    ) -> NTSTATUS;
-    /// References the object of a handle. A NULL ObjectType accepts any type.
-    pub fn ObReferenceObjectByHandle(
-        Handle: HANDLE,
-        ObjectType: POBJECT_TYPE,
-        ReturnedObject: *mut PVOID,
-    ) -> NTSTATUS;
-    /// References a named object. Attributes are OBJ_* flags.
-    pub fn ObReferenceObjectByName(
-        ObjectName: POBJECT_STRING,
-        Attributes: ULONG,
-        ObjectType: POBJECT_TYPE,
-        ParseContext: PVOID,
-        Object: *mut PVOID,
-    ) -> NTSTATUS;
-    /// Reads the target of a symbolic link object into OutputString.
-    pub fn ObTranslateSymbolicLink(
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        OutputString: POBJECT_STRING,
-    ) -> NTSTATUS;
-    /// Raises a breakpoint exception to the attached debugger.
-    pub fn DbgBreakPoint();
-    /// Writes a formatted string to the debug output.
-    pub fn DbgPrint(Format: PCSZ, ...) -> ULONG;
-    /// Removes all entries from a singly linked list. Returns the first entry.
-    pub fn InterlockedFlushSList(ListHead: PSLIST_HEADER) -> PSINGLE_LIST_ENTRY;
-    /// Removes the first entry from a singly linked list. Returns the entry or NULL.
-    pub fn InterlockedPopEntrySList(ListHead: PSLIST_HEADER) -> PSINGLE_LIST_ENTRY;
-    /// Reports a failed assertion to the debugger.
-    pub fn RtlAssert(
-        FailedAssertion: PVOID,
-        FileName: PVOID,
-        LineNumber: ULONG,
-        Message: PCSZ,
-    );
-    /// Stores the context of the current thread.
-    pub fn RtlCaptureContext(ContextRecord: PCONTEXT);
-    /** Compares String1 and String2, Length1 and Length2 characters, or up to the terminator for
- 0xFFFFFFFF. With CaseInsensitive nonzero, characters that differ are compared upcased.
- Returns the difference of the first differing characters, else of the lengths.*/
-    pub fn RtlCompareUnicodeStringN(
-        String1: PCWSTR,
-        Length1: ULONG,
-        String2: PCWSTR,
-        Length2: ULONG,
-        CaseInsensitive: ULONG,
+    pub static mut __imp_KiBugCheckData: *mut [core::ffi::c_ulong; 5usize];
+    pub fn LDICreateDecompression(
+        BlockSizeMax: *const ULONG,
+        Configuration: *mut LZXDECOMPRESS,
+        Alloc: ::core::option::Option<
+            unsafe extern "C" fn(arg1: core::ffi::c_ulong) -> *mut core::ffi::c_void,
+        >,
+        Free: ::core::option::Option<unsafe extern "C" fn(arg1: *mut core::ffi::c_void)>,
+        Memory: PUCHAR,
+        SourceSizeMin: PULONG,
+        Context: *mut *mut _LDI_CONTEXT,
     ) -> LONG;
-    /// Enters a critical section.
-    pub fn RtlEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
-    /// Stores the low and high stack limits of the current thread.
-    pub fn RtlGetStackLimits(StackLimit: PULONG_PTR, StackBase: PULONG_PTR);
-    /// Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key.
-    pub fn RtlImageXexHeaderField(XexHeaderBase: PVOID, Key: ULONG) -> PVOID;
-    /// Initializes a critical section.
-    pub fn RtlInitializeCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
-    /// Initializes a critical section with a spin count.
-    pub fn RtlInitializeCriticalSectionAndSpinCount(
-        CriticalSection: PRTL_CRITICAL_SECTION,
-        SpinCount: ULONG,
-    ) -> NTSTATUS;
-    /// Leaves a critical section.
-    pub fn RtlLeaveCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
-    /// Converts an NTSTATUS value to a Win32 error code.
-    pub fn RtlNtStatusToDosError(Status: NTSTATUS) -> ULONG;
-    /// Tries to enter a critical section. True when entered.
-    pub fn RtlTryEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION) -> BOOLEAN;
-    /** Unwinds the frames above TargetFrame, running their termination handlers,
- and continues at TargetIp with ReturnValue in r3. ContextRecord is scratch.*/
-    pub fn RtlUnwind2(
-        TargetFrame: PVOID,
-        TargetIp: PVOID,
-        ExceptionRecord: PEXCEPTION_RECORD,
-        ReturnValue: PVOID,
-        ContextRecord: PCONTEXT,
-    );
-    /** Formats into Buffer from a va_list. ArgList is a console va_list: 8-byte
- slots, 32-bit values in the low word.*/
-    pub fn _vsnprintf(Buffer: PCHAR, Count: SIZE_T, Format: PCSZ, ArgList: PVOID) -> INT;
-    /// Returns the address of a PE data directory of an image. Its size is stored at Size.
-    pub fn RtlImageDirectoryEntryToData(
-        Base: PVOID,
-        MappedAsImage: BOOLEAN,
-        DirectoryEntry: IMAGE_DIRECTORY_ENTRY,
-        Size: PULONG,
-    ) -> PVOID;
-    /// Returns the PE NT headers of an image, or NULL.
-    pub fn RtlImageNtHeader(Base: PVOID) -> PIMAGE_NT_HEADERS;
-    /// Writes a crash dump for an exception record and context.
-    pub fn DumpWriteDump(
-        ExceptionRecord: *mut _EXCEPTION_RECORD,
-        ContextRecord: *mut _CONTEXT,
-        Flags: ULONG,
-    ) -> NTSTATUS;
-    /** Allocates NumberOfBytes of pool memory with a four-character tag.
- Returns the address or NULL.*/
-    pub fn ExAllocatePoolWithTag(NumberOfBytes: SIZE_T, Tag: ULONG) -> PVOID;
-    /** Allocates pool memory of type PoolType with a four-character tag.
- Returns the address or NULL.*/
-    pub fn ExAllocatePoolTypeWithTag(
-        NumberOfBytes: SIZE_T,
-        Tag: ULONG,
-        PoolType: POOL_TYPE,
-    ) -> PVOID;
-    /** Console game region. The dashboard 2.0.6717 compares the first 16 bits
- with 0x0101 to select Japanese video mode names.*/
-    pub static mut __imp_ExConsoleGameRegion: PUSHORT;
-    /** Creates a thread. With SystemRoutine NULL the thread enters StartRoutine
- with StartContext. Returning from the start routine ends the thread with
- the returned value as its exit code, as ExTerminateThread does. Zero
- CreationFlags start it at once. ThreadHandle receives the thread handle,
- or the referenced thread object with EX_CREATE_FLAG_RETURN_KTHREAD.*/
-    pub fn ExCreateThread(
-        ThreadHandle: PHANDLE,
-        StackSize: SIZE_T,
-        ThreadId: PULONG,
-        SystemRoutine: PKSYSTEM_ROUTINE,
-        StartRoutine: PKSTART_ROUTINE,
-        StartContext: PVOID,
-        CreationFlags: ULONG,
-    ) -> NTSTATUS;
-    /// Frees pool memory.
-    pub fn ExFreePool(P: PVOID);
-    /** Reads a configuration setting into Buffer. The setting size is stored at
- ResultSize when not null.*/
-    pub fn ExGetXConfigSetting(
-        Category: USHORT,
-        Setting: USHORT,
-        Buffer: PVOID,
-        BufferSize: USHORT,
-        ResultSize: PUSHORT,
-    ) -> NTSTATUS;
-    /** Registers a thread creation and deletion callback when Register is true
- and removes it otherwise. Registration must stay valid while registered.*/
-    pub fn ExRegisterThreadNotification(
-        Registration: PEX_THREAD_REGISTRATION,
-        Register: BOOLEAN,
-    );
-    /** Registers a title termination callback when Register is true and removes
- it otherwise. Registration must stay valid while registered.*/
-    pub fn ExRegisterTitleTerminateNotification(
-        Registration: PEX_TITLE_TERMINATE_REGISTRATION,
-        Register: BOOLEAN,
-    );
-    /// Writes a configuration setting from Buffer.
-    pub fn ExSetXConfigSetting(
-        Category: USHORT,
-        Setting: USHORT,
-        Buffer: PVOID,
-        BufferSize: USHORT,
-    ) -> NTSTATUS;
-    /// Ends the current thread with ExitStatus without unwinding its stack.
-    pub fn ExTerminateThread(ExitStatus: NTSTATUS) -> !;
-    /// Object type of thread objects.
-    pub static mut __imp_ExThreadObjectType: *mut _OBJECT_TYPE;
-    /// Calls a debug monitor service (ExDm*) of the kernel.
-    pub fn ExDebugMonitorService(
-        Service: ULONG,
-        Argument1: PVOID,
-        Argument2: ULONG,
-        Argument3: PVOID,
-    ) -> NTSTATUS;
-    /// Command line of the running executable, NUL-terminated.
-    pub static mut __imp_ExLoadedCommandLine: *mut [CHAR; 512usize];
-    /// Object path of the running executable, NUL-terminated.
-    pub static mut __imp_ExLoadedImageName: *mut [CHAR; 256usize];
-    /// Replaces a 4-byte configuration setting with (old & AndMask) | OrMask.
-    pub fn ExReadModifyWriteXConfigSettingUlong(
-        Category: USHORT,
-        Setting: USHORT,
-        AndMask: ULONG,
-        OrMask: ULONG,
-    ) -> NTSTATUS;
-    /** Hands a signed expansion image to the hypervisor, which verifies and
- installs it. Fails with STATUS_INVALID_PARAMETER when ImageSize is above
- EX_EXPANSION_MAX_SIZE or not a multiple of EX_EXPANSION_SIZE_ALIGNMENT,
- and with STATUS_UNSUCCESSFUL when the hypervisor refuses the image.
-
- The kernel passes MmGetPhysicalAddress(ImageBase) to the hypervisor
- without copying. The image must be physically contiguous, start on a
- multiple of 0x80 and stay within one 64 KiB physical block; a physical
- address below 0x40000 or above the top of memory halts the console. The
- hypervisor moves the buffer into integrity-protected memory and zeroes
- it afterwards. A buffer that covers only part of its pages halts the
- stock 16547 hypervisor, so pass a whole 64 KiB block with the image at
- its start and ImageSize EX_EXPANSION_MAX_SIZE: memory from
- MmAllocatePhysicalMemoryEx with MEM_LARGE_PAGES, a lowest address of
- 0x40000 and a 64 KiB alignment. The hypervisor reads the image size
- from the image header.*/
-    pub fn ExExpansionInstall(ImageBase: PVOID, ImageSize: ULONG) -> NTSTATUS;
-    /** Calls the installed kernel expansion ExpansionId with four arguments and
- returns its status. Fails with STATUS_NOT_IMPLEMENTED when no expansion
- of that id is installed. The meaning of the arguments is the
- expansion's.*/
-    pub fn ExExpansionCall(
-        ExpansionId: ULONG,
-        Argument1: ULONG_PTR,
-        Argument2: ULONG_PTR,
-        Argument3: ULONG_PTR,
-        Argument4: ULONG_PTR,
-    ) -> NTSTATUS;
-    /// Sets an event to not signaled.
-    pub fn NtClearEvent(EventHandle: HANDLE) -> NTSTATUS;
-    /// Closes a handle.
-    pub fn NtClose(Handle: HANDLE) -> NTSTATUS;
-    /// Creates an event.
-    pub fn NtCreateEvent(
-        EventHandle: PHANDLE,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        EventType: EVENT_TYPE,
-        InitialState: BOOLEAN,
-    ) -> NTSTATUS;
-    /// Creates a semaphore with a count and limit.
-    pub fn NtCreateSemaphore(
-        SemaphoreHandle: PHANDLE,
-        ObjectAttributes: POBJECT_ATTRIBUTES,
-        InitialCount: LONG,
-        MaximumCount: LONG,
-    ) -> NTSTATUS;
-    /// Releases a semaphore. The previous count is stored at PreviousCount when not null.
-    pub fn NtReleaseSemaphore(
-        SemaphoreHandle: HANDLE,
-        ReleaseCount: LONG,
-        PreviousCount: PLONG,
-    ) -> NTSTATUS;
-    /// Sets an event to signaled. The previous state is stored at PreviousState when not null.
-    pub fn NtSetEvent(EventHandle: HANDLE, PreviousState: PLONG) -> NTSTATUS;
-    /// Sets the system time as a FILETIME. The previous time is stored at PreviousTime when not null.
-    pub fn NtSetSystemTime(
-        SystemTime: PLARGE_INTEGER,
-        PreviousTime: PLARGE_INTEGER,
-    ) -> NTSTATUS;
-    /// Waits on a handle. A null Timeout waits without limit.
-    pub fn NtWaitForSingleObjectEx(
-        Handle: HANDLE,
-        WaitMode: KPROCESSOR_MODE,
-        Alertable: BOOLEAN,
-        Timeout: PLARGE_INTEGER,
-    ) -> NTSTATUS;
-    /// Waits on several handles.
-    pub fn NtWaitForMultipleObjectsEx(
-        Count: ULONG,
-        Handles: *const HANDLE,
-        WaitType: WAIT_TYPE,
-        WaitMode: KPROCESSOR_MODE,
-        Alertable: BOOLEAN,
-        Timeout: PLARGE_INTEGER,
-    ) -> NTSTATUS;
-    /// Yields the remainder of the time slice of the current thread.
-    pub fn NtYieldExecution() -> NTSTATUS;
+    pub fn LDIDecompress(
+        Context: *mut _LDI_CONTEXT,
+        Source: PUCHAR,
+        SourceSize: ULONG,
+        Destination: PUCHAR,
+        DestinationSize: PULONG,
+    ) -> LONG;
+    pub fn LDIDestroyDecompression(Context: *mut _LDI_CONTEXT) -> LONG;
     /// Allocates physical memory. Returns the address or NULL.
     pub fn MmAllocatePhysicalMemory(
         MemoryRegionType: LONG,
@@ -7701,25 +9472,53 @@ unsafe extern "C" {
         HighestAcceptableAddress: ULONG_PTR,
         Alignment: ULONG_PTR,
     ) -> PVOID;
+    pub fn MmCreateKernelStack(NumberOfBytes: SIZE_T, PoolType: POOL_TYPE) -> PVOID;
+    pub fn MmDeleteKernelStack(KernelStackBase: PVOID, KernelStackLimit: PVOID);
     /// Frees physical memory that MmAllocatePhysicalMemoryEx allocated in MemoryRegionType.
     pub fn MmFreePhysicalMemory(MemoryRegionType: LONG, BaseAddress: PVOID);
     /// Translates a mapped virtual address to its physical address.
     pub fn MmGetPhysicalAddress(BaseAddress: PVOID) -> ULONG;
     /// True when an address is mapped.
     pub fn MmIsAddressValid(VirtualAddress: PVOID) -> BOOLEAN;
+    pub fn MmLockAndMapSegmentArray(
+        MemoryRegionType: LONG,
+        SegmentArray: *mut PVOID,
+        NumberOfBytes: SIZE_T,
+        ReadOnly: ULONG,
+    ) -> PVOID;
+    pub fn MmLockUnlockBufferPages(
+        BaseAddress: PVOID,
+        NumberOfBytes: SIZE_T,
+        UnlockPages: ULONG,
+    );
+    pub fn MmMapIoSpace(
+        MemoryRegionType: LONG,
+        PhysicalAddress: core::ffi::c_ulong,
+        NumberOfBytes: SIZE_T,
+        Protect: ULONG,
+    ) -> PVOID;
+    pub fn MmPersistPhysicalMemoryAllocation(
+        BaseAddress: PVOID,
+        Persist: ULONG,
+    ) -> NTSTATUS;
     /// Returns the page protection of an address.
     pub fn MmQueryAddressProtect(VirtualAddress: PVOID) -> ULONG;
     /// Returns the size of the allocation that contains an address.
     pub fn MmQueryAllocationSize(BaseAddress: PVOID) -> SIZE_T;
     /// Fills MemoryStatistics, whose Length field the caller sets.
     pub fn MmQueryStatistics(MemoryStatistics: PMM_STATISTICS) -> NTSTATUS;
-    /// Returns the address when the debugger may read it, else NULL.
-    pub fn MmDbgReadCheck(VirtualAddress: PVOID) -> PVOID;
-    /// Releases a mapping that MmDbgWriteCheck created.
-    pub fn MmDbgReleaseAddress(VirtualAddress: PVOID, Opaque: PULONG);
-    /** Maps VirtualAddress writable for the debugger. Returns the mapped
- address, else NULL. Opaque receives the state MmDbgReleaseAddress restores.*/
-    pub fn MmDbgWriteCheck(VirtualAddress: PVOID, Opaque: PULONG) -> PVOID;
+    pub fn MmSetAddressProtect(
+        BaseAddress: PVOID,
+        NumberOfBytes: ULONG,
+        NewProtect: ULONG,
+    );
+    pub fn MmSplitPhysicalMemoryAllocation(
+        BaseAddress: PVOID,
+        SplitAddress: PVOID,
+    ) -> PVOID;
+    pub fn MmUnlockAndUnmapSegmentArray(BaseAddress: PVOID);
+    pub fn MmUnmapIoSpace(BaseAddress: PVOID, NumberOfBytes: SIZE_T);
+    pub static mut __imp_Nls844UnicodeCaseTable: *const _NLS844_CASE_TABLE;
     /// Reserves or commits virtual memory. Base and size are updated in place.
     pub fn NtAllocateVirtualMemory(
         BaseAddress: *mut PVOID,
@@ -7728,69 +9527,22 @@ unsafe extern "C" {
         Protect: ULONG,
         MemoryRegionType: LONG,
     ) -> NTSTATUS;
-    /// Decommits or releases virtual memory. Base and size are updated in place.
-    pub fn NtFreeVirtualMemory(
-        BaseAddress: *mut PVOID,
-        RegionSize: PSIZE_T,
-        FreeType: ULONG,
-        MemoryRegionType: LONG,
+    pub fn NtCancelTimer(TimerHandle: HANDLE, CurrentState: PBOOLEAN) -> NTSTATUS;
+    /// Sets an event to not signaled.
+    pub fn NtClearEvent(EventHandle: HANDLE) -> NTSTATUS;
+    /// Closes a handle.
+    pub fn NtClose(Handle: HANDLE) -> NTSTATUS;
+    /// Creates an object directory.
+    pub fn NtCreateDirectoryObject(
+        DirectoryHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
     ) -> NTSTATUS;
-    /// Fills a memory basic information structure for an address.
-    pub fn NtQueryVirtualMemory(
-        BaseAddress: PVOID,
-        MemoryInformation: PMEMORY_BASIC_INFORMATION,
-        MemoryRegionType: LONG,
-    ) -> NTSTATUS;
-    /// Returns the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
-    pub fn FscGetCacheElementCount(ProcessType: ULONG) -> ULONG;
-    /// Sets the element count of a file system cache. ProcessType is a KPROCESS_TYPE value.
-    pub fn FscSetCacheElementCount(ProcessType: ULONG, ElementCount: ULONG) -> NTSTATUS;
-    /// Acquires the device object lock. Returns the IRQL that IoReleaseDeviceObjectLock restores.
-    pub fn IoAcquireDeviceObjectLock() -> KIRQL;
-    /// Allocates an I/O request packet with StackSize stack locations. Returns it or NULL.
-    pub fn IoAllocateIrp(StackSize: CHAR) -> PIRP;
-    /// Completes an I/O request packet.
-    pub fn IoCompleteRequest(Irp: PIRP, PriorityBoost: CHAR);
-    /// Creates a device object for a driver. The device object address is stored at DeviceObject.
-    pub fn IoCreateDevice(
-        DriverObject: PDRIVER_OBJECT,
-        DeviceExtensionSize: ULONG,
-        DeviceName: POBJECT_STRING,
-        DeviceType: ULONG,
-        Attributes: ULONG,
-        DeviceObject: *mut PDEVICE_OBJECT,
-    ) -> NTSTATUS;
-    /// Object type of device objects.
-    pub static mut __imp_IoDeviceObjectType: *mut _OBJECT_TYPE;
-    /// Dismounts the file system volume on a device object.
-    pub fn IoDismountVolume(DeviceObject: PDEVICE_OBJECT) -> NTSTATUS;
-    /// Dismounts the file system volume that an open file belongs to.
-    pub fn IoDismountVolumeByFileHandle(FileHandle: HANDLE) -> NTSTATUS;
-    /// Completes an I/O request packet with an invalid device request status.
-    pub fn IoInvalidDeviceRequest(DeviceObject: PDEVICE_OBJECT, Irp: PIRP) -> NTSTATUS;
-    /// Releases the device object lock and restores OldIrql.
-    pub fn IoReleaseDeviceObjectLock(OldIrql: KIRQL);
-    /// Starts the next queued I/O request packet of a device.
-    pub fn IoStartNextPacket(DeviceObject: PDEVICE_OBJECT);
-    /// Starts or queues an I/O request packet on a device.
-    pub fn IoStartPacket(DeviceObject: PDEVICE_OBJECT, Irp: PIRP, Key: PULONG);
-    /// Sends a device I/O control request to a device object and waits for it.
-    pub fn IoSynchronousDeviceIoControlRequest(
-        IoControlCode: ULONG,
-        DeviceObject: PDEVICE_OBJECT,
-        InputBuffer: PVOID,
-        InputBufferLength: ULONG,
-        OutputBuffer: PVOID,
-        OutputBufferLength: ULONG,
-        ReturnedOutputBufferLength: PULONG,
-    ) -> NTSTATUS;
-    /// Sends a read or write request (an IRP_MJ_* value) to a device object and waits for it.
-    pub fn IoSynchronousFsdRequest(
-        MajorFunction: ULONG,
-        DeviceObject: PDEVICE_OBJECT,
-        Buffer: PVOID,
-        Length: ULONG,
-        StartingOffset: PLARGE_INTEGER,
+    /// Creates an event.
+    pub fn NtCreateEvent(
+        EventHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        EventType: EVENT_TYPE,
+        InitialState: BOOLEAN,
     ) -> NTSTATUS;
     /// Creates or opens a file.
     pub fn NtCreateFile(
@@ -7803,6 +9555,34 @@ unsafe extern "C" {
         ShareAccess: ULONG,
         CreateDisposition: CREATE_DISPOSITION,
         CreateOptions: ULONG,
+    ) -> NTSTATUS;
+    pub fn NtCreateIoCompletion(
+        IoCompletionHandle: PHANDLE,
+        DesiredAccess: ACCESS_MASK,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        Count: ULONG,
+    ) -> NTSTATUS;
+    pub fn NtCreateMutant(
+        MutantHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        InitialOwner: BOOLEAN,
+    ) -> NTSTATUS;
+    /// Creates a semaphore with a count and limit.
+    pub fn NtCreateSemaphore(
+        SemaphoreHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        InitialCount: LONG,
+        MaximumCount: LONG,
+    ) -> NTSTATUS;
+    pub fn NtCreateSymbolicLinkObject(
+        LinkHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        LinkTarget: POBJECT_STRING,
+    ) -> NTSTATUS;
+    pub fn NtCreateTimer(
+        TimerHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        TimerType: TIMER_TYPE,
     ) -> NTSTATUS;
     /// Deletes a file.
     pub fn NtDeleteFile(ObjectAttributes: POBJECT_ATTRIBUTES) -> NTSTATUS;
@@ -7819,10 +9599,28 @@ unsafe extern "C" {
         OutputBuffer: PVOID,
         OutputBufferLength: ULONG,
     ) -> NTSTATUS;
+    pub fn NtDuplicateObject(
+        SourceHandle: HANDLE,
+        TargetHandle: PHANDLE,
+        Options: ULONG,
+    ) -> NTSTATUS;
     /// Writes buffered data of a file to the device.
     pub fn NtFlushBuffersFile(
         FileHandle: HANDLE,
         IoStatusBlock: PIO_STATUS_BLOCK,
+    ) -> NTSTATUS;
+    /// Decommits or releases virtual memory. Base and size are updated in place.
+    pub fn NtFreeVirtualMemory(
+        BaseAddress: *mut PVOID,
+        RegionSize: PSIZE_T,
+        FreeType: ULONG,
+        MemoryRegionType: LONG,
+    ) -> NTSTATUS;
+    pub fn NtMakeTemporaryObject(Handle: HANDLE) -> NTSTATUS;
+    /// Opens an object directory.
+    pub fn NtOpenDirectoryObject(
+        DirectoryHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
     ) -> NTSTATUS;
     /// Opens a file.
     pub fn NtOpenFile(
@@ -7832,6 +9630,31 @@ unsafe extern "C" {
         IoStatusBlock: PIO_STATUS_BLOCK,
         ShareAccess: ULONG,
         OpenOptions: ULONG,
+    ) -> NTSTATUS;
+    pub fn NtOpenSymbolicLinkObject(
+        LinkHandle: PHANDLE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+    ) -> NTSTATUS;
+    pub fn NtProtectVirtualMemory(
+        BaseAddress: *mut PVOID,
+        RegionSize: PSIZE_T,
+        NewProtect: ULONG,
+        OldProtect: PULONG,
+        MemoryRegionType: LONG,
+    ) -> NTSTATUS;
+    pub fn NtPulseEvent(EventHandle: HANDLE, PreviousState: PLONG) -> NTSTATUS;
+    pub fn NtQueueApcThread(
+        ThreadHandle: HANDLE,
+        ApcRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: *mut core::ffi::c_void,
+                arg3: *mut core::ffi::c_void,
+            ),
+        >,
+        ApcArgument1: PVOID,
+        ApcArgument2: PVOID,
+        ApcArgument3: PVOID,
     ) -> NTSTATUS;
     /// Reads directory entries. FileName is an optional wildcard pattern.
     pub fn NtQueryDirectoryFile(
@@ -7845,6 +9668,19 @@ unsafe extern "C" {
         FileName: POBJECT_STRING,
         RestartScan: BOOLEAN,
     ) -> NTSTATUS;
+    /// Reads one entry of an object directory. Context holds the enumeration position.
+    pub fn NtQueryDirectoryObject(
+        DirectoryHandle: HANDLE,
+        DirectoryInformation: POBJECT_DIRECTORY_INFORMATION,
+        Length: ULONG,
+        RestartScan: BOOLEAN,
+        Context: PULONG,
+        ReturnLength: PULONG,
+    ) -> NTSTATUS;
+    pub fn NtQueryEvent(
+        EventHandle: HANDLE,
+        EventInformation: *mut _EVENT_BASIC_INFORMATION,
+    ) -> NTSTATUS;
     /// Reads the network open information of a file by name.
     pub fn NtQueryFullAttributesFile(
         ObjectAttributes: POBJECT_ATTRIBUTES,
@@ -7857,6 +9693,33 @@ unsafe extern "C" {
         FileInformation: PVOID,
         Length: ULONG,
         FileInformationClass: FILE_INFORMATION_CLASS,
+    ) -> NTSTATUS;
+    pub fn NtQueryIoCompletion(
+        IoCompletionHandle: HANDLE,
+        IoCompletionInformation: *mut _IO_COMPLETION_BASIC_INFORMATION,
+    ) -> NTSTATUS;
+    pub fn NtQueryMutant(
+        MutantHandle: HANDLE,
+        MutantInformation: *mut _MUTANT_BASIC_INFORMATION,
+    ) -> NTSTATUS;
+    pub fn NtQuerySemaphore(
+        SemaphoreHandle: HANDLE,
+        SemaphoreInformation: *mut _SEMAPHORE_BASIC_INFORMATION,
+    ) -> NTSTATUS;
+    pub fn NtQuerySymbolicLinkObject(
+        LinkHandle: HANDLE,
+        LinkTarget: POBJECT_STRING,
+        ReturnedLength: PULONG,
+    ) -> NTSTATUS;
+    pub fn NtQueryTimer(
+        TimerHandle: HANDLE,
+        TimerInformation: *mut _TIMER_BASIC_INFORMATION,
+    ) -> NTSTATUS;
+    /// Fills a memory basic information structure for an address.
+    pub fn NtQueryVirtualMemory(
+        BaseAddress: PVOID,
+        MemoryInformation: PMEMORY_BASIC_INFORMATION,
+        MemoryRegionType: LONG,
     ) -> NTSTATUS;
     /// Reads information of class FsInformationClass about a volume.
     pub fn NtQueryVolumeInformationFile(
@@ -7889,6 +9752,26 @@ unsafe extern "C" {
         Length: ULONG,
         ByteOffset: PLARGE_INTEGER,
     ) -> NTSTATUS;
+    pub fn NtReleaseMutant(MutantHandle: HANDLE, PreviousCount: PLONG) -> NTSTATUS;
+    /// Releases a semaphore. The previous count is stored at PreviousCount when not null.
+    pub fn NtReleaseSemaphore(
+        SemaphoreHandle: HANDLE,
+        ReleaseCount: LONG,
+        PreviousCount: PLONG,
+    ) -> NTSTATUS;
+    pub fn NtRemoveIoCompletion(
+        IoCompletionHandle: HANDLE,
+        KeyContext: *mut PVOID,
+        ApcContext: *mut PVOID,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+        Timeout: PLARGE_INTEGER,
+    ) -> NTSTATUS;
+    pub fn NtResumeThread(
+        ThreadHandle: HANDLE,
+        PreviousSuspendCount: PULONG,
+    ) -> NTSTATUS;
+    /// Sets an event to signaled. The previous state is stored at PreviousState when not null.
+    pub fn NtSetEvent(EventHandle: HANDLE, PreviousState: PLONG) -> NTSTATUS;
     /// Writes information of class FileInformationClass about an open file.
     pub fn NtSetInformationFile(
         FileHandle: HANDLE,
@@ -7896,6 +9779,61 @@ unsafe extern "C" {
         FileInformation: PVOID,
         Length: ULONG,
         FileInformationClass: FILE_INFORMATION_CLASS,
+    ) -> NTSTATUS;
+    pub fn NtSetIoCompletion(
+        IoCompletionHandle: HANDLE,
+        KeyContext: PVOID,
+        ApcContext: PVOID,
+        IoStatus: NTSTATUS,
+        IoStatusInformation: ULONG_PTR,
+    ) -> NTSTATUS;
+    /// Sets the system time as a FILETIME. The previous time is stored at PreviousTime when not null.
+    pub fn NtSetSystemTime(
+        SystemTime: PLARGE_INTEGER,
+        PreviousTime: PLARGE_INTEGER,
+    ) -> NTSTATUS;
+    pub fn NtSetTimerEx(
+        TimerHandle: HANDLE,
+        DueTime: PLARGE_INTEGER,
+        TimerApcRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_long,
+            ),
+        >,
+        ApcMode: KPROCESSOR_MODE,
+        TimerContext: PVOID,
+        ResumeTimer: BOOLEAN,
+        Period: LONG,
+        PreviousState: PBOOLEAN,
+    ) -> NTSTATUS;
+    pub fn NtSignalAndWaitForSingleObjectEx(
+        SignalHandle: HANDLE,
+        WaitHandle: HANDLE,
+        WaitMode: KPROCESSOR_MODE,
+        Alertable: BOOLEAN,
+        Timeout: PLARGE_INTEGER,
+    ) -> NTSTATUS;
+    pub fn NtSuspendThread(
+        ThreadHandle: HANDLE,
+        PreviousSuspendCount: PULONG,
+    ) -> NTSTATUS;
+    /// Waits on a handle. A null Timeout waits without limit.
+    pub fn NtWaitForSingleObjectEx(
+        Handle: HANDLE,
+        WaitMode: KPROCESSOR_MODE,
+        Alertable: BOOLEAN,
+        Timeout: PLARGE_INTEGER,
+    ) -> NTSTATUS;
+    /// Waits on several handles.
+    pub fn NtWaitForMultipleObjectsEx(
+        Count: ULONG,
+        Handles: *const HANDLE,
+        WaitType: WAIT_TYPE,
+        WaitMode: KPROCESSOR_MODE,
+        Alertable: BOOLEAN,
+        Timeout: PLARGE_INTEGER,
     ) -> NTSTATUS;
     /** Writes to a file. A NULL ByteOffset writes at the current position. A NULL
  Event signals the file handle.*/
@@ -7920,33 +9858,613 @@ unsafe extern "C" {
         Length: ULONG,
         ByteOffset: PLARGE_INTEGER,
     ) -> NTSTATUS;
-    /// Returns the AV pack value the hardware reports.
-    pub fn HalGetCurrentAVPack() -> ULONG;
-    /// Opens or closes the optical drive tray.
-    pub fn HalOpenCloseODDTray(Open: ULONG);
-    /** Registers a system management controller event callback when Register
- is true and removes it otherwise. Registration must stay valid while
- registered.*/
-    pub fn HalRegisterSMCNotification(
-        Registration: PHAL_SMC_REGISTRATION,
-        Register: BOOLEAN,
+    /// Yields the remainder of the time slice of the current thread.
+    pub fn NtYieldExecution() -> NTSTATUS;
+    /// Allocates an object of type ObjectType with a body of ObjectBodySize bytes.
+    pub fn ObCreateObject(
+        ObjectType: POBJECT_TYPE,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        ObjectBodySize: ULONG,
+        Object: *mut PVOID,
+    ) -> NTSTATUS;
+    /// Creates a symbolic link object from SymbolicLinkName to DeviceName.
+    pub fn ObCreateSymbolicLink(
+        SymbolicLinkName: POBJECT_STRING,
+        DeviceName: POBJECT_STRING,
+    ) -> NTSTATUS;
+    /// Deletes the symbolic link object SymbolicLinkName.
+    pub fn ObDeleteSymbolicLink(SymbolicLinkName: POBJECT_STRING) -> NTSTATUS;
+    /// Releases a reference to an object.
+    pub fn ObDereferenceObject(Object: PVOID);
+    pub static mut __imp_ObDirectoryObjectType: *mut OBJECT_TYPE;
+    pub fn ObGetWaitableObject(Object: PVOID) -> PVOID;
+    /** Inserts an object into the handle table and object directory. The handle
+ is stored at Handle.*/
+    pub fn ObInsertObject(
+        Object: PVOID,
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        ObjectPointerBias: ULONG,
+        Handle: PHANDLE,
+    ) -> NTSTATUS;
+    pub fn ObIsTitleObject(Object: PVOID) -> core::ffi::c_ulong;
+    /// Finds a thread object by thread ID and references it.
+    pub fn ObLookupAnyThreadByThreadId(
+        ThreadId: HANDLE,
+        Thread: *mut PKTHREAD,
+    ) -> NTSTATUS;
+    pub fn ObLookupThreadByThreadId(
+        ThreadId: HANDLE,
+        Thread: *mut *mut _KTHREAD,
+    ) -> NTSTATUS;
+    /// Removes the permanent flag of a named object.
+    pub fn ObMakeTemporaryObject(Object: PVOID);
+    /// Opens a named object and stores a handle.
+    pub fn ObOpenObjectByName(
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        ObjectType: POBJECT_TYPE,
+        ParseContext: PVOID,
+        Handle: PHANDLE,
+    ) -> NTSTATUS;
+    pub fn ObOpenObjectByPointer(Object: PVOID, Handle: PHANDLE) -> NTSTATUS;
+    pub fn ObReferenceObject(Object: PVOID);
+    /// References the object of a handle. A NULL ObjectType accepts any type.
+    pub fn ObReferenceObjectByHandle(
+        Handle: HANDLE,
+        ObjectType: POBJECT_TYPE,
+        ReturnedObject: *mut PVOID,
+    ) -> NTSTATUS;
+    /// References a named object. Attributes are OBJ_* flags.
+    pub fn ObReferenceObjectByName(
+        ObjectName: POBJECT_STRING,
+        Attributes: ULONG,
+        ObjectType: POBJECT_TYPE,
+        ParseContext: PVOID,
+        Object: *mut PVOID,
+    ) -> NTSTATUS;
+    pub static mut __imp_ObSymbolicLinkObjectType: *mut OBJECT_TYPE;
+    /// Reads the target of a symbolic link object into OutputString.
+    pub fn ObTranslateSymbolicLink(
+        ObjectAttributes: POBJECT_ATTRIBUTES,
+        OutputString: POBJECT_STRING,
+    ) -> NTSTATUS;
+    pub fn RtlAnsiStringToUnicodeString(
+        DestinationString: PUNICODE_STRING,
+        SourceString: *const ANSI_STRING,
+        AllocateDestinationString: core::ffi::c_ulong,
+    ) -> NTSTATUS;
+    pub fn RtlAppendStringToString(
+        Destination: PSTRING,
+        Source: *const STRING,
+    ) -> NTSTATUS;
+    pub fn RtlAppendUnicodeStringToString(
+        Destination: PUNICODE_STRING,
+        Source: *const UNICODE_STRING,
+    ) -> NTSTATUS;
+    pub fn RtlAppendUnicodeToString(
+        Destination: PUNICODE_STRING,
+        Source: PCWSTR,
+    ) -> NTSTATUS;
+    /// Reports a failed assertion to the debugger.
+    pub fn RtlAssert(
+        FailedAssertion: PVOID,
+        FileName: PVOID,
+        LineNumber: ULONG,
+        Message: PCSZ,
     );
-    /** Restarts or shuts down the console. Stock XBDM code continues after the
- call, so it is not declared to diverge.*/
-    pub fn HalReturnToFirmware(Routine: FIRMWARE_REENTRY);
-    /** Sends a 16-byte message to the system management controller and
- receives the 16-byte reply.*/
-    pub fn HalSendSMCMessage(Request: PSMC_MESSAGE, Reply: PSMC_MESSAGE);
-    /// True while the power-down deferred procedure call runs.
-    pub fn HalIsExecutingPowerDownDpc() -> ULONG;
+    /// Stores the context of the current thread.
+    pub fn RtlCaptureContext(ContextRecord: PCONTEXT);
+    pub fn RtlCompareMemory(Source1: PCVOID, Source2: PCVOID, Length: SIZE_T) -> SIZE_T;
+    pub fn RtlCompareMemoryUlong(
+        Source: PCVOID,
+        Length: SIZE_T,
+        Pattern: ULONG,
+    ) -> SIZE_T;
+    pub fn RtlCompareString(
+        String1: *const STRING,
+        String2: *const STRING,
+        CaseInSensitive: core::ffi::c_ulong,
+    ) -> LONG;
+    pub fn RtlCompareStringN(
+        String1: PCSZ,
+        Length1: ULONG,
+        String2: PCSZ,
+        Length2: ULONG,
+        CaseInSensitive: core::ffi::c_ulong,
+    ) -> LONG;
+    pub fn RtlCompareUnicodeString(
+        String1: *const UNICODE_STRING,
+        String2: *const UNICODE_STRING,
+        CaseInSensitive: core::ffi::c_ulong,
+    ) -> LONG;
+    /** Compares String1 and String2, Length1 and Length2 characters, or up to the terminator for
+ 0xFFFFFFFF. With CaseInsensitive nonzero, characters that differ are compared upcased.
+ Returns the difference of the first differing characters, else of the lengths.*/
+    pub fn RtlCompareUnicodeStringN(
+        String1: PCWSTR,
+        Length1: ULONG,
+        String2: PCWSTR,
+        Length2: ULONG,
+        CaseInsensitive: ULONG,
+    ) -> LONG;
+    pub fn RtlCompareUtf8ToUnicode(
+        Utf8String: PCSZ,
+        Utf8StringLength: ULONG,
+        SourceString: PCVOID,
+        SourceLength: ULONG,
+        SourceIsUnicode: core::ffi::c_ulong,
+    ) -> LONG;
+    pub fn RtlCopyString(DestinationString: PSTRING, SourceString: *const STRING);
+    pub fn RtlCopyUnicodeString(
+        DestinationString: PUNICODE_STRING,
+        SourceString: *const UNICODE_STRING,
+    );
+    pub fn RtlCreateUnicodeString(
+        DestinationString: PUNICODE_STRING,
+        SourceString: PCWSTR,
+    ) -> BOOLEAN;
+    pub fn RtlDowncaseUnicodeChar(SourceCharacter: ULONG) -> ULONG;
+    /// Enters a critical section.
+    pub fn RtlEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
+    pub fn RtlFillMemoryUlong(Destination: PVOID, Length: SIZE_T, Pattern: ULONG);
+    pub fn RtlFreeAnsiString(AnsiString: PANSI_STRING);
+    pub fn RtlFreeAnsiString_296(AnsiString: PANSI_STRING);
+    pub fn RtlGetCallersAddress(CallersAddress: *mut PVOID, CallersCaller: *mut PVOID);
+    /// Stores the low and high stack limits of the current thread.
+    pub fn RtlGetStackLimits(StackLimit: PULONG_PTR, StackBase: PULONG_PTR);
+    /// Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key.
+    pub fn RtlImageXexHeaderField(XexHeaderBase: PVOID, Key: ULONG) -> PVOID;
+    pub fn RtlInitAnsiString(DestinationString: PANSI_STRING, SourceString: PCSZ);
+    pub fn RtlInitUnicodeString(
+        DestinationString: PUNICODE_STRING,
+        SourceString: PCWSTR,
+    );
+    /// Initializes a critical section.
+    pub fn RtlInitializeCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
+    /// Initializes a critical section with a spin count.
+    pub fn RtlInitializeCriticalSectionAndSpinCount(
+        CriticalSection: PRTL_CRITICAL_SECTION,
+        SpinCount: ULONG,
+    ) -> NTSTATUS;
+    /// Leaves a critical section.
+    pub fn RtlLeaveCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION);
+    pub fn RtlLookupFunctionEntry(ControlPc: ULONG_PTR) -> PRUNTIME_FUNCTION;
+    pub fn RtlLowerChar(Character: CHAR) -> ULONG;
+    pub fn RtlMultiByteToUnicodeN(
+        UnicodeString: PWSTR,
+        MaxBytesInUnicodeString: ULONG,
+        BytesInUnicodeString: PULONG,
+        MultiByteString: PCSZ,
+        BytesInMultiByteString: ULONG,
+    ) -> NTSTATUS;
+    pub fn RtlMultiByteToUnicodeSize(
+        BytesInUnicodeString: PULONG,
+        MultiByteString: PCSZ,
+        BytesInMultiByteString: ULONG,
+    ) -> NTSTATUS;
+    /// Converts an NTSTATUS value to a Win32 error code.
+    pub fn RtlNtStatusToDosError(Status: NTSTATUS) -> ULONG;
+    pub fn RtlRaiseException(ExceptionRecord: PEXCEPTION_RECORD);
+    pub fn RtlRaiseStatus(Status: NTSTATUS);
+    pub fn RtlRip(ApiName: PVOID, Expression: PVOID, Message: PVOID);
+    pub fn _scprintf(format: *const core::ffi::c_char, ...) -> core::ffi::c_int;
+    pub fn _snprintf(
+        string: *mut core::ffi::c_char,
+        count: core::ffi::c_uint,
+        format: *const core::ffi::c_char,
+        ...
+    ) -> core::ffi::c_int;
+    pub fn sprintf(
+        string: *mut core::ffi::c_char,
+        format: *const core::ffi::c_char,
+        ...
+    ) -> core::ffi::c_int;
+    pub fn _scwprintf(format: *const core::ffi::c_ushort, ...) -> core::ffi::c_int;
+    pub fn _snwprintf(
+        string: *mut core::ffi::c_ushort,
+        count: core::ffi::c_uint,
+        format: *const core::ffi::c_ushort,
+        ...
+    ) -> core::ffi::c_int;
+    pub fn _swprintf(
+        string: *mut core::ffi::c_ushort,
+        format: *const core::ffi::c_ushort,
+        ...
+    ) -> core::ffi::c_int;
+    pub fn RtlTimeFieldsToTime(
+        TimeFields: *const _TIME_FIELDS,
+        Time: PLARGE_INTEGER,
+    ) -> BOOLEAN;
+    pub fn RtlTimeToTimeFields(
+        Time: *const LARGE_INTEGER,
+        TimeFields: *mut _TIME_FIELDS,
+    );
+    /// Tries to enter a critical section. True when entered.
+    pub fn RtlTryEnterCriticalSection(CriticalSection: PRTL_CRITICAL_SECTION) -> BOOLEAN;
+    pub fn RtlUnicodeStringToAnsiString(
+        DestinationString: PANSI_STRING,
+        SourceString: *const UNICODE_STRING,
+        AllocateDestinationString: core::ffi::c_ulong,
+    ) -> NTSTATUS;
+    pub fn RtlUnicodeToMultiByteN(
+        MultiByteString: PCHAR,
+        MaxBytesInMultiByteString: ULONG,
+        BytesInMultiByteString: PULONG,
+        UnicodeString: PCWSTR,
+        BytesInUnicodeString: ULONG,
+    ) -> NTSTATUS;
+    pub fn RtlUnicodeToMultiByteSize(
+        BytesInMultiByteString: PULONG,
+        UnicodeString: PCWSTR,
+        BytesInUnicodeString: ULONG,
+    ) -> NTSTATUS;
+    pub fn RtlUnicodeToUtf8(
+        SourceString: PCVOID,
+        SourceLength: ULONG,
+        SourceIsUnicode: core::ffi::c_ulong,
+        Destination: PUCHAR,
+        DestinationLength: ULONG,
+    ) -> ULONG;
+    pub fn RtlUnicodeToUtf8Size(
+        SourceString: PCVOID,
+        SourceLength: ULONG,
+        SourceIsUnicode: core::ffi::c_ulong,
+    ) -> ULONG;
+    pub fn RtlUnwind(
+        TargetFrame: PVOID,
+        TargetIp: PVOID,
+        ExceptionRecord: PEXCEPTION_RECORD,
+        ReturnValue: PVOID,
+    );
+    /** Unwinds the frames above TargetFrame, running their termination handlers,
+ and continues at TargetIp with ReturnValue in r3. ContextRecord is scratch.*/
+    pub fn RtlUnwind2(
+        TargetFrame: PVOID,
+        TargetIp: PVOID,
+        ExceptionRecord: PEXCEPTION_RECORD,
+        ReturnValue: PVOID,
+        ContextRecord: PCONTEXT,
+    );
+    pub fn RtlUpcaseUnicodeChar(SourceCharacter: ULONG) -> ULONG;
+    pub fn RtlUpperChar(Character: ULONG) -> ULONG;
+    pub fn RtlVirtualUnwind(
+        ControlPc: ULONG_PTR,
+        FunctionEntry: PRUNTIME_FUNCTION,
+        ContextRecord: PCONTEXT,
+        InFunction: PBOOLEAN,
+        EstablisherFrame: PULONG_PTR,
+    ) -> ULONG_PTR;
+    /** Formats into Buffer from a va_list. ArgList is a console va_list: 8-byte
+ slots, 32-bit values in the low word.*/
+    pub fn _vsnprintf(Buffer: PCHAR, Count: SIZE_T, Format: PCSZ, ArgList: PVOID) -> INT;
+    /// Allocates a thread local storage index. Returns TLS_OUT_OF_INDEXES when none is free.
+    pub fn KeTlsAlloc() -> ULONG;
+    /// Frees a thread local storage index. True on success.
+    pub fn KeTlsFree(Index: ULONG) -> BOOLEAN;
+    /// Returns the value of a thread local storage index for the current thread.
+    pub fn KeTlsGetValue(Index: ULONG) -> PVOID;
+    /// Sets the value of a thread local storage index for the current thread. True on success.
+    pub fn KeTlsSetValue(Index: ULONG, Value: PVOID) -> BOOLEAN;
     /// Console hardware information.
-    pub static mut __imp_XboxHardwareInfo: PXBOX_HARDWARE_INFO;
+    pub static mut __imp_XboxHardwareInfo: *mut _XBOX_HARDWARE_INFO;
     /// Version of the base kernel.
-    pub static mut __imp_XboxKrnlBaseVersion: PXBOX_KRNL_VERSION;
+    pub static mut __imp_XboxKrnlBaseVersion: *mut _XBOX_KRNL_VERSION;
     /// Version of the running kernel.
-    pub static mut __imp_XboxKrnlVersion: PXBOX_KRNL_VERSION;
+    pub static mut __imp_XboxKrnlVersion: *mut _XBOX_KRNL_VERSION;
+    pub fn XeCryptAesKey(pAesState: *mut _XECRYPT_AES_STATE, pbKey: PCBYTE);
+    pub fn XeCryptAesEcb(
+        pAesState: *const _XECRYPT_AES_STATE,
+        pbInp: PCBYTE,
+        pbOut: PBYTE,
+        fEncrypt: BOOL,
+    );
+    pub fn XeCryptAesCbc(
+        pAesState: *const _XECRYPT_AES_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbFeed: PBYTE,
+        fEncrypt: BOOL,
+    );
+    pub fn XeCryptBnDwLeDhEqualBase(
+        pdwBase: *const core::ffi::c_ulong,
+        pGroup: *const _XECRYPT_DH_GROUP,
+    ) -> BOOL;
+    pub fn XeCryptBnDwLeDhInvalBase(
+        pdwBase: *const core::ffi::c_ulong,
+        pGroup: *const _XECRYPT_DH_GROUP,
+    ) -> BOOL;
+    pub fn XeCryptBnDwLeDhModExp(
+        pdwBase: *const core::ffi::c_ulong,
+        pdwExp: *const core::ffi::c_ulong,
+        pdwOut: PDWORD,
+        pGroup: *const _XECRYPT_DH_GROUP,
+    ) -> BOOL;
+    pub fn XeCryptBnDw_Copy(
+        pdwInp: *const core::ffi::c_ulong,
+        pdwOut: PDWORD,
+        cdw: DWORD,
+    );
+    pub fn XeCryptBnDw_SwapLeBe(
+        pdwInp: *const core::ffi::c_ulong,
+        pdwOut: PDWORD,
+        cdw: DWORD,
+    );
+    pub fn XeCryptBnDw_Zero(pdw: PDWORD, cdw: DWORD);
+    pub fn XeCryptBnDwLePkcs1Format(
+        pbHash: PCBYTE,
+        dwType: DWORD,
+        pbSig: PBYTE,
+        cbSig: DWORD,
+    );
+    pub fn XeCryptBnDwLePkcs1Verify(pbHash: PCBYTE, pbSig: PCBYTE, cbSig: DWORD) -> BOOL;
+    pub fn XeCryptBnQwBeSigCreate(
+        pSig: *mut _XECRYPT_SIG,
+        pbHash: PCBYTE,
+        pbSalt: PCBYTE,
+        pRsa: *const _XECRYPT_RSA,
+    ) -> BOOL;
+    pub fn XeCryptBnQwBeSigFormat(
+        pSig: *mut _XECRYPT_SIG,
+        pbHash: PCBYTE,
+        pbSalt: PCBYTE,
+    );
+    pub fn XeCryptBnQwBeSigVerify(
+        pSig: *mut _XECRYPT_SIG,
+        pbHash: PCBYTE,
+        pbSalt: PCBYTE,
+        pRsa: *const _XECRYPT_RSA,
+    ) -> BOOL;
+    pub fn XeCryptBnQwNeModExp(
+        pqwOut: PQWORD,
+        pqwBase: *const core::ffi::c_ulonglong,
+        pqwExp: *const core::ffi::c_ulonglong,
+        pqwMod: *const core::ffi::c_ulonglong,
+        cqw: DWORD,
+    ) -> BOOL;
+    pub fn XeCryptBnQwNeModExpRoot(
+        pqwOut: PQWORD,
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwP: *const core::ffi::c_ulonglong,
+        pqwQ: *const core::ffi::c_ulonglong,
+        pqwDP: *const core::ffi::c_ulonglong,
+        pqwDQ: *const core::ffi::c_ulonglong,
+        pqwQInv: *const core::ffi::c_ulonglong,
+        cqwHalf: DWORD,
+    ) -> BOOL;
+    pub fn XeCryptBnQwNeModInv(qw: QWORD) -> QWORD;
+    pub fn XeCryptBnQwNeModMul(
+        pqwA: *const core::ffi::c_ulonglong,
+        pqwB: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        qwModInv: QWORD,
+        pqwMod: *const core::ffi::c_ulonglong,
+        cqw: DWORD,
+    );
+    pub fn XeCryptBnQwNeRsaKeyGen(
+        cBits: DWORD,
+        dwPubExp: DWORD,
+        pRsaPub: *mut _XECRYPT_RSA,
+        pRsaPrv: *mut _XECRYPT_RSA,
+    ) -> BOOL;
+    pub fn XeCryptBnQwNeRsaPrvCrypt(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        pRsa: *const _XECRYPT_RSA,
+    ) -> BOOL;
+    pub fn XeCryptBnQwNeRsaPubCrypt(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        pRsa: *const _XECRYPT_RSA,
+    ) -> BOOL;
+    pub fn XeCryptBnQw_Copy(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        cqw: DWORD,
+    );
+    pub fn XeCryptBnQw_SwapDwQw(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        cqw: DWORD,
+    );
+    pub fn XeCryptBnQw_SwapDwQwLeBe(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        cqw: DWORD,
+    );
+    pub fn XeCryptBnQw_SwapLeBe(
+        pqwInp: *const core::ffi::c_ulonglong,
+        pqwOut: PQWORD,
+        cqw: DWORD,
+    );
+    pub fn XeCryptBnQw_Zero(pqw: PQWORD, cqw: DWORD);
+    pub fn XeCryptChainAndSumMac(
+        pdwCD: *const core::ffi::c_ulong,
+        pdwAB: *const core::ffi::c_ulong,
+        pdwInp: *const core::ffi::c_ulong,
+        cdwInp: DWORD,
+        pdwOut: PDWORD,
+    );
+    /// Sets the parity bit of each byte of a DES key of InputSize bytes.
+    pub fn XeCryptDesParity(Input: PCBYTE, InputSize: ULONG, Output: PBYTE);
+    /// Expands an 8-byte DES key into DesState.
+    pub fn XeCryptDesKey(DesState: PXECRYPT_DES_STATE, Key: PCBYTE);
+    /// Encrypts (Encrypt nonzero) or decrypts one 8-byte block in ECB mode.
+    pub fn XeCryptDesEcb(
+        DesState: *const XECRYPT_DES_STATE,
+        Input: PCBYTE,
+        Output: PBYTE,
+        Encrypt: BOOL,
+    );
+    pub fn XeCryptDesCbc(
+        pDesState: *const XECRYPT_DES_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbFeed: PBYTE,
+        fEncrypt: BOOL,
+    );
+    pub fn XeCryptDes3Key(pDes3State: *mut _XECRYPT_DES3_STATE, pbKey: PCBYTE);
+    pub fn XeCryptDes3Ecb(
+        pDes3State: *const _XECRYPT_DES3_STATE,
+        pbInp: PCBYTE,
+        pbOut: PBYTE,
+        fEncrypt: BOOL,
+    );
+    pub fn XeCryptDes3Cbc(
+        pDes3State: *const _XECRYPT_DES3_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbFeed: PBYTE,
+        fEncrypt: BOOL,
+    );
+    pub fn XeCryptHmacMd5Init(
+        pHmacMd5State: *mut _XECRYPT_HMACMD5_STATE,
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+    );
+    pub fn XeCryptHmacMd5Update(
+        pHmacMd5State: *mut _XECRYPT_HMACMD5_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptHmacMd5Final(
+        pHmacMd5State: *mut _XECRYPT_HMACMD5_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptHmacMd5(
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptHmacShaInit(
+        pHmacShaState: *mut _XECRYPT_HMACSHA_STATE,
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+    );
+    pub fn XeCryptHmacShaUpdate(
+        pHmacShaState: *mut _XECRYPT_HMACSHA_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptHmacShaFinal(
+        pHmacShaState: *mut _XECRYPT_HMACSHA_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    /** HMAC-SHA1 of the concatenation of up to three buffers under Key; the
+ first OutputSize bytes of the digest go to Output. The dashboard passes
+ null buffers of size 0 for the unused ones.*/
+    pub fn XeCryptHmacSha(
+        Key: PCBYTE,
+        KeySize: ULONG,
+        Input1: PCBYTE,
+        Input1Size: ULONG,
+        Input2: PCBYTE,
+        Input2Size: ULONG,
+        Input3: PCBYTE,
+        Input3Size: ULONG,
+        Output: PBYTE,
+        OutputSize: ULONG,
+    );
+    pub fn XeCryptHmacShaVerify(
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbVerify: PCBYTE,
+        cbVerify: DWORD,
+    ) -> BOOL;
+    pub fn XeCryptMd5Init(pMd5State: *mut _XECRYPT_MD5_STATE);
+    pub fn XeCryptMd5Update(
+        pMd5State: *mut _XECRYPT_MD5_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptMd5Final(
+        pMd5State: *mut _XECRYPT_MD5_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    /** MD5 of the concatenation of up to three buffers; the first OutputSize
+ bytes of the digest go to Output. The dashboard passes null buffers of
+ size 0 for the unused ones.*/
+    pub fn XeCryptMd5(
+        Input1: PCBYTE,
+        Input1Size: ULONG,
+        Input2: PCBYTE,
+        Input2Size: ULONG,
+        Input3: PCBYTE,
+        Input3Size: ULONG,
+        Output: PBYTE,
+        OutputSize: ULONG,
+    );
+    pub fn XeCryptParveEcb(pbKey: PCBYTE, pbSbox: PCBYTE, pbInp: PCBYTE, pbOut: PBYTE);
+    pub fn XeCryptParveCbcMac(
+        pbKey: PCBYTE,
+        pbSbox: PCBYTE,
+        pbIv: PCBYTE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+    );
+    /// Fills a buffer with random bytes.
+    pub fn XeCryptRandom(Buffer: PBYTE, Length: ULONG);
+    pub fn XeCryptRc4Key(
+        pRc4State: *mut _XECRYPT_RC4_STATE,
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+    );
+    pub fn XeCryptRc4Ecb(
+        pRc4State: *mut _XECRYPT_RC4_STATE,
+        pbInpOut: PBYTE,
+        cbInpOut: DWORD,
+    );
+    pub fn XeCryptRc4(pbKey: PCBYTE, cbKey: DWORD, pbInpOut: PBYTE, cbInpOut: DWORD);
+    pub fn XeCryptRotSumSha(
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptShaInit(pShaState: *mut _XECRYPT_SHA_STATE);
+    pub fn XeCryptShaUpdate(
+        pShaState: *mut _XECRYPT_SHA_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptShaFinal(
+        pShaState: *mut _XECRYPT_SHA_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptSha(
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
     /// Module handle of the running executable: the address of its loader entry.
     pub static mut __imp_XexExecutableModuleHandle: *mut PLDR_DATA_TABLE_ENTRY;
+    pub fn XexCheckExecutablePrivilege(Privilege: ULONG) -> core::ffi::c_ulong;
     /// Finds a loaded module by name and stores its handle.
     pub fn XexGetModuleHandle(
         ModuleName: PCSZ,
@@ -7969,6 +10487,12 @@ unsafe extern "C" {
         ModuleHandle: PLDR_DATA_TABLE_ENTRY,
         Ordinal: ULONG,
         ProcedureAddress: *mut PVOID,
+    ) -> NTSTATUS;
+    pub fn XexLoadExecutable(
+        ImageName: PCSZ,
+        CommandLine: PCSZ,
+        LoadFlags: ULONG,
+        MinimumVersion: ULONG,
     ) -> NTSTATUS;
     /** Loads a XEX image and stores its module handle. MinimumVersion is the
  oldest version accepted (see XEX_VERSION).*/
@@ -7993,82 +10517,107 @@ unsafe extern "C" {
         MinimumVersion: ULONG,
         ModuleHandle: *mut PLDR_DATA_TABLE_ENTRY,
     ) -> NTSTATUS;
+    pub fn XexLoadImageHeaders(
+        ImageName: POBJECT_STRING,
+        XexHeader: *mut _IMAGE_XEX_HEADER,
+        Size: ULONG,
+    ) -> NTSTATUS;
     /// Finds the loader entry of the module that contains an address. Returns the image base.
     pub fn XexPcToFileHeader(
         PcValue: PVOID,
         DataTableEntry: *mut PLDR_DATA_TABLE_ENTRY,
     ) -> PVOID;
+    pub fn XexRegisterPatchDescriptor(
+        PatchDescriptor: *mut _LDRX_PATCH_DESCRIPTOR,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn XexSendDeferredNotifications() -> NTSTATUS;
+    pub fn XexStartExecutable(StartRoutine: PKSTART_ROUTINE) -> NTSTATUS;
     /// Unloads a XEX image.
     pub fn XexUnloadImage(ModuleHandle: PLDR_DATA_TABLE_ENTRY) -> NTSTATUS;
-    /// Sets the parity bit of each byte of a DES key of InputSize bytes.
-    pub fn XeCryptDesParity(Input: PCBYTE, InputSize: ULONG, Output: PBYTE);
-    /// Expands an 8-byte DES key into DesState.
-    pub fn XeCryptDesKey(DesState: PXECRYPT_DES_STATE, Key: PCBYTE);
-    /// Encrypts (Encrypt nonzero) or decrypts one 8-byte block in ECB mode.
-    pub fn XeCryptDesEcb(
-        DesState: *const XECRYPT_DES_STATE,
-        Input: PCBYTE,
-        Output: PBYTE,
-        Encrypt: BOOL,
-    );
-    /** HMAC-SHA1 of the concatenation of up to three buffers under Key; the
- first OutputSize bytes of the digest go to Output. The dashboard passes
- null buffers of size 0 for the unused ones.*/
-    pub fn XeCryptHmacSha(
-        Key: PCBYTE,
-        KeySize: ULONG,
-        Input1: PCBYTE,
-        Input1Size: ULONG,
-        Input2: PCBYTE,
-        Input2Size: ULONG,
-        Input3: PCBYTE,
-        Input3Size: ULONG,
-        Output: PBYTE,
-        OutputSize: ULONG,
-    );
-    /** MD5 of the concatenation of up to three buffers; the first OutputSize
- bytes of the digest go to Output. The dashboard passes null buffers of
- size 0 for the unused ones.*/
-    pub fn XeCryptMd5(
-        Input1: PCBYTE,
-        Input1Size: ULONG,
-        Input2: PCBYTE,
-        Input2Size: ULONG,
-        Input3: PCBYTE,
-        Input3Size: ULONG,
-        Output: PBYTE,
-        OutputSize: ULONG,
-    );
-    /// Fills a buffer with random bytes.
-    pub fn XeCryptRandom(Buffer: PBYTE, Length: ULONG);
-    /** Writes a boot loader image to flash. A nonzero StartOffset value on
- return also indicates failure.*/
-    pub fn XeKeysSaveBootLoader(
-        StartOffset: PULONG,
-        Length: PULONG,
-        Buffer: PVOID,
+    pub fn XexUnloadImageAndExitThread(
+        ModuleHandle: PLDR_DATA_TABLE_ENTRY,
+        ExitStatus: NTSTATUS,
+    ) -> !;
+    pub fn XexUnloadTitleModules() -> NTSTATUS;
+    pub fn XexVerifyImageHeaders(
+        XexHeader: *mut _IMAGE_XEX_HEADER,
+        Size: ULONG,
     ) -> NTSTATUS;
-    /// Stores the security key status flags.
-    pub fn XeKeysGetStatus(Status: PULONG);
-    /** Copies the key KeyId into Buffer; Length holds the buffer size on entry
- and the key size on return. Key 0x14 is the 12-digit console serial number.*/
-    pub fn XeKeysGetKey(KeyId: ULONG, Buffer: PVOID, Length: PULONG) -> NTSTATUS;
-    /** Stores the 5-byte console ID and, when ConsoleIdString is not null, its
- 12-character text form.*/
-    pub fn XeKeysGetConsoleID(
-        ConsoleId: PXE_CONSOLE_ID,
-        ConsoleIdString: PCHAR,
+    pub fn __C_specific_handler(
+        ExceptionRecord: PEXCEPTION_RECORD,
+        EstablisherFrame: ULONG_PTR,
+        ContextRecord: PCONTEXT,
+        DispatcherContext: PDISPATCHER_CONTEXT,
+    ) -> EXCEPTION_DISPOSITION;
+    pub fn DbgLoadImageSymbols(
+        FileName: PSTRING,
+        ImageBase: PVOID,
+        ProcessId: ULONG_PTR,
+    );
+    pub fn DbgUnLoadImageSymbols(
+        FileName: PSTRING,
+        ImageBase: PVOID,
+        ProcessId: ULONG_PTR,
+        SizeOfImage: ULONG,
+    );
+    /// Returns the address of a PE data directory of an image. Its size is stored at Size.
+    pub fn RtlImageDirectoryEntryToData(
+        Base: PVOID,
+        MappedAsImage: BOOLEAN,
+        DirectoryEntry: IMAGE_DIRECTORY_ENTRY,
+        Size: PULONG,
+    ) -> PVOID;
+    /// Returns the PE NT headers of an image, or NULL.
+    pub fn RtlImageNtHeader(Base: PVOID) -> PIMAGE_NT_HEADERS;
+    /// Calls a debug monitor service (ExDm*) of the kernel.
+    pub fn ExDebugMonitorService(
+        Service: ULONG,
+        Argument1: PVOID,
+        Argument2: ULONG,
+        Argument3: PVOID,
     ) -> NTSTATUS;
-    /** Stores the console type field of the console certificate (key 0x36).
- Which values mean a development kit, a test kit or a retail console is
- not established.*/
-    pub fn XeKeysGetConsoleType(ConsoleType: PULONG) -> NTSTATUS;
+    /// Returns the address when the debugger may read it, else NULL.
+    pub fn MmDbgReadCheck(VirtualAddress: PVOID) -> PVOID;
+    /// Releases a mapping that MmDbgWriteCheck created.
+    pub fn MmDbgReleaseAddress(VirtualAddress: PVOID, Opaque: PULONG);
+    /** Maps VirtualAddress writable for the debugger. Returns the mapped
+ address, else NULL. Opaque receives the state MmDbgReleaseAddress restores.*/
+    pub fn MmDbgWriteCheck(VirtualAddress: PVOID, Opaque: PULONG) -> PVOID;
+    /// Command line of the running executable, NUL-terminated.
+    pub static mut __imp_ExLoadedCommandLine: *mut [CHAR; 512usize];
+    /// Object path of the running executable, NUL-terminated.
+    pub static mut __imp_ExLoadedImageName: *mut [CHAR; 256usize];
+    pub fn VdBlockUntilGUIIdle(Reserved: core::ffi::c_ulong) -> core::ffi::c_ulong;
+    pub fn VdCallGraphicsNotificationRoutines(Notification: ULONG, Parameter: PVOID);
+    pub fn VdDisplayFatalError(Code: ULONG);
+    pub fn VdEnableClosedCaption(Field1: ULONG, Field2: ULONG);
+    pub fn VdEnableDisableClockGating(Enable: core::ffi::c_ulong);
+    pub fn VdEnableDisablePowerSavingMode(Mode: ULONG) -> ULONG;
     /** Makes the command processor write its ring read pointer, in dwords, to
  PhysicalAddress (dword aligned). BlockSizeLog2 is the read pointer block
  size field of the ring control register.*/
     pub fn VdEnableRingBufferRPtrWriteBack(PhysicalAddress: ULONG, BlockSizeLog2: ULONG);
+    pub fn VdGenerateGPUCSCCoefficients(
+        ColorSpace: ULONG,
+        Selection: ULONG,
+        Coefficients: PULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn VdGetClosedCaptionReadyStatus(
+        Field1: ULONG,
+        Field2: ULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn VdGetCurrentDisplayGamma(GammaCurve: PULONG, Gamma: *mut FLOAT);
     /// Fills a display information structure.
     pub fn VdGetCurrentDisplayInformation(DisplayInformation: PVD_DISPLAY_INFORMATION);
+    pub fn VdGetDisplayModeOverride(
+        Width: PULONG,
+        Height: PULONG,
+        RefreshRate: *mut FLOAT,
+        Flags: PULONG,
+        Override: *mut _VD_DISPLAY_MODE_OVERRIDE_INFO,
+    ) -> core::ffi::c_ulong;
+    pub fn VdGetGraphicsAsicID() -> ULONG;
     /** Copies the next of the kernel's three system command buffer descriptors
  to Buffer and stores in Identifier the value the GPU writes to the
  identifier address once that buffer has run.*/
@@ -8076,6 +10625,10 @@ unsafe extern "C" {
         Buffer: PVD_SYSTEM_COMMAND_BUFFER,
         Identifier: PULONG,
     );
+    pub static mut __imp_VdGlobalDevice: *mut PVOID;
+    pub static mut __imp_VdGlobalXamDevice: *mut PVOID;
+    pub static mut __imp_VdGpuClockInMHz: *mut ULONG;
+    pub static mut __imp_VdHSIOCalibrationLock: *mut RTL_CRITICAL_SECTION;
     /** Gives the GPU command processor to the calling title: loads the CP
  microcode (the kernel's own when both pointers are null), stores
  ShutdownRoutine and Context for VdShutdownEngines and resets the engines.
@@ -8090,8 +10643,61 @@ unsafe extern "C" {
     /** Points the command processor ring at PhysicalAddress with
  2^(SizeLog2 + 1) dwords and resets its read and write pointers.*/
     pub fn VdInitializeRingBuffer(PhysicalAddress: ULONG, SizeLog2: ULONG);
+    pub fn VdInitializeScaler(
+        SourceOrigin: ULONG,
+        SourceSize: ULONG,
+        DestinationOrigin: ULONG,
+        DestinationSize: ULONG,
+        FrameBufferSize: ULONG,
+        VerticalFilter: core::ffi::c_uint,
+        VerticalParameters: *const _D3DFILTER_PARAMETERS,
+        HorizontalFilter: core::ffi::c_uint,
+        HorizontalParameters: *const _D3DFILTER_PARAMETERS,
+    ) -> ULONG;
+    pub fn VdInitializeScalerCommandBuffer(
+        SourceOrigin: ULONG,
+        SourceSize: ULONG,
+        DestinationOrigin: ULONG,
+        DestinationSize: ULONG,
+        FrameBufferSize: ULONG,
+        VerticalFilter: core::ffi::c_uint,
+        VerticalParameters: *const _D3DFILTER_PARAMETERS,
+        HorizontalFilter: core::ffi::c_uint,
+        HorizontalParameters: *const _D3DFILTER_PARAMETERS,
+        Parameters: *const _HARDWARE_SCALER_PARAMETERS,
+        CommandBuffer: PULONG,
+        CommandBufferSize: ULONG,
+    ) -> ULONG;
+    pub fn VdIsHSIOTrainingSucceeded() -> ULONG;
+    pub fn VdPersistDisplay(
+        Display: *const _PERSIST_DISPLAY,
+        PreviousDisplay: *mut _PERSIST_DISPLAY,
+    ) -> core::ffi::c_ulong;
+    pub fn VdQuerySystemCommandBuffer(
+        CommandBuffer: *mut _SYSTEM_COMMAND_BUFFER,
+    ) -> core::ffi::c_ulong;
+    pub fn VdQueryVideoFlags() -> ULONG;
+    pub fn VdQueryVideoMode(VideoMode: *mut _XVIDEO_MODE);
     /// Reads a video encoder register.
     pub fn VdReadDVERegisterUlong(Register: ULONG) -> ULONG;
+    pub fn VdReadWriteHSIOCalibrationFlag(Flag: *const ULONG) -> ULONG;
+    pub fn VdRegisterGraphicsNotification(
+        Registration: *mut _VD_NOTIFICATION_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn VdRegisterXamGraphicsNotification(
+        NotificationRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut _VD_NOTIFICATION_REGISTRATION,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut core::ffi::c_void,
+            ),
+        >,
+    );
+    pub fn VdSendClosedCaptionData(Field: ULONG, Byte1: ULONG, Byte2: ULONG);
+    pub fn VdSetCGMSOption(Option: ULONG);
+    pub fn VdSetColorProfileAdjustment(Adjustment: *const VOID);
+    pub fn VdSetCscMatricesOverride(Matrices: *const _VDP_CSC_MATRIX_SET);
     /** Programs the configured video mode. Flags selects display-off,
  forced-output, color-space, and pixel-format options.*/
     pub fn VdSetDisplayMode(Flags: ULONG);
@@ -8111,59 +10717,318 @@ unsafe extern "C" {
         Routine: PVD_GRAPHICS_INTERRUPT_ROUTINE,
         Context: PVOID,
     );
+    /// Exported under the C++ name ?VdSetHDCPOption@@YAKK@Z.
+    pub fn VdSetHDCPOption(Option: ULONG) -> ULONG;
+    pub fn VdSetMacrovisionOption(State: ULONG, Partial: ULONG);
+    pub fn VdSetSystemCommandBuffer(CommandBuffer: *mut _SYSTEM_COMMAND_BUFFER);
     /** Sets the virtual address of the dword where the GPU writes the identifier
  of each finished system command buffer, or none when null.*/
     pub fn VdSetSystemCommandBufferGpuIdentifierAddress(Address: PULONG);
+    pub fn VdSetWSSData(Data: ULONG);
+    pub fn VdSetWSSOption(Flags: ULONG);
     /** Waits for the GPU to idle, returns the command processor to the kernel's
  own ring and calls the shutdown routine of VdInitializeEngines.*/
     pub fn VdShutdownEngines();
+    pub fn VdTurnDisplayOff();
+    pub fn VdTurnDisplayOn();
     /// Writes a video encoder register.
     pub fn VdWriteDVERegisterUlong(Register: ULONG, Value: ULONG) -> ULONG;
-    /** Writes a 64-dword front buffer flip into Commands: when SystemBuffer holds
- a buffer, fetch constant 15 from the 6-dword FetchConstant (base address
- virtual) and an indirect buffer call of it, then an event write of
- Identifier to IdentifierAddress (virtual), padded with a NOP. The five
- outputs are written only when SystemBuffer carries optional state.*/
-    pub fn VdSwap(
-        Commands: PULONG,
-        FetchConstant: *const ULONG,
-        IdentifierAddress: PULONG,
-        SystemBuffer: *const VD_SYSTEM_COMMAND_BUFFER,
-        Identifier: ULONG,
-        FrontBuffer: PULONG,
-        TextureFormat: PULONG,
-        ColorSpace: PULONG,
-        Width: PULONG,
-        Height: PULONG,
-    );
-    /** A step of EDRAM retraining. Returns 0 when nothing is due: VdHSIOTrainCount
- (export 0x26B) is nonzero and Flags has bit 1 clear. In state 0 it sets
- *State to 1, returns 1 and leaves *Commands alone, so a call with a null
- *Commands asks whether retraining is due. D3D then calls it with *Commands
- at free ring space until it returns 0, and takes the advanced *Commands as
- the end of what was written. Returns 0 without effect when *State is above
- 7, Capacity (dwords) below 0x928 or WorkBytes below 0x5C. A null State
- traps.*/
-    pub fn VdRetrainEDRAM(
+    pub fn XVoicedHeadsetPresent(VoiceObject: *mut XVOICE_OBJECT) -> BOOLEAN;
+    pub fn XVoicedSubmitPacket(
+        VoiceObject: *mut XVOICE_OBJECT,
+        Microphone: ULONG,
+        Packet: *mut XMEDIAPACKET,
+    ) -> NTSTATUS;
+    pub fn XVoicedClose(VoiceObject: *mut XVOICE_OBJECT);
+    pub fn XVoicedActivate(SystemProcess: BOOLEAN);
+    pub fn XInputdGetCapabilities(
+        DeviceHandle: ULONG,
+        Capabilities: PVOID,
+        Flags: PULONG,
+    ) -> NTSTATUS;
+    pub fn XInputdReadState(
+        DeviceHandle: ULONG,
+        PacketNumber: PULONG,
+        State: PVOID,
+        Flags: PULONG,
+    ) -> NTSTATUS;
+    pub fn XInputdWriteState(
+        DeviceHandle: ULONG,
+        Argument1: PVOID,
+        Argument2: PVOID,
+        Argument3: PVOID,
+        Argument4: PVOID,
+        Argument5: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdNotify(DeviceHandle: ULONG, Notification: ULONG) -> NTSTATUS;
+    pub fn XInputdRawState(
+        DeviceHandle: ULONG,
+        Subdevice: ULONG,
+        Argument1: PVOID,
+        Argument2: PVOID,
+    ) -> NTSTATUS;
+    pub fn HidGetCapabilities(Index: ULONG, Capabilities: PUCHAR) -> NTSTATUS;
+    pub fn HidReadKeys(Index: ULONG, Keys: PUCHAR, Modifiers: PUCHAR) -> NTSTATUS;
+    pub fn XInputdGetDeviceStats(
+        DeviceHandle: ULONG,
+        Argument: PVOID,
+        Statistics: PVOID,
+        Flags: PULONG,
+    ) -> NTSTATUS;
+    pub fn XInputdResetDevice(DeviceHandle: ULONG) -> NTSTATUS;
+    pub fn XInputdSetRingOfLight(State: ULONG) -> NTSTATUS;
+    /// Turns the controller radio on or off.
+    pub fn XInputdSetRFPowerMode(Enable: ULONG) -> ULONG;
+    pub fn XInputdSetRadioFrequency(Frequency: USHORT) -> NTSTATUS;
+    pub fn HidGetLastInputTime(LastInputTime: PULONGLONG) -> NTSTATUS;
+    pub fn XAudioRenderDriverInitialize() -> HRESULT;
+    /// Registers an audio render client. The client handle is stored at Client.
+    pub fn XAudioRegisterRenderDriverClient(
+        ClientData: *const XAUDIORENDERDRVCLIENT,
+        Client: *mut PVOID,
+    ) -> HRESULT;
+    /// Removes an audio render client.
+    pub fn XAudioUnregisterRenderDriverClient(Client: PVOID) -> HRESULT;
+    /// Submits a frame of samples for an audio render client.
+    pub fn XAudioSubmitRenderDriverFrame(
+        Client: PVOID,
+        Samples: *const FLOAT,
+    ) -> HRESULT;
+    pub fn XAudioRenderDriverLock(LockType: core::ffi::c_ushort) -> HRESULT;
+    pub fn XAudioGetVoiceCategoryVolumeChangeMask(
+        Client: PVOID,
+        ChangeMask: PULONG,
+    ) -> HRESULT;
+    pub fn XAudioGetVoiceCategoryVolume(Category: ULONG, Volume: PFLOAT) -> HRESULT;
+    pub fn XAudioSetVoiceCategoryVolume(Category: ULONG, Volume: FLOAT) -> HRESULT;
+    pub fn XAudioBeginDigitalBypassMode(
+        SamplesPerPacket: ULONG,
         Flags: ULONG,
-        Commands: *mut PULONG,
-        Capacity: ULONG,
-        State: PULONG,
-        Work: PUCHAR,
-        WorkBytes: ULONG,
-    ) -> ULONG;
-    /** When VdHSIOTrainCount is 0: sends message 7 to the system management
- controller and stores byte 6 of the reply as the current EDRAM temperature
- of the retraining state. Returns 0.*/
-    pub fn VdRetrainEDRAMWorker(Reserved: ULONG) -> ULONG;
-    /** Calls Routine with each display mode the attached display supports; the
- routine returns nonzero to continue.*/
-    pub fn VdEnumerateVideoModes(
-        Routine: PVD_ENUMERATE_VIDEO_MODES_ROUTINE,
-        Context: PVOID,
+    ) -> HRESULT;
+    pub fn XAudioEndDigitalBypassMode() -> HRESULT;
+    pub fn XAudioSubmitDigitalPacket(Packet: *const VOID, Size: UINT) -> HRESULT;
+    pub fn XAudioQueryDriverPerformance(
+        PerfCounter: *mut XAUDIODRVPERFCOUNTER,
+        Component: ULONG,
     );
-    /// Fills Data with the display discovery result; nonzero on success.
-    pub fn VdGetDisplayDiscoveryData(Data: PVD_DISPLAY_DISCOVERY_DATA) -> ULONG;
+    /// Returns the audio render driver thread object.
+    pub fn XAudioGetRenderDriverThread() -> *mut _KTHREAD;
+    pub fn XAudioGetSpeakerConfig(SpeakerConfig: PULONG) -> HRESULT;
+    /// Sets the speaker configuration (the XConfig audio flags value).
+    pub fn XAudioSetSpeakerConfig(SpeakerConfig: ULONG, Reserved: ULONG) -> HRESULT;
+    pub fn NicSetUnicastAddress(Devices: ULONG, Address: *mut CEnetAddr, Primary: BOOL);
+    pub fn NicAttach(Info: *const NIC_ATTACH_INFO, UserOut: *mut *mut CNicUser);
+    pub fn NicDetach(User: *mut CNicUser);
+    pub fn NicXmit(
+        User: *mut CNicUser,
+        Flags: BOOL,
+        Frame: PUCHAR,
+        Length: ULONG,
+        UserData: PVOID,
+    );
+    pub fn NicUpdateMcastMembership(
+        User: *mut CNicUser,
+        Address: *mut CEnetAddr,
+        Add: BOOL,
+    ) -> NTSTATUS;
+    pub fn NicFlushXmitQueue(User: *mut CNicUser);
+    pub fn NicShutdown();
+    pub fn NicGetLinkState(Devices: ULONG) -> ULONG;
+    /// Fills a network interface statistics structure for the NIC_DEVICE_* bits of DeviceMask.
+    pub fn NicGetStats(DeviceMask: ULONG, Stats: PNIC_STATS) -> ULONG;
+    pub fn NicGetOpt(
+        User: *mut CNicUser,
+        Option: ULONG,
+        Buffer: PUCHAR,
+        Length: PULONG,
+    ) -> NTSTATUS;
+    pub fn NicSetOpt(
+        User: *mut CNicUser,
+        Option: ULONG,
+        Buffer: *const UCHAR,
+        Length: ULONG,
+    ) -> NTSTATUS;
+    pub fn DrvSetSysReqCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+            ),
+        >,
+    ) -> NTSTATUS;
+    pub fn DrvSetUserBindingCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+                arg4: core::ffi::c_ulong,
+                arg5: core::ffi::c_ulong,
+            ) -> core::ffi::c_long,
+        >,
+    ) -> NTSTATUS;
+    pub fn DrvSetContentStorageCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn()>,
+    ) -> NTSTATUS;
+    pub fn DrvSetAutobind(Autobind: LONG);
+    pub fn DrvGetContentStorageNotification(
+        Notification: *mut _CONTENT_STORAGE_NOTIFICATION,
+    ) -> NTSTATUS;
+    pub fn MtpdBeginTransaction(
+        DeviceNumber: *const ULONG,
+        Operation: *mut _MTPD_OPERATION,
+        Completion: *mut _MTPD_COMPLETION,
+    ) -> LONG;
+    pub fn MtpdCancelTransaction(DeviceNumber: *const ULONG) -> LONG;
+    pub fn MtpdEndTransaction(
+        DeviceNumber: *const ULONG,
+        Operation: *mut _MTPD_OPERATION,
+        Completion: *mut _MTPD_COMPLETION,
+    ) -> LONG;
+    pub fn MtpdGetCurrentDevices(
+        MaximumCount: ULONG,
+        DeviceNumbers: PULONG,
+        Count: PULONG,
+    ) -> LONG;
+    pub fn MtpdReadData(
+        DeviceNumber: *const ULONG,
+        Buffer: PVOID,
+        Length: ULONG,
+        TransferredLength: PULONG,
+        Completion: *mut _MTPD_COMPLETION,
+        ReceivedDataLength: PULONG,
+    ) -> LONG;
+    pub fn MtpdReadEvent(
+        DeviceNumber: *const ULONG,
+        Operation: *mut _MTPD_OPERATION,
+        Completion: *mut _MTPD_COMPLETION,
+    ) -> LONG;
+    pub fn MtpdResetDevice(DeviceNumber: *const ULONG) -> LONG;
+    pub fn MtpdSendData(
+        DeviceNumber: *const ULONG,
+        Buffer: PVOID,
+        Length: ULONG,
+        Completion: *mut _MTPD_COMPLETION,
+        SendDataLength: ULONG,
+    ) -> LONG;
+    pub fn MtpdVerifyProximity(
+        DeviceNumber: *const ULONG,
+        SequenceNumber: PULONG,
+        Key: *const _XECRYPT_AES_STATE,
+        Challenge: ULONG,
+        ResponseCode: PUSHORT,
+    ) -> LONG;
+    pub fn XUsbcamSetCaptureMode(
+        Object: *mut _XCAM_OBJECT,
+        FormatType: ULONG,
+        FormatGuid: PUCHAR,
+        Width: ULONG,
+        Height: ULONG,
+        FrameInterval: ULONG,
+        MaximumFrameSize: PULONG,
+        CompletionRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+            ),
+        >,
+        CompletionContext: PVOID,
+    ) -> ULONG;
+    pub fn XUsbcamGetConfig(
+        Object: *mut _XCAM_OBJECT,
+        RequestType: ULONG,
+        Entity: ULONG,
+        Selector: ULONG,
+        UseCache: core::ffi::c_ulong,
+        Buffer: PVOID,
+        Length: ULONG,
+        CompletionRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+            ),
+        >,
+        CompletionContext: PVOID,
+    ) -> ULONG;
+    /// Writes one USB camera configuration value.
+    pub fn XUsbcamSetConfig(
+        Camera: ULONG,
+        Request: ULONG,
+        Selector: ULONG,
+        Value: *const UCHAR,
+        Length: ULONG,
+        CompletionRoutine: PXUSBCAM_COMPLETION_ROUTINE,
+        Context: PVOID,
+    ) -> LONG;
+    /// State of the USB camera driver. The dashboard reads 2 as ready.
+    pub fn XUsbcamGetState() -> ULONG;
+    pub fn XUsbcamReadFrame(
+        Object: *mut _XCAM_OBJECT,
+        Buffer: PUCHAR,
+        Pitch: ULONG,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+                arg4: core::ffi::c_ulong,
+                arg5: *mut core::ffi::c_uchar,
+            ),
+        >,
+        Context: PVOID,
+    ) -> ULONG;
+    pub fn XUsbcamSnapshot(
+        Object: *mut _XCAM_OBJECT,
+        FormatType: ULONG,
+        FormatGuid: PUCHAR,
+        Width: ULONG,
+        Height: ULONG,
+        Compression: ULONG,
+        Buffer: PUCHAR,
+        Pitch: ULONG,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+                arg4: core::ffi::c_ulong,
+                arg5: *mut core::ffi::c_uchar,
+            ),
+        >,
+        Context: PVOID,
+    ) -> ULONG;
+    pub fn XUsbcamSetView(
+        Object: *mut _XCAM_OBJECT,
+        ViewType: ULONG,
+        X: LONG,
+        Y: LONG,
+        CompletionRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+            ),
+        >,
+        CompletionContext: PVOID,
+    ) -> ULONG;
+    pub fn XUsbcamGetView(
+        Object: *mut _XCAM_OBJECT,
+        ViewType: PULONG,
+        X: PLONG,
+        Y: PLONG,
+    ) -> ULONG;
+    /** Creates the USB camera driver context in Workspace and stores its camera
+ handle. Returns zero on success.*/
+    pub fn XUsbcamCreate(
+        Workspace: PVOID,
+        WorkspaceSize: ULONG,
+        Camera: PULONG,
+    ) -> ULONG;
+    /// Destroys a USB camera driver context.
+    pub fn XUsbcamDestroy(Camera: ULONG);
     /// Allocates one hardware XMA decoder context.
     pub fn XMACreateContext(Context: *mut PXMA_CONTEXT_DATA) -> HRESULT;
     /// Initializes an allocated XMA decoder context.
@@ -8191,55 +11056,1138 @@ unsafe extern "C" {
     pub fn XMASetInputBuffer0Valid(Context: PXMA_CONTEXT_DATA);
     /// Returns whether input buffer zero is valid.
     pub fn XMAIsInputBuffer0Valid(Context: PXMA_CONTEXT_DATA) -> BOOL;
+    pub fn XMASetInputBuffer1Valid(Context: PXMA_CONTEXT_DATA);
+    pub fn XMAIsInputBuffer1Valid(Context: PXMA_CONTEXT_DATA) -> BOOL;
+    pub fn XMASetInputBuffer0(
+        Context: PXMA_CONTEXT_DATA,
+        Buffer: PVOID,
+        PacketCount: DWORD,
+    );
+    pub fn XMASetInputBuffer1(
+        Context: PXMA_CONTEXT_DATA,
+        Buffer: PVOID,
+        PacketCount: DWORD,
+    );
+    pub fn XMAGetPacketMetadata(Context: PXMA_CONTEXT_DATA) -> DWORD;
     /// Waits until the decoder is not working on Context.
     pub fn XMABlockWhileInUse(Context: PXMA_CONTEXT_DATA);
-    /// Registers an audio render client. The client handle is stored at Client.
-    pub fn XAudioRegisterRenderDriverClient(
-        ClientData: *const XAUDIORENDERDRVCLIENT,
+    pub fn XMASetLoopData(Context: PXMA_CONTEXT_DATA, LoopData: *const XMALOOPDATA);
+    pub fn XMASetInputBufferReadOffset(Context: PXMA_CONTEXT_DATA, Offset: DWORD);
+    pub fn XMAGetInputBufferReadOffset(Context: PXMA_CONTEXT_DATA) -> DWORD;
+    pub fn ExIsBetaFeatureEnabled(BetaFeature: ULONG) -> core::ffi::c_ulong;
+    pub fn XeKeysGetFactoryChallenge(Challenge: PVOID) -> NTSTATUS;
+    pub fn XeKeysSetFactoryResponse(Response: PVOID) -> BOOLEAN;
+    pub fn XeKeysInitializeFuses() -> NTSTATUS;
+    /** Writes a boot loader image to flash. A nonzero StartOffset value on
+ return also indicates failure.*/
+    pub fn XeKeysSaveBootLoader(
+        StartOffset: PULONG,
+        Length: PULONG,
+        Buffer: PVOID,
+    ) -> NTSTATUS;
+    pub fn XeKeysSaveKeyVault(KeyVaultOffset: PULONG, Buffer: PVOID) -> NTSTATUS;
+    /// Stores the security key status flags.
+    pub fn XeKeysGetStatus(Status: PULONG);
+    pub fn XeKeysGeneratePrivateKey(
+        KeyId: ULONG,
+        PublicKey: *mut _XECRYPT_RSA,
+    ) -> NTSTATUS;
+    pub fn XeKeysGetKeyProperties(KeyId: ULONG) -> ULONG;
+    pub fn XeKeysSetKey(KeyId: ULONG, Buffer: PVOID, Length: ULONG) -> NTSTATUS;
+    pub fn XeKeysGenerateRandomKey(KeyId: ULONG) -> NTSTATUS;
+    /** Copies the key KeyId into Buffer; Length holds the buffer size on entry
+ and the key size on return. Key 0x14 is the 12-digit console serial number.*/
+    pub fn XeKeysGetKey(KeyId: ULONG, Buffer: PVOID, Length: PULONG) -> NTSTATUS;
+    pub fn XeKeysGetDigest(Digest: PVOID, Length: ULONG) -> NTSTATUS;
+    /** Stores the 5-byte console ID and, when ConsoleIdString is not null, its
+ 12-character text form.*/
+    pub fn XeKeysGetConsoleID(
+        ConsoleId: PXE_CONSOLE_ID,
+        ConsoleIdString: PCHAR,
+    ) -> NTSTATUS;
+    /** Stores the console type field of the console certificate (key 0x36).
+ Which values mean a development kit, a test kit or a retail console is
+ not established.*/
+    pub fn XeKeysGetConsoleType(ConsoleType: PULONG) -> NTSTATUS;
+    pub fn XeKeysQwNeRsaPrvCrypt(
+        KeyId: ULONG,
+        Input: *const QWORD,
+        Output: PQWORD,
+    ) -> NTSTATUS;
+    pub fn XeKeysHmacSha(
+        KeyId: ULONG,
+        Input1: PCVOID,
+        Input1Size: ULONG,
+        Input2: PCVOID,
+        Input2Size: ULONG,
+        Input3: PCVOID,
+        Input3Size: ULONG,
+        Digest: PVOID,
+        DigestSize: ULONG,
+    ) -> NTSTATUS;
+    pub fn XInputdPassThroughRFCommand(
+        SetupPacket: *mut _USB_CONTROL_SETUP_PACKET,
+        Buffer: PVOID,
+        Length: ULONG,
+        TransferredLength: PULONG,
+        TransferFlags: UCHAR,
+    ) -> NTSTATUS;
+    pub fn XeKeysAesCbc(
+        KeyId: ULONG,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysDes2Cbc(
+        KeyId: ULONG,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysDesCbc(
+        KeyId: ULONG,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysObscureKey(Key: PCVOID, ObscuredKey: PVOID) -> NTSTATUS;
+    pub fn XeKeysHmacShaUsingKey(
+        ObscuredKey: PCVOID,
+        Input1: PCVOID,
+        Input1Size: ULONG,
+        Input2: PCVOID,
+        Input2Size: ULONG,
+        Input3: PCVOID,
+        Input3Size: ULONG,
+        Digest: PVOID,
+        DigestSize: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysSaveBootLoaderEx(
+        StartOffset: PULONG,
+        Length: PULONG,
+        Image: PVOID,
+        Seed: PVOID,
+        SeedLength: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysAesCbcUsingKey(
+        ObscuredKey: PCVOID,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysDes2CbcUsingKey(
+        ObscuredKey: PCVOID,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysDesCbcUsingKey(
+        ObscuredKey: PCVOID,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Feed: PVOID,
+        Operation: ULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysObfuscate(
+        Roamable: BOOL,
+        Input: PCVOID,
+        InputSize: ULONG,
+        Output: PUCHAR,
+        OutputSize: PULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysUnObfuscate(
+        Roamable: BOOL,
+        Input: PCBYTE,
+        InputSize: ULONG,
+        Output: PVOID,
+        OutputSize: PULONG,
+    ) -> BOOL;
+    pub fn XeKeysConsolePrivateKeySign(
+        Digest: PCBYTE,
+        ConsoleSignature: *mut _XE_CONSOLE_SIGNATURE,
+    ) -> NTSTATUS;
+    pub fn XeKeysConsoleSignatureVerification(
+        Digest: PCBYTE,
+        ConsoleSignature: *mut _XE_CONSOLE_SIGNATURE,
+        SameConsole: PBOOL,
+    ) -> BOOL;
+    pub fn XeKeysVerifyRSASignature(
+        KeyIndex: ULONG,
+        Digest: PCBYTE,
+        Signature: PCBYTE,
+    ) -> BOOL;
+    pub fn StfsCreateDevice(
+        Parameters: *mut _STF_CREATE_PACKET,
+        ParametersLength: ULONG,
+    ) -> NTSTATUS;
+    pub fn StfsControlDevice(
+        DeviceObject: PDEVICE_OBJECT,
+        ControlCode: core::ffi::c_uint,
+        Argument: PVOID,
+    ) -> NTSTATUS;
+    /** Writes a 64-dword front buffer flip into Commands: when SystemBuffer holds
+ a buffer, fetch constant 15 from the 6-dword FetchConstant (base address
+ virtual) and an indirect buffer call of it, then an event write of
+ Identifier to IdentifierAddress (virtual), padded with a NOP. The five
+ outputs are written only when SystemBuffer carries optional state.*/
+    pub fn VdSwap(
+        Commands: PULONG,
+        FetchConstant: *const ULONG,
+        IdentifierAddress: PULONG,
+        SystemBuffer: *const VD_SYSTEM_COMMAND_BUFFER,
+        Identifier: ULONG,
+        FrontBuffer: PULONG,
+        TextureFormat: PULONG,
+        ColorSpace: PULONG,
+        Width: PULONG,
+        Height: PULONG,
+    );
+    pub static mut __imp_HalFsbInterruptCount: *mut ULONG;
+    pub fn XeKeysSaveSystemUpdate(
+        UpdateOffset: PULONG,
+        UpdateData: PCVOID,
+        Buffer: PVOID,
+    ) -> NTSTATUS;
+    pub fn XeKeysLockSystemUpdate() -> NTSTATUS;
+    pub fn XeKeysExecute(
+        Buffer: PVOID,
+        Length: ULONG,
+        Argument2: QWORD,
+        Argument3: QWORD,
+        Argument4: QWORD,
+        Argument5: QWORD,
+    ) -> NTSTATUS;
+    pub fn XeKeysGetVersions() -> QWORD;
+    pub fn XInputdPowerDownDevice(DeviceHandle: ULONG) -> NTSTATUS;
+    pub fn AniBlockOnAnimation();
+    pub fn AniTerminateAnimation();
+    pub fn XUsbcamReset(Object: *mut _XCAM_OBJECT);
+    pub fn AniSetLogo(Logo: PVOID, LogoSize: ULONG);
+    pub static mut __imp_KeCertMonitorData: *mut PVOID;
+    /// True while the power-down deferred procedure call runs.
+    pub fn HalIsExecutingPowerDownDpc() -> ULONG;
+    pub fn VdInitializeEDRAM();
+    /** A step of EDRAM retraining. Returns 0 when nothing is due: VdHSIOTrainCount
+ (export 0x26B) is nonzero and Flags has bit 1 clear. In state 0 it sets
+ *State to 1, returns 1 and leaves *Commands alone, so a call with a null
+ *Commands asks whether retraining is due. D3D then calls it with *Commands
+ at free ring space until it returns 0, and takes the advanced *Commands as
+ the end of what was written. Returns 0 without effect when *State is above
+ 7, Capacity (dwords) below 0x928 or WorkBytes below 0x5C. A null State
+ traps.*/
+    pub fn VdRetrainEDRAM(
+        Flags: ULONG,
+        Commands: *mut PULONG,
+        Capacity: ULONG,
+        State: PULONG,
+        Work: PUCHAR,
+        WorkBytes: ULONG,
+    ) -> ULONG;
+    /** When VdHSIOTrainCount is 0: sends message 7 to the system management
+ controller and stores byte 6 of the reply as the current EDRAM temperature
+ of the retraining state. Returns 0.*/
+    pub fn VdRetrainEDRAMWorker(Reserved: ULONG) -> ULONG;
+    pub static mut __imp_VdHSIOTrainCount: *mut LONG;
+    pub fn HalGetPowerUpCause(Reply: PSMC_MESSAGE);
+    pub static mut __imp_VdHSIOTrainingStatus: *mut _VD_HSIO_TRAINING_STATUS;
+    pub static mut __imp_RgcBindInfo: *mut _RGC_BIND_INFO;
+    pub fn VdReadEEDIDBlock(Block: ULONG, Buffer: PVOID) -> ULONG;
+    /** Calls Routine with each display mode the attached display supports; the
+ routine returns nonzero to continue.*/
+    pub fn VdEnumerateVideoModes(
+        Routine: PVD_ENUMERATE_VIDEO_MODES_ROUTINE,
+        Context: PVOID,
+    );
+    pub fn VdEnableHDCP(Enable: core::ffi::c_ulong) -> ULONG;
+    pub fn VdRegisterHDCPNotification(
+        Registration: *mut _HDCP_NOTIFICATION_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn HidReadMouseChanges(
+        Index: ULONG,
+        Buttons: PUCHAR,
+        X: PSHORT,
+        Y: PSHORT,
+        Wheel: PSHORT,
+    ) -> NTSTATUS;
+    pub fn DumpSetCollectionFacility(
+        Facility: *mut _DUMP_COLLECTION_FACILITY,
+    ) -> NTSTATUS;
+    pub fn XexTransformImageKey(ImageInfo: PVOID, Size: ULONG) -> NTSTATUS;
+    pub fn XAudioOverrideSpeakerConfig(SpeakerConfig: ULONG) -> HRESULT;
+    pub fn XInputdReadTextKeystroke(
+        UserIndex: ULONG,
+        Keystroke: *mut _XINPUT_KEYSTROKE,
+    ) -> ULONG;
+    pub fn DrvXenonButtonPressed(
+        Argument1: ULONG,
+        Argument2: ULONG,
+        Argument3: ULONG,
+    ) -> NTSTATUS;
+    pub fn DrvBindToUser(
+        Argument1: ULONG,
+        Argument2: ULONG,
+        Argument3: ULONG,
+        Argument4: ULONG,
+        Argument5: ULONG,
+    ) -> NTSTATUS;
+    pub fn XexGetModuleImportVersions(
+        Module: PLDR_DATA_TABLE_ENTRY,
+        ImportedModule: PLDR_DATA_TABLE_ENTRY,
+        Version: PULONG,
+        MinimumVersion: PULONG,
+    ) -> NTSTATUS;
+    pub fn RtlComputeCrc32(Crc: ULONG, Buffer: *const UCHAR, Length: ULONG) -> ULONG;
+    pub fn XeKeysSetRevocationList(
+        Reserved: PVOID,
+        Signature: PCVOID,
+        Salt: PCVOID,
+        Size: ULONG,
+        Buffer: PVOID,
+    ) -> NTSTATUS;
+    pub fn HalRegisterPowerDownCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn() -> core::ffi::c_ulong>,
+    );
+    /// Fills Data with the display discovery result; nonzero on success.
+    pub fn VdGetDisplayDiscoveryData(Data: PVD_DISPLAY_DISCOVERY_DATA) -> ULONG;
+    pub fn XInputdSendStayAliveRequest(DeviceHandle: ULONG) -> NTSTATUS;
+    pub fn XVoicedSendVPort(DeviceContext: ULONG, VPort: UCHAR);
+    pub fn XVoicedGetBatteryStatus(DeviceContext: ULONG, BatteryStatus: PULONG) -> ULONG;
+    pub fn XInputdFFGetDeviceInfo(DeviceHandle: ULONG, DeviceInfo: PVOID) -> NTSTATUS;
+    pub fn XInputdFFSetEffect(
+        DeviceHandle: ULONG,
+        Effect: PVOID,
+        EffectCount: ULONG,
+        Overlapped: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFUpdateEffect(
+        DeviceHandle: ULONG,
+        Effect: PVOID,
+        Parameters: ULONG,
+        Overlapped: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFEffectOperation(
+        DeviceHandle: ULONG,
+        Operations: PVOID,
+        OperationCount: ULONG,
+        Mode: ULONG,
+        Overlapped: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFDeviceControl(
+        DeviceHandle: ULONG,
+        Control: ULONG,
+        Argument: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFSetDeviceGain(
+        DeviceHandle: ULONG,
+        Gain: ULONG,
+        Argument: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFCancelIo(
+        DeviceHandle: ULONG,
+        Argument1: PVOID,
+        Argument2: PVOID,
+    ) -> NTSTATUS;
+    pub fn XInputdFFSetRumble(
+        DeviceHandle: ULONG,
+        Rumble: PVOID,
+        Argument: PVOID,
+    ) -> NTSTATUS;
+    pub fn NtAllocateEncryptedMemory(
+        MemoryRegionType: LONG,
+        RegionSize: SIZE_T,
+        BaseAddress: *mut PVOID,
+    ) -> NTSTATUS;
+    pub fn NtFreeEncryptedMemory(MemoryRegionType: LONG, BaseAddress: PVOID) -> NTSTATUS;
+    pub fn XeKeysExSaveKeyVault() -> NTSTATUS;
+    pub fn XeKeysExSetKey(KeyId: ULONG, Buffer: PVOID, Length: ULONG) -> NTSTATUS;
+    pub fn XeKeysExGetKey(KeyId: ULONG, Buffer: PVOID, Length: PULONG) -> NTSTATUS;
+    pub fn DrvSetDeviceConfigChangeCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_ulong,
+            ) -> core::ffi::c_long,
+        >,
+    ) -> NTSTATUS;
+    pub fn DrvDeviceConfigChange(
+        Argument1: ULONG,
+        Argument2: ULONG,
+        Argument3: ULONG,
+    ) -> NTSTATUS;
+    pub fn HalRegisterHdDvdRomNotification(
+        Registration: *mut _HAL_HDDVD_ROM_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn XeKeysSecurityInitialize() -> NTSTATUS;
+    pub fn XeKeysSecurityLoadSettings();
+    pub fn XeKeysSecuritySaveSettings() -> NTSTATUS;
+    pub fn XeKeysSecuritySetDetected(Bit: ULONG) -> NTSTATUS;
+    pub fn XeKeysSecurityGetDetected() -> QWORD;
+    pub fn XeKeysSecuritySetActivated(Value: QWORD) -> NTSTATUS;
+    pub fn XeKeysSecurityGetActivated() -> QWORD;
+    pub fn XeKeysReserved665() -> NTSTATUS;
+    pub fn XeKeysGetProtectedFlag(Flag: ULONG) -> core::ffi::c_ulong;
+    pub fn XeKeysSetProtectedFlag(Flag: ULONG, Value: ULONG);
+    pub fn KeEnablePFMInterrupt(Vector: ULONG) -> BOOLEAN;
+    pub fn VdStartDisplayDiscovery();
+    pub fn VdSetHDCPRevocationList(RevocationList: PVOID, Length: ULONG) -> ULONG;
+    pub fn XeKeysGetUpdateSequence() -> ULONG;
+    pub fn XeKeysDvdAuthExActivate(Version1: USHORT, Version2: USHORT) -> NTSTATUS;
+    pub fn HalRegisterBackgroundModeTransitionCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn()>,
+    );
+    pub fn AniStartBootAnimation(IgnoreShadowBootRequest: core::ffi::c_ulong);
+    pub fn HalClampUnclampOutputDACs(Clamp: core::ffi::c_ulong);
+    pub fn HalPowerDownToBackgroundMode();
+    pub fn HalNotifyAddRemoveBackgroundTask(Add: core::ffi::c_ulong);
+    pub fn HalCallBackgroundModeNotificationRoutines();
+    pub static mut __imp_HalFsbResetCount: *mut ULONG;
+    pub fn HalGetMemoryInformation(Register1C: PULONG, Register20: PULONG);
+    pub fn XInputdGetLastTextInputTime(
+        UserIndex: ULONG,
+        LastInputTime: PULONGLONG,
+    ) -> ULONG;
+    pub fn VdEnableWMAProOverHDMI(Enable: core::ffi::c_ulong);
+    pub fn XeKeysRevokeSaveSettings(Buffer: PVOID, Size: ULONG) -> NTSTATUS;
+    pub fn XInputdSetTextMessengerIndicator(UserIndex: ULONG, State: ULONG);
+    pub fn MicDeviceRequest(Request: *mut _MIC_REQUEST) -> NTSTATUS;
+    pub fn XeKeysGetMediaID(MediaId: PVOID, Check: ULONG) -> NTSTATUS;
+    pub fn XeKeysReserved665_691() -> NTSTATUS;
+    pub fn KeGetVidInfo(VidNow: PUCHAR, VidDefault: PUCHAR, VidLimit: PUCHAR);
+    pub fn HalNotifyBackgroundModeTransitionComplete();
+    pub fn IoAcquireCancelSpinLock();
+    pub fn IoReleaseCancelSpinLock();
+    pub fn NtCancelIoFile(FileHandle: HANDLE) -> NTSTATUS;
+    pub fn NtCancelIoFileEx(
+        FileHandle: HANDLE,
+        IoStatusBlock: PIO_STATUS_BLOCK,
+    ) -> NTSTATUS;
+    pub fn HalFinalizePowerLossRecovery() -> BOOLEAN;
+    pub fn HalSetPowerLossRecovery(Enable: core::ffi::c_ulong);
+    /// Replaces a 4-byte configuration setting with (old & AndMask) | OrMask.
+    pub fn ExReadModifyWriteXConfigSettingUlong(
+        Category: USHORT,
+        Setting: USHORT,
+        AndMask: ULONG,
+        OrMask: ULONG,
+    ) -> NTSTATUS;
+    pub fn HalRegisterXamPowerDownCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn() -> core::ffi::c_ulong>,
+    );
+    pub fn ExCancelAlarm(Alarm: *mut _EX_ALARM) -> NTSTATUS;
+    pub fn ExInitializeAlarm(Alarm: *mut _EX_ALARM);
+    pub fn ExSetAlarm(Alarm: *mut _EX_ALARM, Interval: PLARGE_INTEGER) -> NTSTATUS;
+    pub fn XexActivationGetNonce() -> ULONG;
+    pub fn XexActivationSetLicense(License: PVOID, Size: ULONG) -> NTSTATUS;
+    pub fn IptvSetBoundaryKey(
+        BoundaryIndex: ULONG,
+        SessionIndex: ULONG,
+        Key: PVOID,
+        Counter: PVOID,
+    ) -> NTSTATUS;
+    pub fn IptvSetSessionKey(
+        SessionIndex: ULONG,
+        KeySelector: ULONG,
+        Key: PVOID,
+    ) -> NTSTATUS;
+    pub fn IptvVerifyOmac1Signature(
+        KeyType: LONG,
+        KeyIndex: ULONG,
+        Data: PVOID,
+        DataSize: ULONG,
+        Signature: PVOID,
+        ByteOrder: ULONG,
+    ) -> NTSTATUS;
+    pub fn IptvGetAesCtrTransform(
+        BoundaryIndex: ULONG,
+        Output: PVOID,
+        OutputSize: ULONG,
+        Counter: PVOID,
+    ) -> NTSTATUS;
+    pub fn SataCdRomRecordReset(Buffer: PVOID) -> NTSTATUS;
+    pub fn XInputdSetTextDeviceKeyLocks(
+        UserIndex: ULONG,
+        Values: USHORT,
+        Mask: USHORT,
+    ) -> BOOLEAN;
+    pub fn XInputdGetTextDeviceKeyLocks(UserIndex: ULONG, KeyLocks: PUSHORT) -> BOOLEAN;
+    pub fn XexActivationVerifyOwnership(
+        TitleId: ULONG,
+        Owner0: ULONGLONG,
+        Owner1: ULONGLONG,
+        Owner2: ULONGLONG,
+        Owner3: ULONGLONG,
+    ) -> ULONG;
+    pub fn SvodCreateDevice(Parameters: *mut _SVOD_CREATE_PACKET) -> NTSTATUS;
+    pub fn RtlCaptureStackBackTrace(
+        FramesToSkip: ULONG,
+        FramesToCapture: ULONG,
+        BackTrace: *mut PVOID,
+        BackTraceHash: PULONG,
+    ) -> USHORT;
+    pub fn XeKeysRevokeUpdateDynamic(Buffer: PVOID, Size: ULONG) -> NTSTATUS;
+    pub fn ExRegisterXConfigNotification(
+        Registration: *mut _EX_XCONFIG_REGISTRATION,
+        Register: core::ffi::c_ulong,
+    );
+    pub fn XeKeysSecuritySetStat(Index: ULONG, Buffer: PVOID, Length: ULONG) -> NTSTATUS;
+    pub fn VdQueryRealVideoMode(VideoMode: *mut _XVIDEO_MODE);
+    pub fn XAudioSuspendRenderDriverClients(Client: PVOID, Suspend: BOOLEAN) -> HRESULT;
+    pub fn IptvGetSessionKeyHash(SessionIndex: ULONG, Hash: PVOID) -> NTSTATUS;
+    pub fn VdSetCGMSState(State: ULONG);
+    pub fn VdSetSCMSState(State: ULONG);
+    pub fn KeFlushMultipleTb(Number: ULONG, Virtual: *mut PVOID);
+    pub fn VdGetOption(Option: ULONG, Length: PULONG, Buffer: PVOID) -> NTSTATUS;
+    pub fn VdSetOption(Option: ULONG, Value: ULONG) -> LONG;
+    pub static mut __imp_UsbdBootEnumerationDoneEvent: *mut KEVENT;
+    pub static mut __imp_StfsDeviceErrorEvent: *mut KEVENT;
+    pub fn ExTryToAcquireReadWriteLockExclusive(
+        ReadWriteLock: *mut _ERWLOCK,
+    ) -> core::ffi::c_ulong;
+    pub fn ExTryToAcquireReadWriteLockShared(
+        ReadWriteLock: *mut _ERWLOCK,
+    ) -> core::ffi::c_ulong;
+    pub fn XexSetLastKdcTime(LastKdcTime: ULONGLONG) -> NTSTATUS;
+    pub fn XInputdControl(
+        DeviceHandle: ULONG,
+        Subdevice: ULONG,
+        Argument: PVOID,
+    ) -> NTSTATUS;
+    pub fn RmcDeviceRequest(Request: *mut _RMC_REQUEST) -> NTSTATUS;
+    pub fn LDIResetDecompression(Context: *mut _LDI_CONTEXT) -> LONG;
+    pub fn NicRegisterDevice(DeviceType: ULONG, Device: PVOID) -> NTSTATUS;
+    pub fn UsbdAddDeviceComplete(Device: *mut _USBD_DEVICE_NODE, Status: NTSTATUS);
+    pub fn UsbdCancelAsyncTransfer(Request: *mut _USBD_ASYNC_TRANSFER);
+    pub fn UsbdGetDeviceSpeed(Device: *mut _USBD_DEVICE_NODE) -> ULONG;
+    pub fn UsbdGetDeviceTopology(
+        Device: *mut _USBD_DEVICE_NODE,
+        ParentHub: *mut *mut _USBD_DEVICE_NODE,
+    ) -> ULONG;
+    pub fn UsbdGetEndpointDescriptor(
+        Device: *mut _USBD_DEVICE_NODE,
+        Index: ULONG,
+        TransferType: ULONG,
+        Direction: ULONG,
+    ) -> *mut _USB_ENDPOINT_DESCRIPTOR;
+    pub fn UsbdIsDeviceAuthenticated(
+        Device: *mut _USBD_DEVICE_NODE,
+        Identifier: ULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn UsbdOpenDefaultEndpoint(
+        Device: *mut _USBD_DEVICE_NODE,
+        Endpoint: *mut *mut _USBD_ENDPOINT,
+    ) -> NTSTATUS;
+    pub fn UsbdOpenEndpoint(
+        Device: *mut _USBD_DEVICE_NODE,
+        TransferType: ULONG,
+        EndpointAddress: ULONG,
+        MaximumPacketSize: ULONG,
+        Interval: ULONG,
+        Endpoint: *mut *mut _USBD_ENDPOINT,
+    ) -> NTSTATUS;
+    pub fn UsbdQueueAsyncTransfer(
+        Device: *mut _USBD_DEVICE_NODE,
+        Request: *mut _USBD_ASYNC_TRANSFER,
+    );
+    pub fn UsbdQueueCloseDefaultEndpoint(
+        Device: *mut _USBD_DEVICE_NODE,
+        Request: *mut _USBD_ASYNC_REQUEST,
+    );
+    pub fn UsbdQueueCloseEndpoint(
+        Device: *mut _USBD_DEVICE_NODE,
+        Request: *mut _USBD_ASYNC_REQUEST,
+    );
+    pub fn UsbdRemoveDeviceComplete(Device: *mut _USBD_DEVICE_NODE);
+    pub fn KeRemoveQueueApc(Apc: *mut _KAPC) -> BOOLEAN;
+    pub static mut __imp_UsbdDriverLoadRequiredEvent: *mut KEVENT;
+    pub fn UsbdGetRequiredDrivers() -> ULONG;
+    pub fn UsbdRegisterDriverObject(DriverObject: *mut _USBD_DRIVER_OBJECT);
+    pub fn UsbdUnregisterDriverObject(DriverObject: *mut _USBD_DRIVER_OBJECT);
+    pub fn UsbdResetDevice(Device: *mut _USBD_DEVICE_NODE);
+    pub fn UsbdGetDeviceDescriptor(
+        Device: *mut _USBD_DEVICE_NODE,
+    ) -> *mut _USB_DEVICE_DESCRIPTOR;
+    pub fn NomnilGetExtension() -> *mut _NOMNIL_EXTENSION;
+    pub fn NomnilStartCloseDevice(Extension: *mut _NOMNIL_EXTENSION);
+    pub fn WifiBeginAuthentication(Context: *mut _WIFI_AUTHENTICATION_CONTEXT);
+    pub fn WifiCheckCounterMeasures(
+        Context: *mut _WIFI_AUTHENTICATION_CONTEXT,
+        Bssid: *const UCHAR,
+    ) -> core::ffi::c_ulong;
+    pub fn WifiChooseAuthenCipherSetFromBSSID(
+        Bss: *mut _WIFI_BSS_DESCRIPTION,
+        CipherSet: *mut _WIFI_CIPHER_SET,
+    ) -> core::ffi::c_uint;
+    pub fn WifiCompleteAuthentication(
+        Context: *mut _WIFI_AUTHENTICATION_CONTEXT,
+        Success: BOOL,
+        Deauthenticated: BOOL,
+    );
+    pub fn WifiOnMICError(
+        Context: *mut _WIFI_AUTHENTICATION_CONTEXT,
+        Group: core::ffi::c_ulong,
+    );
+    pub fn WifiRecvEAPOLPacket(
+        Context: *mut _WIFI_AUTHENTICATION_CONTEXT,
+        Frame: PUCHAR,
+        Length: ULONG,
+    );
+    pub fn WifiDeduceNetworkType(Bss: *mut _WIFI_BSS_DESCRIPTION);
+    pub fn NicUnregisterDevice(DeviceType: ULONG, Device: PVOID);
+    pub fn DumpXitThread(Thread: PKTHREAD);
+    pub fn XInputdSetWifiChannel(Channel: ULONG, Flags: ULONG) -> NTSTATUS;
+    pub fn NomnilSetLed(Extension: *mut _NOMNIL_EXTENSION, Value: USHORT);
+    pub fn WifiCalculateRegulatoryDomain(
+        GameRegion: USHORT,
+        Language: ULONG,
+        Country: UCHAR,
+    ) -> ULONG;
+    pub fn WifiSelectAdHocChannel(
+        RegulatoryDomain: LONG,
+        Band: core::ffi::c_uint,
+    ) -> ULONG;
+    pub fn WifiChannelToFrequency(Band: core::ffi::c_uint, Channel: ULONG) -> ULONG;
+    pub fn MmGetPoolPagesType(VirtualAddress: PVOID) -> POOL_TYPE;
+    /** Hands a signed expansion image to the hypervisor, which verifies and
+ installs it. Fails with STATUS_INVALID_PARAMETER when ImageSize is above
+ EX_EXPANSION_MAX_SIZE or not a multiple of EX_EXPANSION_SIZE_ALIGNMENT,
+ and with STATUS_UNSUCCESSFUL when the hypervisor refuses the image.
+
+ The kernel passes MmGetPhysicalAddress(ImageBase) to the hypervisor
+ without copying. The image must be physically contiguous, start on a
+ multiple of 0x80 and stay within one 64 KiB physical block; a physical
+ address below 0x40000 or above the top of memory halts the console. The
+ hypervisor moves the buffer into integrity-protected memory and zeroes
+ it afterwards. A buffer that covers only part of its pages halts the
+ stock 16547 hypervisor, so pass a whole 64 KiB block with the image at
+ its start and ImageSize EX_EXPANSION_MAX_SIZE: memory from
+ MmAllocatePhysicalMemoryEx with MEM_LARGE_PAGES, a lowest address of
+ 0x40000 and a 64 KiB alignment. The hypervisor reads the image size
+ from the image header.*/
+    pub fn ExExpansionInstall(ImageBase: PVOID, ImageSize: ULONG) -> NTSTATUS;
+    /** Calls the installed kernel expansion ExpansionId with four arguments and
+ returns its status. Fails with STATUS_NOT_IMPLEMENTED when no expansion
+ of that id is installed. The meaning of the arguments is the
+ expansion's.*/
+    pub fn ExExpansionCall(
+        ExpansionId: ULONG,
+        Argument1: ULONG_PTR,
+        Argument2: ULONG_PTR,
+        Argument3: ULONG_PTR,
+        Argument4: ULONG_PTR,
+    ) -> NTSTATUS;
+    pub fn PsCamDeviceRequest(Request: *mut _PSCAM_DEVICE_REQUEST) -> NTSTATUS;
+    pub fn McaDeviceRequest(Request: *mut _MCA_REQUEST) -> NTSTATUS;
+    pub fn DetroitDeviceRequest(Request: *mut _DETROIT_REQUEST) -> NTSTATUS;
+    pub fn XeCryptSha256Init(pShaState: *mut _XECRYPT_SHA256_STATE);
+    pub fn XeCryptSha256Update(
+        pShaState: *mut _XECRYPT_SHA256_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptSha256Final(
+        pShaState: *mut _XECRYPT_SHA256_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptSha256(
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptSha384Init(pShaState: *mut _XECRYPT_SHA512_STATE);
+    pub fn XeCryptSha384Update(
+        pShaState: *mut _XECRYPT_SHA512_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XInputdGetDevicePid(DevicePid: PULONG) -> NTSTATUS;
+    pub fn HalGetNotedArgonErrors() -> UCHAR;
+    pub fn XeCryptSha384Final(
+        pShaState: *mut _XECRYPT_SHA512_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn HalReadArgonEeprom(
+        Index: ULONG,
+        Buffer: PUCHAR,
+        BufferSize: SHORT,
+        ReturnedSize: PSHORT,
+    ) -> NTSTATUS;
+    pub fn HalWriteArgonEeprom(
+        Index: ULONG,
+        Buffer: *const UCHAR,
+        Length: SHORT,
+        WrittenLength: PSHORT,
+    ) -> NTSTATUS;
+    pub fn XeKeysFcrtLoad();
+    pub fn XeKeysFcrtSave(Fcrt: PVOID) -> NTSTATUS;
+    pub fn XeKeysFcrtSet(Fcrt: PVOID) -> NTSTATUS;
+    pub fn XeCryptSha384(
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptSha512Init(pShaState: *mut _XECRYPT_SHA512_STATE);
+    pub fn XAudioRegisterRenderDriverMECClient(
+        ClientData: *mut XAUDIORENDERDRVCLIENT,
         Client: *mut PVOID,
     ) -> HRESULT;
-    /// Removes an audio render client.
-    pub fn XAudioUnregisterRenderDriverClient(Client: PVOID) -> HRESULT;
-    /// Submits a frame of samples for an audio render client.
-    pub fn XAudioSubmitRenderDriverFrame(
+    pub fn XAudioUnregisterRenderDriverMECClient(Client: PVOID) -> HRESULT;
+    pub fn XAudioCaptureRenderDriverFrame(
         Client: PVOID,
         Samples: *const FLOAT,
     ) -> HRESULT;
-    /// Returns the audio render driver thread object.
-    pub fn XAudioGetRenderDriverThread() -> *mut _KTHREAD;
-    /// Sets the speaker configuration (the XConfig audio flags value).
-    pub fn XAudioSetSpeakerConfig(SpeakerConfig: ULONG, Reserved: ULONG) -> HRESULT;
-    /// Fills a network interface statistics structure for the NIC_DEVICE_* bits of DeviceMask.
-    pub fn NicGetStats(DeviceMask: ULONG, Stats: PNIC_STATS) -> ULONG;
-    /// Turns the controller radio on or off.
-    pub fn XInputdSetRFPowerMode(Enable: ULONG) -> ULONG;
-    /// Writes one USB camera configuration value.
-    pub fn XUsbcamSetConfig(
-        Camera: ULONG,
-        Request: ULONG,
-        Selector: ULONG,
-        Value: *const UCHAR,
-        Length: ULONG,
-        CompletionRoutine: PXUSBCAM_COMPLETION_ROUTINE,
-        Context: PVOID,
-    ) -> LONG;
-    /// State of the USB camera driver. The dashboard reads 2 as ready.
-    pub fn XUsbcamGetState() -> ULONG;
-    /** Creates the USB camera driver context in Workspace and stores its camera
- handle. Returns zero on success.*/
-    pub fn XUsbcamCreate(
-        Workspace: PVOID,
-        WorkspaceSize: ULONG,
-        Camera: PULONG,
+    pub fn XeCryptSha512Update(
+        pShaState: *mut _XECRYPT_SHA512_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+    );
+    pub fn XeCryptSha512Final(
+        pShaState: *mut _XECRYPT_SHA512_STATE,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptSha512(
+        pbInp1: PCBYTE,
+        cbInp1: DWORD,
+        pbInp2: PCBYTE,
+        cbInp2: DWORD,
+        pbInp3: PCBYTE,
+        cbInp3: DWORD,
+        pbOut: PBYTE,
+        cbOut: DWORD,
+    );
+    pub fn XeCryptBnQwNeCompare(
+        pqwA: *const core::ffi::c_ulonglong,
+        pqwB: *const core::ffi::c_ulonglong,
+        cqw: DWORD,
+    ) -> core::ffi::c_int;
+    pub fn XVoicedGetDirectionalData(
+        VoiceObject: *mut XVOICE_OBJECT,
+        DirectionalData: PFLOAT,
     ) -> ULONG;
-    /// Destroys a USB camera driver context.
-    pub fn XUsbcamDestroy(Camera: ULONG);
+    pub fn DrvSetMicArrayStartCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: core::ffi::c_uchar) -> core::ffi::c_long,
+        >,
+    ) -> NTSTATUS;
+    pub fn DevAuthGetStatistics(
+        Type: ULONG,
+        Statistics: *mut _DEVAUTH_STATISTICS,
+        Count: ULONG,
+        ReturnedCount: PULONG,
+    ) -> NTSTATUS;
+    pub fn XeKeysRevokeIsDeviceRevoked(
+        DeviceId: ULONG,
+        Version: ULONG,
+        Type1: UCHAR,
+        Type2: UCHAR,
+        Type3: UCHAR,
+    ) -> BOOL;
+    pub fn DumpUpdateDumpSettings(
+        PublicKey: *const _XECRYPT_RSAPUB_2048,
+        Settings: PCSZ,
+    );
+    pub fn EtxConsumerDisableEventType(
+        Consumer: *mut _ETX_CONSUMER,
+        TrackedEventType: *mut _ETX_EVENT_TYPE,
+    ) -> NTSTATUS;
+    pub fn EtxConsumerEnableEventType(
+        Consumer: *mut _ETX_CONSUMER,
+        TrackedEventType: *mut _ETX_EVENT_TYPE,
+    ) -> NTSTATUS;
+    pub fn EtxConsumerProcessLogs(
+        Consumer: *mut _ETX_CONSUMER,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: *mut _ETX_EVENT_TYPE,
+                arg3: *const _ETX_COMPONENT_ID,
+                arg4: core::ffi::c_ulong,
+                arg5: _LARGE_INTEGER,
+                arg6: core::ffi::c_ulong,
+                arg7: core::ffi::c_ulong,
+                arg8: *mut _ETX_EVENT_DESCRIPTOR,
+                arg9: *mut core::ffi::c_void,
+                arg10: core::ffi::c_ulong,
+            ) -> core::ffi::c_long,
+        >,
+        Context: PVOID,
+        Reserved: PVOID,
+    ) -> NTSTATUS;
+    pub fn EtxConsumerRegister(
+        Flags: ULONG,
+        ConsumerSize: ULONG,
+        Event: PKEVENT,
+        Consumer: *mut _ETX_CONSUMER,
+    ) -> NTSTATUS;
+    pub fn EtxConsumerUnregister(Consumer: *mut _ETX_CONSUMER) -> NTSTATUS;
+    #[cfg(target_arch = "powerpc64")]
+    pub fn EtxProducerLog(
+        Producer: *mut _ETX_PRODUCER,
+        EventIndex: ULONG,
+        Keyword: ULONGLONG,
+        DataSize: ULONG,
+        ...
+    ) -> NTSTATUS;
+    pub fn EtxProducerRegister(
+        ComponentId: *const _ETX_COMPONENT_ID,
+        EventDescriptors: *mut _ETX_EVENT_DESCRIPTOR,
+        EventDescriptorCount: ULONG,
+        Flags: ULONG,
+        ProducerSize: ULONG,
+        Producer: *mut _ETX_PRODUCER,
+    ) -> NTSTATUS;
+    pub fn EtxProducerUnregister(Producer: *mut _ETX_PRODUCER) -> NTSTATUS;
+    pub fn EtxConsumerFlushBuffers(
+        Consumer: *mut _ETX_CONSUMER,
+        Reserved: PVOID,
+    ) -> NTSTATUS;
+    #[cfg(target_arch = "powerpc64")]
+    pub fn EtxProducerLogXwpp(
+        Producer: *mut _ETX_PRODUCER,
+        MessageId: ULONG,
+        Keyword: ULONGLONG,
+        DataSize: ULONG,
+        ...
+    ) -> NTSTATUS;
+    pub fn UsbdEnableDisableRootHubPort(
+        HostController: ULONG,
+        Port: ULONG,
+        Enable: core::ffi::c_ulong,
+    ) -> NTSTATUS;
+    pub fn EtxBufferRegister(Base: PVOID, Size: ULONG, ProcessType: KPROCESS_TYPE);
+    pub fn EtxBufferUnregister(Base: PVOID, Size: ULONG, ProcessType: KPROCESS_TYPE);
+    pub fn DumpRegisterDedicatedDataBlock(Index: ULONG, Address: ULONGLONG, Size: ULONG);
+    pub fn XeKeysDvdAuthExSave() -> NTSTATUS;
+    pub fn XeKeysDvdAuthExInstall(Data1: PVOID, Data2: PVOID) -> NTSTATUS;
+    pub fn XexShimDisable() -> NTSTATUS;
+    pub fn XexShimEnable() -> NTSTATUS;
+    pub fn XexShimEntryDisable(ShimId: ULONG) -> NTSTATUS;
+    pub fn XexShimEntryEnable(ShimId: ULONG) -> NTSTATUS;
+    pub fn XexShimEntryRegister(
+        ShimId: ULONG,
+        Ordinal: ULONG,
+        Replacement: ULONG,
+    ) -> NTSTATUS;
+    pub fn XexShimLock() -> NTSTATUS;
+    pub static mut __imp_XboxKrnlVersion4Digit: *const XBOX_KRNL_VERSION;
+    pub fn XeKeysObfuscateEx(
+        Roamable: BOOL,
+        Input: PVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Header: PVOID,
+    ) -> NTSTATUS;
+    pub fn XeKeysUnObfuscateEx(
+        Roamable: BOOL,
+        Input: PVOID,
+        InputSize: ULONG,
+        Output: PVOID,
+        Header: PVOID,
+    ) -> NTSTATUS;
+    pub fn XexTitleHash(
+        Key: PCBYTE,
+        KeySize: ULONG,
+        Digest: PBYTE,
+        DigestSize: ULONG,
+    ) -> NTSTATUS;
+    pub fn XexTitleHashClose(
+        Handle: PVOID,
+        Digest: PBYTE,
+        DigestSize: ULONG,
+    ) -> NTSTATUS;
+    pub fn XexTitleHashContinue(Handle: PVOID) -> NTSTATUS;
+    pub fn XexTitleHashOpen(
+        Reserved: PVOID,
+        ChunkSize: ULONG,
+        Key: PCBYTE,
+        KeySize: ULONG,
+        Handle: *mut PVOID,
+    ) -> NTSTATUS;
+    pub fn XAudioGetRenderDriverTic() -> ULONG;
+    pub fn XAudioEnableDucker(Enable: BOOL);
+    pub fn XAudioSetDuckerLevel(Level: FLOAT);
+    pub fn XAudioIsDuckerEnabled() -> BOOL;
+    pub fn XAudioGetDuckerLevel() -> FLOAT;
+    pub fn XAudioGetDuckerThreshold() -> FLOAT;
+    pub fn XAudioSetDuckerThreshold(Threshold: FLOAT);
+    pub fn XAudioGetDuckerAttackTime() -> FLOAT;
+    pub fn XAudioSetDuckerAttackTime(AttackTime: FLOAT);
+    pub fn XAudioGetDuckerReleaseTime() -> FLOAT;
+    pub fn XAudioSetDuckerReleaseTime(ReleaseTime: FLOAT);
+    pub fn XAudioGetDuckerHoldTime() -> FLOAT;
+    pub fn XAudioSetDuckerHoldTime(HoldTime: FLOAT);
+    pub fn DevAuthShouldAlwaysEnforce() -> BOOL;
+    pub fn XAudioGetUnderrunCount(
+        I2SUnderruns: PULONG,
+        SpdifUnderruns: PULONG,
+        SoftwareUnderruns: PULONG,
+    ) -> ULONG;
+    pub fn DrvSetAudioLatencyCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: core::ffi::c_uchar) -> core::ffi::c_long,
+        >,
+    ) -> NTSTATUS;
+    pub fn XVoicedIsActiveProcess() -> ULONG;
+    pub fn KeExecuteOnProtectedStack(
+        Routine: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut core::ffi::c_void),
+        >,
+        Context: PVOID,
+    );
+    pub fn XeKeysVerifyPIRSSignature(
+        Salt: PCBYTE,
+        Hash: PCBYTE,
+        Signature: PCBYTE,
+    ) -> BOOL;
+    pub fn XeCryptAesCtr(
+        pAesState: *const _XECRYPT_AES_STATE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbCounter: PBYTE,
+    );
+    pub fn XeCryptAesCbcMac(pbKey: PCBYTE, pbInp: PCBYTE, cbInp: DWORD, pbOut: PBYTE);
+    pub fn XeCryptAesDmMac(pbIv: PCBYTE, pbInp: PCBYTE, cbInp: DWORD, pbOut: PBYTE);
+    pub fn EmaExecute(Context: PVOID) -> NTSTATUS;
+    pub fn XeKeysGetTruncatedSecondaryConsoleId(SecondaryConsoleId: PQWORD) -> NTSTATUS;
+    pub fn VdQueryVideoCapabilities() -> ULONG;
+    pub fn UsbdGetDeviceRootPortType(Device: *mut _USBD_DEVICE_NODE) -> ULONG;
+    pub fn VdGet3dVideoFormat() -> ULONG;
+    pub fn VdGetWSS2Data(
+        Data0: PULONG,
+        Data1: PULONG,
+        Data2: PULONG,
+        Data3: PULONG,
+        Data4: PULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn VdSet3dVideoFormat(Format: ULONG) -> ULONG;
+    pub fn VdSetWSS2Data(
+        Data0: ULONG,
+        Data1: ULONG,
+        Data2: ULONG,
+        Data3: ULONG,
+        Data4: ULONG,
+    ) -> core::ffi::c_ulong;
+    pub fn RtlSetVectoredExceptionHandler(
+        Handler: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut _EXCEPTION_POINTERS) -> core::ffi::c_long,
+        >,
+    );
+    pub fn RtlClearVectoredExceptionHandler();
+    pub fn XAudioSetProcessFrameCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut core::ffi::c_void, arg2: core::ffi::c_ulong),
+        >,
+    );
+    pub fn UsbdGetRootHubDeviceNode(HostController: ULONG) -> *mut _USBD_DEVICE_NODE;
+    pub fn UsbdGetPortDeviceNode(
+        Hub: *mut _USBD_DEVICE_NODE,
+        Port: ULONG,
+    ) -> *mut _USBD_DEVICE_NODE;
+    pub fn UsbdGetNatalHub() -> *mut _USBD_DEVICE_NODE;
+    pub fn UsbdGetNatalHardwareVersion() -> ULONG;
+    pub fn UsbdNatalHubRegisterNotificationCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: core::ffi::c_long, arg2: core::ffi::c_ulong),
+        >,
+    );
+    pub fn KeCallAndBlockOnDpcRoutine(
+        Routine: PKDEFERRED_ROUTINE,
+        DeferredContext: PVOID,
+        Processor: ULONG,
+        SystemArgument1: PVOID,
+        SystemArgument2: PVOID,
+    );
+    pub fn KeCallAndWaitForDpcRoutine(
+        Routine: PKDEFERRED_ROUTINE,
+        DeferredContext: PVOID,
+        Processor: ULONG,
+        SystemArgument1: PVOID,
+        SystemArgument2: PVOID,
+    ) -> NTSTATUS;
+    pub fn TidDeviceRequest(Request: *mut _TID_REQUEST) -> NTSTATUS;
+    pub fn DmPrintData(
+        PrintToDebugger: ULONG,
+        Category: ULONG,
+        File: PCSZ,
+        FileLength: LONG,
+        Line: LONG,
+        Format: PCSZ,
+        ...
+    );
+    /// Exported under the C++ name ?VdSetStudioRGBMode@@YAXXZ.
+    pub fn VdSetStudioRGBMode();
+    pub fn UsbdTitleDriverResetAllUnrecognizedPorts(
+        Context: *mut _USBD_TITLE_DRIVER_RESET_CONTEXT,
+    );
+    pub fn UsbdTitleDriverSetUnrecognizedPort(
+        Device: *mut _USBD_DEVICE_NODE,
+        Unrecognized: BOOL,
+    );
+    pub fn UsbdResetEndpoint(
+        Device: *mut _USBD_DEVICE_NODE,
+        Endpoint: *mut _USBD_ENDPOINT,
+    );
+    pub fn UsbdSetTimer(Timer: *mut _USBD_TIMER, Milliseconds: ULONG);
+    pub fn UsbdCancelTimer(Timer: *mut _USBD_TIMER) -> core::ffi::c_ulong;
+    pub fn UsbdQueueIsochTransfer(
+        Device: *mut _USBD_DEVICE_NODE,
+        Request: *mut _USBD_ISOCH_TRANSFER,
+        FrameLength: PUSHORT,
+    );
+    pub fn KeSetPageRelocationCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: core::ffi::c_ulong,
+                arg3: core::ffi::c_uint,
+                arg4: *mut core::ffi::c_long,
+            ),
+        >,
+    );
+    pub fn SerenityDongleRequest(Request: *mut _SERENITY_REQUEST) -> NTSTATUS;
+    pub fn TitleDeviceAuthRequest(Request: *mut _TITLE_DEVICE_AUTH_REQUEST) -> NTSTATUS;
+    pub fn XInputdGetFailedConnectionOrBind(Mask: PULONG) -> NTSTATUS;
+    pub fn XInputdSetFailedConnectionOrBindCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn(arg1: core::ffi::c_ulong)>,
+    ) -> NTSTATUS;
+    pub fn XInputdSetMinMaxAuthDelay(MinimumDelay: ULONGLONG, MaximumDelay: ULONGLONG);
+    pub fn VgcHandler_SetHandlers(
+        Index: ULONG,
+        Handlers: *const _VGC_HANDLERS,
+    ) -> NTSTATUS;
+    pub fn VvcHandlerCancelTransfers(
+        Extension: *mut _XVOICE_EXTENSION,
+        Index: ULONG,
+        Owner: *mut XVOICE_OBJECT,
+    );
+    pub fn VvcHandlerRetrieveVoiceExtension(Index: ULONG) -> *mut _XVOICE_EXTENSION;
+    pub fn VeSetHandlers(Tap: *mut _XAUDIO_FRAME_TAP) -> NTSTATUS;
+    pub fn HalConfigureVeDevice();
+    pub fn XeCryptSha224Init(pShaState: *mut _XECRYPT_SHA256_STATE);
+    pub fn XeCryptAesCreateKeySchedule(
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+        pAesState: *mut _XECRYPT_AES_KEY_SCHEDULE,
+    );
+    pub fn XeCryptAesEncryptOne(
+        pAesState: *const _XECRYPT_AES_KEY_SCHEDULE,
+        pbInp: PCBYTE,
+        pbOut: PBYTE,
+    );
+    pub fn XeCryptAesDecryptOne(
+        pAesState: *const _XECRYPT_AES_KEY_SCHEDULE,
+        pbInp: PCBYTE,
+        pbOut: PBYTE,
+    );
+    pub fn XeCryptAesCbcEncrypt(
+        pAesState: *const _XECRYPT_AES_KEY_SCHEDULE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbFeed: PBYTE,
+    );
+    pub fn XeCryptAesCbcDecrypt(
+        pAesState: *const _XECRYPT_AES_KEY_SCHEDULE,
+        pbInp: PCBYTE,
+        cbInp: DWORD,
+        pbOut: PBYTE,
+        pbFeed: PBYTE,
+    );
+    pub fn XeCryptAesGcmInitialize(
+        pbKey: PCBYTE,
+        cbKey: DWORD,
+        Direction: core::ffi::c_uint,
+        pGcmState: *mut _XECRYPT_AESGCM_STATE,
+    ) -> LONG;
+    pub fn XeCryptAesGcmUpdate(
+        pGcmState: *mut _XECRYPT_AESGCM_STATE,
+        Stage: core::ffi::c_uint,
+        pbInp: PCBYTE,
+        cbInp: QWORD,
+        pbOut: PBYTE,
+    ) -> LONG;
+    pub fn XeCryptAesGcmFinalize(
+        pGcmState: *mut _XECRYPT_AESGCM_STATE,
+        pbTag: PBYTE,
+        cbTag: DWORD,
+    ) -> LONG;
+    pub fn XeCryptEccGetCurveParameters(
+        iCurve: LONG,
+        ppdwCurve: *mut *const core::ffi::c_ulong,
+    ) -> DWORD;
+    pub fn XeCryptEccEcdhGenerateKeypair(
+        pdwCurve: *const core::ffi::c_ulong,
+        pbPrivateKey: PCBYTE,
+        cbPrivateKey: DWORD,
+        pbPublicKey: PBYTE,
+        cbPublicKey: DWORD,
+    ) -> DWORD;
+    pub fn XeCryptEccEcdhExponentiate(
+        pdwCurve: *const core::ffi::c_ulong,
+        pbExponent: PCBYTE,
+        cbExponent: DWORD,
+        pbBase: PCBYTE,
+        cbBase: DWORD,
+        pbResult: PBYTE,
+        cbResult: DWORD,
+    ) -> DWORD;
+    pub fn XeCryptEccEcdsaGenerateSignature(
+        pdwCurve: *const core::ffi::c_ulong,
+        pbHash: PCBYTE,
+        cbHash: DWORD,
+        pbPrivateKey: PCBYTE,
+        cbPrivateKey: DWORD,
+        pbR: PBYTE,
+        cbR: DWORD,
+        pbS: PBYTE,
+        cbS: DWORD,
+    ) -> DWORD;
+    pub fn XeCryptEccEcdsaVerifySignature(
+        pdwCurve: *const core::ffi::c_ulong,
+        pbHash: PCBYTE,
+        cbHash: DWORD,
+        pbPublicKey: PCBYTE,
+        cbPublicKey: DWORD,
+        pbR: PCBYTE,
+        cbR: DWORD,
+        pbS: PCBYTE,
+        cbS: DWORD,
+        pfValid: PBOOL,
+    ) -> DWORD;
     /// Initializes Winsock. VersionRequested is MAKEWORD(major, minor).
     pub fn NetDll_WSAStartup(
         Caller: XNCALLER,
         VersionRequested: WORD,
         Data: PWSADATA,
     ) -> INT;
+    pub fn NetDll_WSACleanup(Caller: core::ffi::c_uint) -> INT;
     /// Creates a socket. Returns the socket or INVALID_SOCKET.
     pub fn NetDll_socket(
         Caller: XNCALLER,
@@ -8322,6 +12270,18 @@ unsafe extern "C" {
         ExceptFds: *mut fd_set,
         Timeout: *const timeval,
     ) -> INT;
+    pub fn NetDll_WSAGetOverlappedResult(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+        Overlapped: *mut _OVERLAPPED,
+        Bytes: *mut ULONG,
+        Wait: BOOL,
+        Flags: *mut ULONG,
+    ) -> BOOL;
+    pub fn NetDll_WSACancelOverlappedIO(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+    ) -> INT;
     /// Receives from a connected socket. Returns the byte count or SOCKET_ERROR.
     pub fn NetDll_recv(
         Caller: XNCALLER,
@@ -8329,6 +12289,23 @@ unsafe extern "C" {
         Buffer: PCHAR,
         Length: INT,
         Flags: INT,
+    ) -> INT;
+    pub fn NetDll_WSARecv(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+        Buffers: *mut _WSABUF,
+        Count: ULONG,
+        Received: *mut ULONG,
+        Flags: *mut ULONG,
+        Overlapped: *mut _OVERLAPPED,
+        Completion: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut _OVERLAPPED,
+                arg4: core::ffi::c_ulong,
+            ),
+        >,
     ) -> INT;
     /// Receives a datagram and its source address.
     pub fn NetDll_recvfrom(
@@ -8340,6 +12317,25 @@ unsafe extern "C" {
         From: *mut sockaddr,
         FromLength: PINT,
     ) -> INT;
+    pub fn NetDll_WSARecvFrom(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+        Buffers: *mut _WSABUF,
+        Count: ULONG,
+        Received: *mut ULONG,
+        Flags: *mut ULONG,
+        Source: *mut sockaddr,
+        Length: *mut INT,
+        Overlapped: *mut _OVERLAPPED,
+        Completion: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut _OVERLAPPED,
+                arg4: core::ffi::c_ulong,
+            ),
+        >,
+    ) -> INT;
     /// Sends on a connected socket. Returns the byte count or SOCKET_ERROR.
     pub fn NetDll_send(
         Caller: XNCALLER,
@@ -8347,6 +12343,23 @@ unsafe extern "C" {
         Buffer: PCSTR,
         Length: INT,
         Flags: INT,
+    ) -> INT;
+    pub fn NetDll_WSASend(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+        Buffers: *mut _WSABUF,
+        Count: ULONG,
+        Sent: *mut ULONG,
+        Flags: ULONG,
+        Overlapped: *mut _OVERLAPPED,
+        Completion: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut _OVERLAPPED,
+                arg4: core::ffi::c_ulong,
+            ),
+        >,
     ) -> INT;
     /// Sends a datagram to an address.
     pub fn NetDll_sendto(
@@ -8358,8 +12371,41 @@ unsafe extern "C" {
         To: *const sockaddr,
         ToLength: INT,
     ) -> INT;
+    pub fn NetDll_WSASendTo(
+        Caller: core::ffi::c_uint,
+        Socket: core::ffi::c_uint,
+        Buffers: *mut _WSABUF,
+        Count: ULONG,
+        Sent: *mut ULONG,
+        Flags: ULONG,
+        Destination: *const sockaddr,
+        Length: INT,
+        Overlapped: *mut _OVERLAPPED,
+        Completion: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut _OVERLAPPED,
+                arg4: core::ffi::c_ulong,
+            ),
+        >,
+    ) -> INT;
+    pub fn NetDll_inet_addr(Address: *const core::ffi::c_char) -> ULONG;
     /// Returns the last Winsock error of the current thread.
     pub fn NetDll_WSAGetLastError(Caller: XNCALLER) -> INT;
+    pub fn NetDll_WSASetLastError(Error: INT);
+    pub fn NetDll_WSACreateEvent() -> HANDLE;
+    pub fn NetDll_WSACloseEvent(Event: HANDLE) -> BOOL;
+    pub fn NetDll_WSASetEvent(Event: HANDLE) -> BOOL;
+    pub fn NetDll_WSAResetEvent(Event: HANDLE) -> BOOL;
+    pub fn NetDll_WSAWaitForMultipleEvents(
+        Count: ULONG,
+        Events: *const HANDLE,
+        WaitAll: BOOL,
+        Timeout: ULONG,
+        Alertable: BOOL,
+    ) -> ULONG;
+    pub fn NetDll___WSAFDIsSet(Socket: core::ffi::c_uint, Set: *mut fd_set) -> INT;
     /** Associates network events (FD_*) of a socket with an event object. A NULL
  EventObject and no events end the association.*/
     pub fn NetDll_WSAEventSelect(
@@ -8368,16 +12414,101 @@ unsafe extern "C" {
         EventObject: HANDLE,
         NetworkEvents: LONG,
     ) -> INT;
+    pub fn NetDll_WSAStartupEx(
+        Caller: core::ffi::c_uint,
+        Version: USHORT,
+        Data: *mut WSAData,
+        Flags: ULONG,
+    ) -> INT;
     /// Initializes the network stack. Params may be NULL.
     pub fn NetDll_XNetStartup(Caller: XNCALLER, Params: *const XNetStartupParams) -> INT;
+    pub fn NetDll_XNetCleanup(Caller: core::ffi::c_uint) -> INT;
     /// Fills a buffer with random bytes.
     pub fn NetDll_XNetRandom(Caller: XNCALLER, Buffer: PBYTE, Length: UINT) -> INT;
+    pub fn NetDll_XNetCreateKey(
+        Caller: core::ffi::c_uint,
+        KeyId: *mut XNKID,
+        Key: *mut XNKEY,
+    ) -> INT;
+    pub fn NetDll_XNetRegisterKey(
+        Caller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        Key: *const XNKEY,
+    ) -> INT;
+    pub fn NetDll_XNetUnregisterKey(
+        Caller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+    ) -> INT;
+    pub fn NetDll_XNetXnAddrToInAddr(
+        Caller: core::ffi::c_uint,
+        Address: *const XNADDR,
+        KeyId: *const XNKID,
+        InternetAddress: *mut in_addr,
+    ) -> INT;
+    pub fn NetDll_XNetTsAddrToInAddr(
+        Caller: core::ffi::c_uint,
+        TsAddress: *const XNADDR,
+        ServiceId: ULONG,
+        KeyId: *const XNKID,
+        Address: *mut in_addr,
+    ) -> INT;
+    pub fn NetDll_XNetXnAddrToMachineId(
+        Caller: core::ffi::c_uint,
+        Address: *const XNADDR,
+        MachineId: *mut ULONGLONG,
+    ) -> INT;
+    pub fn NetDll_XNetDnsLookup(
+        Caller: core::ffi::c_uint,
+        Host: *const CHAR,
+        Event: HANDLE,
+        Result: *mut *mut XNDNS,
+    ) -> INT;
+    pub fn NetDll_XNetDnsRelease(Caller: core::ffi::c_uint, Result: *mut XNDNS) -> INT;
+    pub fn NetDll_XNetQosListen(
+        Caller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        Data: *const BYTE,
+        DataBytes: UINT,
+        BitsPerSecond: ULONG,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XNetQosLookup(
+        Caller: core::ffi::c_uint,
+        AddressCount: UINT,
+        Addresses: *mut *const XNADDR,
+        KeyIds: *mut *const XNKID,
+        Keys: *mut *const XNKEY,
+        ServerCount: UINT,
+        Servers: *mut in_addr,
+        ServiceIds: *mut core::ffi::c_ulong,
+        Probes: UINT,
+        BitsPerSecond: ULONG,
+        Flags: ULONG,
+        Event: HANDLE,
+        Qos: *mut *mut XNQOS,
+    ) -> INT;
+    pub fn NetDll_XNetQosServiceLookup(
+        Caller: core::ffi::c_uint,
+        Flags: ULONG,
+        Event: HANDLE,
+        Qos: *mut *mut XNQOS,
+    ) -> INT;
+    pub fn NetDll_XNetQosRelease(Caller: core::ffi::c_uint, Qos: *mut XNQOS) -> INT;
     /// Stores the title XNADDR. Returns XNET_GET_XNADDR_* flags.
     pub fn NetDll_XNetGetTitleXnAddr(Caller: XNCALLER, Address: PXNADDR) -> DWORD;
     /// Stores the debug XNADDR. Returns XNET_GET_XNADDR_* flags.
     pub fn NetDll_XNetGetDebugXnAddr(Caller: XNCALLER, Address: PXNADDR) -> DWORD;
     /// Returns the link status (XNET_ETHERNET_LINK_*) of the network interface.
     pub fn NetDll_XNetGetEthernetLinkStatus(Caller: XNCALLER) -> DWORD;
+    pub fn NetDll_XNetGetBroadcastVersionStatus(
+        Caller: core::ffi::c_uint,
+        Reset: BOOL,
+    ) -> ULONG;
+    pub fn NetDll_XNetQosGetListenStats(
+        Caller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        Stats: *mut XNQOSLISTENSTATS,
+    ) -> INT;
     /// Reads a network stack option (XNET_OPTID_*).
     pub fn NetDll_XNetGetOpt(
         Caller: XNCALLER,
@@ -8401,6 +12532,21 @@ unsafe extern "C" {
         Params: *const XNetStartupParams,
         Version: DWORD,
     ) -> INT;
+    pub fn NetDll_XNetReplaceKey(
+        Caller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        NewKeyId: *const XNKID,
+    ) -> INT;
+    pub fn NetDll_XNetGetXnAddrPlatform(
+        Caller: core::ffi::c_uint,
+        Address: *const XNADDR,
+        Platform: *mut ULONG,
+    ) -> INT;
+    pub fn NetDll_XNetGetSystemLinkPort(
+        Caller: core::ffi::c_uint,
+        Port: *mut USHORT,
+    ) -> INT;
+    pub fn NetDll_XNetSetSystemLinkPort(Caller: core::ffi::c_uint, Port: USHORT) -> INT;
     /// Reads the saved network configuration, a 0x1EC-byte record, into Params.
     pub fn NetDll_XnpLoadConfigParams(
         Caller: XNCALLER,
@@ -8413,6 +12559,7 @@ unsafe extern "C" {
         Caller: XNCALLER,
         Params: *const XNetConfigParams,
     ) -> HRESULT;
+    pub fn NetDll_XnpConfigUPnP(Caller: core::ffi::c_uint, Port: USHORT) -> INT;
     /// Applies a network configuration. The meaning of Flags is unknown; a debug monitor passes 0.
     pub fn NetDll_XnpConfig(
         Caller: XNCALLER,
@@ -8421,6 +12568,18 @@ unsafe extern "C" {
     ) -> INT;
     /// Stores the network configuration status. The layout of the record is unknown.
     pub fn NetDll_XnpGetConfigStatus(Caller: XNCALLER, Status: PVOID) -> INT;
+    pub fn NetDll_XnpLoadMachineAccount(
+        Caller: core::ffi::c_uint,
+        Account: *mut XNetLogonMachineAccount,
+    );
+    pub fn NetDll_XnpSaveMachineAccount(
+        Caller: core::ffi::c_uint,
+        Account: *const XNetLogonMachineAccount,
+    ) -> INT;
+    pub fn NetDll_XnpCapture(
+        Caller: core::ffi::c_uint,
+        Buffer: *mut XNetCapBuffer,
+    ) -> INT;
     /** Installs or removes Ethernet frame transmit and receive callbacks. The
  callback signatures and the meaning of each Flags bit are unknown; a debug
  monitor's network simulator sets 0x2 and a frame capture sets none.*/
@@ -8443,6 +12602,52 @@ unsafe extern "C" {
         Frame: PBYTE,
         Length: DWORD,
     ) -> DWORD;
+    pub fn NetDll_XnpLogonGetStatus(
+        Caller: core::ffi::c_uint,
+        Address: *mut _SGADDR,
+        Status: *mut ULONG,
+    ) -> ULONG;
+    pub fn NetDll_XnpLogonGetQFlags(Caller: core::ffi::c_uint, Index: UINT) -> ULONG;
+    pub fn NetDll_XnpLogonSetQFlags(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        Set: ULONG,
+        Clear: ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpLogonSetQEvent(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        Event: HANDLE,
+    ) -> UINT;
+    pub fn NetDll_XnpLogonClearQEvent(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        Event: UINT,
+    ) -> INT;
+    pub fn NetDll_XnpLogonGetQVals(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        Values: *mut _CQVal,
+        Count: UINT,
+    ) -> INT;
+    pub fn NetDll_XnpLogonSetQVals(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        Values: *mut _CQVal,
+        Count: UINT,
+    ) -> INT;
+    pub fn NetDll_XnpLogonSetPState(
+        Caller: core::ffi::c_uint,
+        Index: UINT,
+        State: ULONG,
+        KeyId: *const XNKID,
+        DataBytes: UINT,
+        Data: *const BYTE,
+        Flags: ULONG,
+        Notify: BOOL,
+    ) -> INT;
+    pub fn NetDll_XnpGetVlanXboxName(Caller: core::ffi::c_uint) -> *const CHAR;
+    pub fn NetDll_XnpSetVlanXboxName(Caller: core::ffi::c_uint, Name: *const CHAR);
     /// Stores the list of open sockets. Count holds the capacity on entry and the count on return.
     pub fn NetDll_XnpGetActiveSocketList(
         Caller: XNCALLER,
@@ -8451,6 +12656,125 @@ unsafe extern "C" {
     ) -> DWORD;
     /// Informs the network stack that the system time changed.
     pub fn NetDll_XnpNoteSystemTime(Caller: XNCALLER) -> DWORD;
+    pub fn NetDll_XnpRegisterKeyForCallerType(
+        Caller: core::ffi::c_uint,
+        KeyCaller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        Key: *const XNKEY,
+    ) -> INT;
+    pub fn NetDll_XnpUnregisterKeyForCallerType(
+        Caller: core::ffi::c_uint,
+        KeyCaller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+    ) -> INT;
+    pub fn NetDll_XnpLogonGetChallenge(
+        Caller: core::ffi::c_uint,
+        Challenge: *mut _CSVChal,
+    ) -> INT;
+    pub fn NetDll_XnpLogonClearChallenge(
+        Caller: core::ffi::c_uint,
+        Error: ULONG,
+        Clear: BOOL,
+    );
+    pub fn NetDll_XnpLogonSetChallengeResponse(
+        Caller: core::ffi::c_uint,
+        Type: ULONG,
+        Response: *const BYTE,
+        ResponseBytes: ULONG,
+    );
+    pub fn NetDll_XnpGetSecAssocList(
+        Caller: core::ffi::c_uint,
+        Associations: *mut XnSecAssocInfo,
+        Count: *mut ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpGetKeyList(
+        Caller: core::ffi::c_uint,
+        Keys: *mut XnKeyInfo,
+        Count: *mut ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpGetQosLookupList(
+        Caller: core::ffi::c_uint,
+        Lookups: *mut XnQosLookupInfo,
+        Count: *mut ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpPersistTitleState(
+        Caller: core::ffi::c_uint,
+        State: *mut XnTitleState,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpReplaceKeyForCallerType(
+        Caller: core::ffi::c_uint,
+        KeyCaller: core::ffi::c_uint,
+        KeyId: *const XNKID,
+        NewKeyId: *const XNKID,
+        NewKey: *const XNKEY,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpEthernetInterceptSetExtendedReceiveCallback(
+        Caller: core::ffi::c_uint,
+        Receive: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut core::ffi::c_void,
+                arg2: *const core::ffi::c_uchar,
+                arg3: core::ffi::c_uint,
+            ) -> core::ffi::c_int,
+        >,
+        Context: PVOID,
+        Flags: *mut ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpQosHistoryLoad(
+        Caller: core::ffi::c_uint,
+        Header: *const _XNQOSHISTORYHEADER,
+        Entries: *const _XNQOSHISTORYENTRY,
+        EntryCount: ULONG,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpToolSetCallbacks(
+        Caller: core::ffi::c_uint,
+        Callbacks: *const _XNTOOLCALLBACKS,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XnpToolIpProxyInject(
+        Caller: core::ffi::c_uint,
+        Buffers: *const _WSABUF,
+        Count: UINT,
+        Flags: ULONG,
+    );
+    pub fn NetDll_XnpUpdateConfigParams(
+        Caller: core::ffi::c_uint,
+        Load: BOOL,
+        Save: BOOL,
+    ) -> INT;
+    pub fn NetDll_XnpEthernetInterceptXmitAsIp(
+        Caller: core::ffi::c_uint,
+        Frame: *const BYTE,
+        FrameBytes: UINT,
+        Flags: ULONG,
+    ) -> INT;
+    pub fn NetDll_XmlDownloadStart(
+        Caller: core::ffi::c_uint,
+        Params: *const XML_DOWNLOAD_PARAMS,
+        Download: *mut HANDLE,
+    ) -> LONG;
+    pub fn NetDll_XmlDownloadContinue(
+        Caller: core::ffi::c_uint,
+        Download: HANDLE,
+        Timeout: ULONG,
+    ) -> LONG;
+    pub fn NetDll_XmlDownloadStop(Caller: core::ffi::c_uint, Download: HANDLE);
+    pub fn NetDll_XmlDownloadGetParseTime(
+        Caller: core::ffi::c_uint,
+        Download: HANDLE,
+    ) -> ULONG;
+    pub fn NetDll_XmlDownloadGetReceivedDataSize(
+        Caller: core::ffi::c_uint,
+        Download: HANDLE,
+    ) -> ULONG;
+    pub fn XnpGetXwppMemoryLogSnapshot(
+        Buffer: PVOID,
+        BufferBytes: *mut ULONG,
+        EntryCount: *mut ULONG,
+    ) -> LONG;
     /// Initializes the HTTP client.
     pub fn NetDll_XHttpStartup(
         Caller: XNCALLER,
@@ -8497,6 +12821,18 @@ unsafe extern "C" {
         AcceptTypes: DWORD,
         Flags: DWORD,
     ) -> DWORD;
+    pub fn NetDll_XHttpOpenRequestUsingMemory(
+        Caller: core::ffi::c_uint,
+        Connection: HANDLE,
+        Verb: *const CHAR,
+        Object: *const CHAR,
+        Version: *const CHAR,
+        Referrer: *const CHAR,
+        AcceptTypes: *mut *const CHAR,
+        Memory: PVOID,
+        MemoryBytes: ULONG,
+        Flags: ULONG,
+    ) -> HANDLE;
     /// Sends an HTTP request.
     pub fn NetDll_XHttpSendRequest(
         Caller: XNCALLER,
@@ -8532,6 +12868,20 @@ unsafe extern "C" {
         Length: DWORD,
         BytesRead: PDWORD,
     ) -> BOOL;
+    pub fn NetDll_XHttpWriteData(
+        Caller: core::ffi::c_uint,
+        Request: HANDLE,
+        Buffer: PCVOID,
+        Bytes: ULONG,
+        Written: *mut ULONG,
+    ) -> BOOL;
+    pub fn NetDll_XHttpQueryOption(
+        Caller: core::ffi::c_uint,
+        Handle: HANDLE,
+        Option: ULONG,
+        Buffer: PVOID,
+        Bytes: *mut ULONG,
+    ) -> BOOL;
     /// Sets an option on an HTTP handle.
     pub fn NetDll_XHttpSetOption(
         Caller: XNCALLER,
@@ -8542,17 +12892,816 @@ unsafe extern "C" {
     ) -> BOOL;
     /// Processes pending HTTP work for a session.
     pub fn NetDll_XHttpDoWork(Caller: XNCALLER, Session: DWORD, Timeout: DWORD) -> BOOL;
+    pub fn NetDll_XHttpSetCredentials(
+        Caller: core::ffi::c_uint,
+        Request: HANDLE,
+        AuthScheme: ULONG,
+        AuthTargets: ULONG,
+        UserName: *const CHAR,
+        Password: *const CHAR,
+        Parameters: PVOID,
+    ) -> BOOL;
+    pub fn NetDll_XHttpQueryAuthSchemes(
+        Caller: core::ffi::c_uint,
+        Request: HANDLE,
+        SupportedSchemes: *mut ULONG,
+        FirstScheme: *mut ULONG,
+        AuthTarget: *mut ULONG,
+    ) -> BOOL;
+    pub fn NetDll_XHttpCrackUrlW(
+        Caller: core::ffi::c_uint,
+        Url: *const WCHAR,
+        UrlLength: ULONG,
+        Flags: ULONG,
+        Components: *mut URL_COMPONENTSW,
+    ) -> BOOL;
+    pub fn NetDll_XHttpCrackUrl(
+        Caller: core::ffi::c_uint,
+        Url: *const CHAR,
+        UrlLength: ULONG,
+        Flags: ULONG,
+        Components: *mut URL_COMPONENTS,
+    ) -> BOOL;
+    pub fn NetDll_XHttpCreateUrl(
+        Caller: core::ffi::c_uint,
+        Components: *const URL_COMPONENTS,
+        Flags: ULONG,
+        Url: *mut CHAR,
+        UrlLength: *mut ULONG,
+    ) -> BOOL;
+    pub fn NetDll_XHttpCreateUrlW(
+        Caller: core::ffi::c_uint,
+        Components: *const URL_COMPONENTSW,
+        Flags: ULONG,
+        Url: *mut WCHAR,
+        UrlLength: *mut ULONG,
+    ) -> BOOL;
+    pub fn NetDll_XHttpResetPerfCounters(Caller: core::ffi::c_uint);
+    pub fn NetDll_XHttpGetPerfCounters(
+        Caller: core::ffi::c_uint,
+        Counters: *mut _XHTTP_PERF_COUNTERS,
+    ) -> BOOL;
     /// Starts the UPnP client.
     pub fn NetDll_UpnpStartup(Caller: XNCALLER) -> INT;
     /// Stops the UPnP client.
     pub fn NetDll_UpnpCleanup(Caller: XNCALLER) -> INT;
+    pub fn NetDll_UpnpSearchCreate(
+        Caller: core::ffi::c_uint,
+        Target: *const CHAR,
+        MaxDevices: ULONG,
+        Argument3: ULONG,
+        Argument4: ULONG,
+        Workspace: PVOID,
+        WorkspaceBytes: ULONG,
+        Handle: *mut HANDLE,
+    ) -> LONG;
+    pub fn NetDll_UpnpSearchGetDevices(
+        Caller: core::ffi::c_uint,
+        Search: HANDLE,
+        Devices: *mut UPNP_DEVICE,
+        Count: *mut ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpDescribeCreate(
+        Caller: core::ffi::c_uint,
+        Device: *const UPNP_DEVICE,
+        MaxDevices: ULONG,
+        MaxServices: ULONG,
+        Workspace: PVOID,
+        Description: *mut HANDLE,
+    ) -> LONG;
+    pub fn NetDll_UpnpDescribeGetResults(
+        Caller: core::ffi::c_uint,
+        Handle: HANDLE,
+        Devices: *mut *const UPNP_DEVICE_DESCRIPTION,
+        DeviceCount: *mut ULONG,
+        Services: *mut *const UPNP_SERVICE_DESCRIPTION,
+        ServiceCount: *mut ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpActionCalculateWorkBufferSize(
+        Caller: core::ffi::c_uint,
+        ServiceType: *const CHAR,
+        ActionName: *const CHAR,
+        InputCount: ULONG,
+        Outputs: *mut UPNP_ACTION_OUTPUT_PARAMETER,
+        OutputCount: ULONG,
+        WorkBufferBytes: *mut ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpActionCreate(
+        Caller: core::ffi::c_uint,
+        Address: *const sockaddr_in,
+        ControlUrl: *const CHAR,
+        ServiceType: *const CHAR,
+        ActionName: *const CHAR,
+        Arguments: *const CHAR,
+        InputCount: ULONG,
+        Outputs: *mut UPNP_ACTION_OUTPUT_PARAMETER,
+        OutputCount: ULONG,
+        WorkBuffer: *mut BYTE,
+        WorkBufferBytes: ULONG,
+        Context: PVOID,
+        Action: *mut HANDLE,
+    ) -> LONG;
+    pub fn NetDll_UpnpActionGetResults(
+        Caller: core::ffi::c_uint,
+        Action: HANDLE,
+        Outputs: *mut *mut UPNP_ACTION_OUTPUT_PARAMETER,
+        OutputCount: *mut ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpEventCreate(
+        Caller: core::ffi::c_uint,
+        Address: *const sockaddr_in,
+        EventUrl: *const CHAR,
+        Variables: *mut UPNP_EVENT_VARIABLE,
+        VariableCount: ULONG,
+        Context: PVOID,
+        Event: *mut HANDLE,
+    ) -> LONG;
+    pub fn NetDll_UpnpEventGetCurrentState(
+        Caller: core::ffi::c_uint,
+        Event: HANDLE,
+        Count: *mut ULONG,
+        Variables: *mut UPNP_EVENT_VARIABLE,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpEventUnsubscribe(Caller: core::ffi::c_uint, Event: HANDLE) -> LONG;
+    pub fn NetDll_UpnpDoWork(
+        Caller: core::ffi::c_uint,
+        Handle: HANDLE,
+        Timeout: ULONG,
+    ) -> LONG;
+    pub fn NetDll_UpnpCloseHandle(Caller: core::ffi::c_uint, Handle: HANDLE) -> LONG;
+    pub fn XNetLogonGetNatType(NatType: *mut core::ffi::c_uint) -> LONG;
+    pub fn XNetLogonTaskStart(
+        UserParam: *const _XNET_LOGON_USER_PARAM,
+        Title: *const _XNET_LOGON_TITLE,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XNetLogonTaskClose();
+    pub fn XNetLogonTaskContinue() -> LONG;
+    pub fn XNetLogonGetServiceInfo(
+        ServiceId: ULONG,
+        ServiceInfo: *mut _XNET_LOGON_SERVICE_INFO,
+    ) -> LONG;
+    pub fn XNetLogonGetUserPrivileges(Xuid: ULONGLONG) -> *mut ULONG;
+    pub fn XNetLogonGetMachineID(MachineId: *mut ULONGLONG) -> LONG;
+    pub fn XNetLogonGetTitleID(ServiceId: ULONG) -> ULONG;
+    pub fn XNetLogonGetTitleVersion() -> ULONG;
+    pub fn XNetLogonGetServiceNetworkID() -> ULONG;
+    /// Stores a NUL-terminated Xbox LIVE service DNS name in Buffer.
+    pub fn XNetLogonGetDnsString(Index: DWORD, Buffer: PCHAR, Capacity: DWORD) -> DWORD;
+    pub fn XNetLogonSetTitleID(TitleId: ULONG);
     /// Stores the Xbox LIVE logon status and extended status.
     pub fn XNetLogonGetExtendedStatus(Status: PDWORD, ExtendedStatus: PDWORD) -> DWORD;
     /** Discards the cached Xbox LIVE tickets. The 2.0.6717 dashboard passes 0; the
  meaning of the argument is unknown.*/
     pub fn XNetLogonClearTicketCaches(Unknown: DWORD) -> DWORD;
-    /// Stores a NUL-terminated Xbox LIVE service DNS name in Buffer.
-    pub fn XNetLogonGetDnsString(Index: DWORD, Buffer: PCHAR, Capacity: DWORD) -> DWORD;
+    pub fn XNetLogonGetLastUPnPStatus(Status: *mut _XNET_LOGON_LAST_UPNP_STATUS) -> LONG;
+    pub fn XNetLogonGetFlowToken() -> ULONGLONG;
+    pub fn XNetLogonGetTicketOpt(
+        ServiceId: ULONG,
+        Option: ULONG,
+        Index: ULONG,
+        Data: *mut BYTE,
+        DataBytes: *mut ULONG,
+    ) -> LONG;
+    pub fn XNetLogonSetTicketOpt(
+        ServiceId: ULONG,
+        Option: ULONG,
+        Index: ULONG,
+        Data: *const BYTE,
+        DataBytes: ULONG,
+    ) -> LONG;
+    pub fn XNetLogonGetState(
+        ConsoleState: *mut _XNET_LOGON_CONSOLE_STATE,
+        UserStates: *mut _XNET_LOGON_USER_STATE,
+        UserCount: ULONG,
+        Flags: ULONG,
+    ) -> LONG;
+    /** Reads the capabilities of the controller of a user slot.
+ Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.*/
+    pub fn XamInputGetCapabilities(
+        UserIndex: DWORD,
+        Flags: DWORD,
+        Capabilities: PXINPUT_CAPABILITIES,
+    ) -> DWORD;
+    /** Reads the state of the controller of a user slot.
+ Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.*/
+    pub fn XamInputGetState(
+        UserIndex: DWORD,
+        Flags: DWORD,
+        State: PXINPUT_STATE,
+    ) -> DWORD;
+    /** Sets the motor speeds of the controller of a user slot. Xenia ignores Flags.
+ Returns a Win32 error code.*/
+    pub fn XamInputSetState(
+        UserIndex: DWORD,
+        Flags: DWORD,
+        Vibration: *const XINPUT_VIBRATION,
+    ) -> DWORD;
+    pub fn XamInputGetKeystroke(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Keystroke: PXINPUT_KEYSTROKE,
+    ) -> ULONG;
+    pub fn XamInputEnableAutobind(Autobind: LONG);
+    pub fn XamInputRawState(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Write: BOOL,
+        Raw: *mut _XINPUT_RAW,
+    ) -> ULONG;
+    pub fn XamEnableSystemAppInput(UserIndex: ULONG, Enable: BOOL) -> ULONG;
+    pub fn XamInputGetDeviceStats(
+        UserIndex: ULONG,
+        DeviceStats: *mut _XINPUT_DEVICE_STATS,
+    ) -> ULONG;
+    /** Takes the next queued key transition. UserIndex points to the user slot, or
+ with XINPUT_FLAG_ANYUSER in Flags receives the slot of the keystroke.
+ Returns a Win32 error code; nonzero when no keystroke is queued.*/
+    pub fn XamInputGetKeystrokeEx(
+        UserIndex: PDWORD,
+        Flags: DWORD,
+        Keystroke: PXINPUT_KEYSTROKE,
+    ) -> DWORD;
+    pub fn XamInputGetKeystrokeHud(
+        UserIndex: ULONG,
+        Keystroke: PXINPUT_KEYSTROKE,
+    ) -> ULONG;
+    pub fn XamInputSetLayoutKeyboard(UserIndex: ULONG, LanguageId: ULONG) -> ULONG;
+    pub fn XamInputToggleKeyLocks(UserIndex: ULONG, Mask: USHORT) -> USHORT;
+    pub fn XamInputResetLayoutKeyboard(UserIndex: ULONG) -> ULONG;
+    pub fn XamInputGetKeystrokeHudEx(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Keystroke: PXINPUT_KEYSTROKE,
+    ) -> ULONG;
+    pub fn XamInputSetKeyboardTranslationHud(Enable: BOOL);
+    pub fn XamSetInactivityTime(Type: ULONG, Minutes: ULONG) -> ULONG;
+    pub fn XamEnableInactivityProcessing(Type: ULONG, Enable: BOOL) -> ULONG;
+    pub fn XamResetInactivity();
+    /// Applies the configured inactivity timeout.
+    pub fn XamSetInactivityTimeFromConfig(Apply: DWORD) -> DWORD;
+    /** Writes the media type of the disc in the console drive to MediaType and its title id to
+ TitleId. The 2.0.6717 dashboard reads media 1 as an Xbox 360 game and -1 as unknown.*/
+    pub fn XamLoaderGetMediaInfo(MediaType: PDWORD, TitleId: PDWORD);
+    /** Ends the running title and launches the executable at Path (NULL or a NUL-terminated path)
+ with Flags. A NULL Path returns to the dashboard.
+ Call it only from a thread of the title process: XAM then ends the title and the calling
+ thread with it.*/
+    pub fn XamLoaderLaunchTitle(Path: PCSTR, Flags: DWORD) -> !;
+    /** Launches the executable at Path with Flags, as XamLoaderLaunchTitle does. The purpose of
+ Second and Third (NUL-terminated strings or NULL) is not known; the 2.0.6717 dashboard
+ passes NULL for all three strings to launch the disc.*/
+    pub fn XamLoaderLaunchTitleEx(
+        Path: PCSTR,
+        Second: PCSTR,
+        Third: PCSTR,
+        Flags: DWORD,
+    );
+    /** Sets the launch data the next title reads with XamLoaderGetLaunchData. Returns a Win32
+ error code.*/
+    pub fn XamLoaderSetLaunchData(Data: PCVOID, Size: DWORD) -> DWORD;
+    /** Copies the launch data the previous title set to Buffer, at most Size bytes.
+ Returns a Win32 error code; nonzero when no launch data is set.*/
+    pub fn XamLoaderGetLaunchData(Buffer: PVOID, Size: DWORD) -> DWORD;
+    /** Ends the running title.
+ Call it only from a thread of the title process: XAM then ends the title and the calling
+ thread with it.*/
+    pub fn XamLoaderTerminateTitle() -> !;
+    /// Returns the optical drive tray state.
+    pub fn XamLoaderGetDvdTrayState() -> DWORD;
+    pub fn XamTaskCreateQueue(Queue: *mut HANDLE) -> LONG;
+    pub fn XamTaskSchedule(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut core::ffi::c_void) -> core::ffi::c_long,
+        >,
+        Context: PVOID,
+        Attributes: *mut _XAMTASKATTRIBUTES,
+        Task: PHANDLE,
+    ) -> LONG;
+    pub fn XamTaskReschedule(Handle: HANDLE) -> LONG;
+    pub fn XamTaskCloseHandle(Task: HANDLE);
+    pub fn XamTaskCancel(Handle: HANDLE);
+    pub fn XamTaskShouldExit() -> BOOL;
+    pub fn XamTaskWaitOnCompletion(Task: HANDLE);
+    pub fn XamTaskModify(
+        Handle: HANDLE,
+        Mask: ULONG,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut core::ffi::c_void) -> core::ffi::c_long,
+        >,
+        Context: PVOID,
+        Attributes: *mut _XAMTASKATTRIBUTES,
+    );
+    pub fn XamTaskGetCurrentTask() -> HANDLE;
+    pub fn XamTaskGetAttributes(
+        Handle: HANDLE,
+        Attributes: *mut _XAMTASKATTRIBUTES,
+    ) -> LONG;
+    pub fn XamExecutingOnBehalfOfTitle() -> BOOL;
+    pub fn XamInputSendStayAliveRequest(UserMask: ULONG) -> ULONG;
+    pub fn XamInputGetUserVibrationLevel(
+        UserIndex: ULONG,
+        VibrationLevel: PULONG,
+    ) -> ULONG;
+    /// Returns 1 when TitleId is a system title id.
+    pub fn XamIsSystemTitleId(TitleId: DWORD) -> BOOLEAN;
+    /// Returns the title id of the title that ran before the current one, or 0.
+    pub fn XamLoaderGetPriorTitleId() -> DWORD;
+    /// Returns nonzero when TitleId is an original Xbox title.
+    pub fn XamIsXbox1TitleId(TitleId: DWORD) -> BOOLEAN;
+    pub fn XamInputSetKeyLocks(UserIndex: ULONG, KeyLocks: USHORT, Mask: USHORT);
+    pub fn XamInputGetKeyLocks(UserIndex: ULONG) -> USHORT;
+    pub fn XamTaskGetStatus(Handle: HANDLE) -> LONG;
+    pub fn XamGetRootObj(RootObject: *mut *mut _XUIOBJ) -> HRESULT;
+    /** Gives the PNG of the default gamer picture: stores its address at Image and its length at
+ Size. The 2.0.6717 dashboard does not read the result.*/
+    pub fn XamGetDefaultSystemImage(Image: *mut PCBYTE, Size: PDWORD) -> DWORD;
+    /** Writes the NUL-terminated path of the Windows Connect Now configuration file found on a
+ storage device to Path, at most Capacity bytes. Returns ERROR_FILE_NOT_FOUND when no device
+ holds one, or another Win32 error code.*/
+    pub fn XamGetWCNConfigFile(Path: PSTR, Capacity: DWORD) -> DWORD;
+    pub fn XamSetPowerMode(Mode: ULONG) -> ULONG;
+    pub fn XamExecuteChallenge(
+        Challenge: PCVOID,
+        ChallengeSize: ULONG,
+        Parameters: PCVOID,
+        ParametersSize: ULONG,
+        Response: *mut _XAM_CHALLENGE_RESPONSE,
+        ResponseSize: ULONG,
+    ) -> NTSTATUS;
+    pub fn XamGetDefaultImage(
+        Index: ULONG,
+        Image: *mut PVOID,
+        Size: *mut ULONG,
+    ) -> HRESULT;
+    /// Mutes (nonzero) or unmutes the sounds of the system UI.
+    pub fn XamMuteSound(Mute: DWORD);
+    pub fn XamGetOnlineSchema() -> *const XAM_ONLINE_SCHEMA;
+    /** Sets the dashboard context XAM reports to the system UI. The 2.0.6717 dashboard passes 3
+ when initial setup starts and 0 when it completes.*/
+    pub fn XamSetDashContext(Context: DWORD);
+    pub fn XamGetDashContext() -> ULONG;
+    pub fn XamIsCurrentTitleDash() -> BOOL;
+    /// Returns the title id of the running title, 0 for none.
+    pub fn XamGetCurrentTitleId() -> DWORD;
+    pub fn XamSetHudContext(Context: ULONG);
+    pub fn XamGetHudContext() -> ULONG;
+    pub fn XCustomSetAction(ActionIndex: ULONG, ActionText: PCWSTR, Flags: ULONG);
+    pub fn XCustomGetLastActionPress(
+        UserIndex: *mut ULONG,
+        ActionId: *mut ULONG,
+        Xuid: *mut ULONGLONG,
+    ) -> BOOL;
+    pub fn XCustomSetDynamicActions(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        Actions: *const XCUSTOMACTION,
+        ActionCount: USHORT,
+    ) -> ULONG;
+    pub fn XCustomBroadcastActionEvent(
+        UserIndex: ULONG,
+        ActionId: ULONG,
+        Xuid: ULONGLONG,
+        Payload: *const UCHAR,
+        PayloadSize: USHORT,
+    );
+    pub fn XCustomGetLastActionPressEx(
+        UserIndex: *mut ULONG,
+        ActionId: *mut ULONG,
+        Xuid: *mut ULONGLONG,
+        Payload: *mut UCHAR,
+        PayloadSize: *mut USHORT,
+    ) -> ULONG;
+    pub fn XCustomRegisterDynamicActions();
+    pub fn XCustomUnregisterDynamicActions();
+    pub fn XCustomGetCurrentGamercard(
+        UserIndex: *mut ULONG,
+        Xuid: *mut ULONGLONG,
+    ) -> BOOL;
+    pub fn XamLoaderSetGameInfo(
+        TitleId: ULONG,
+        Name: *const WCHAR,
+        Data: *mut UCHAR,
+        DataBytes: ULONG,
+    );
+    pub fn XamFormatMessage(
+        Buffer: PWSTR,
+        Capacity: ULONG,
+        Format: PCWSTR,
+        ...
+    ) -> ULONG;
+    pub fn XamUniSortCmpString(
+        String1: PCWSTR,
+        String2: PCWSTR,
+        Count: ULONG,
+        IgnoreCase: BOOL,
+    ) -> LONG;
+    /** Writes the time of the local FILETIME Time as NUL-terminated UTF-16, at most Length
+ units. System software 2.0.16547.0 and 2.0.17559.0 take these three arguments.
+ 2.0.6717.0 takes a leading user index that it never reads, so a 6717 call passes Time
+ as Buffer to a current export.*/
+    pub fn XamFormatTimeString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
+    /// Writes the date of the local FILETIME Time as XamFormatTimeString writes the time.
+    pub fn XamFormatDateString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
+    pub fn XamGetLocaleDateFormat(Country: ULONG) -> core::ffi::c_uint;
+    pub fn XamAlloc(Flags: ULONG, Size: ULONG, Allocation: *mut PVOID) -> LONG;
+    pub fn XamAllocEx(
+        Attributes: ULONG,
+        Flags: ULONG,
+        Size: ULONG,
+        Allocation: *mut PVOID,
+    ) -> LONG;
+    pub fn XamFree(Memory: PVOID);
+    pub fn XamAllocSize(Memory: PVOID) -> ULONG;
+    pub fn XamDeviceRemap(UserMap: PULONG) -> ULONG;
+    pub fn XamLoaderGetClearCache() -> ULONG;
+    pub fn XamLoaderSetClearCache(ClearCache: ULONG);
+    /** Calls a XAM application in the calling process. The meaning of the parameters depends
+ on Message.*/
+    pub fn XMsgInProcessCall(
+        App: DWORD,
+        Message: DWORD,
+        Parameter1: PDWORD,
+        Parameter2: PDWORD,
+    ) -> HRESULT;
+    pub fn XMsgCompleteIORequest(
+        Overlapped: *mut _XOVERLAPPED,
+        Result: ULONG,
+        ExtendedError: ULONG,
+        Transferred: ULONG,
+    ) -> LONG;
+    /** Calls a XAM application synchronously. The dashboard reports a language change with
+ App 0xFE, Message 0x8000000D and no buffer.*/
+    pub fn XMsgSystemProcessCall(
+        App: DWORD,
+        Message: DWORD,
+        Buffer: PVOID,
+        BufferLength: DWORD,
+    ) -> HRESULT;
+    /** Starts an I/O request to a XAM application. Completes through Overlapped when not NULL.
+
+ With Overlapped, the result is the Win32 code ERROR_IO_PENDING (997) and not an
+ HRESULT, so it reads as a success with facility 0. The outcome of the request is in
+ Overlapped.*/
+    pub fn XMsgStartIORequest(
+        App: DWORD,
+        Message: DWORD,
+        Overlapped: PXOVERLAPPED,
+        Buffer: PVOID,
+        BufferLength: DWORD,
+    ) -> HRESULT;
+    /** Cancels the request of Overlapped. With Wait, returns after the request completed.
+ The 2.0.6717 dashboard always waits and does not use the result.*/
+    pub fn XMsgCancelIORequest(Overlapped: PXOVERLAPPED, Wait: BOOL) -> DWORD;
+    pub fn XMsgAcquireAsyncMessageFromOverlapped(
+        Overlapped: *mut _XOVERLAPPED,
+        Message: *mut *mut _XASYNCMESSAGE,
+    ) -> LONG;
+    pub fn XMsgReleaseAsyncMessageToOverlapped(
+        Message: *mut _XASYNCMESSAGE,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    /** Returns the Win32 result of the request of Overlapped, or ERROR_IO_INCOMPLETE while it runs
+ and Wait is FALSE. Stores the result length at Length when not NULL.*/
+    pub fn XamGetOverlappedResult(
+        Overlapped: PXOVERLAPPED,
+        Length: PDWORD,
+        Wait: BOOL,
+    ) -> DWORD;
+    /** Starts an I/O request to a XAM application with an extra parameter block. The 2.0.6717
+ dashboard queries a video license with App 0xFA, Message 0x7005D, a 16-byte request and
+ Extended pointing to the words 0x20080002 and 0. Without Overlapped the call completes
+ before it returns; the dashboard then also takes a nonzero thread error as failure.*/
+    pub fn XMsgStartIORequestEx(
+        App: DWORD,
+        Message: DWORD,
+        Overlapped: PXOVERLAPPED,
+        Buffer: PVOID,
+        BufferLength: DWORD,
+        Extended: PDWORD,
+    ) -> HRESULT;
+    pub fn XamAppAllocateInterappWorkspace(Size: ULONG, Workspace: *mut PVOID) -> LONG;
+    pub fn XamAppGetInterappWorkspace(Workspace: *mut PVOID, Size: *mut ULONG);
+    pub fn XamAppFreeInterappWorkspace();
+    pub fn XamFeatureEnabled(Feature: ULONG) -> BOOL;
+    pub fn XamFeatureEnforceImageBudget(
+        FeatureId: ULONG,
+        Request: *const XAM_IMAGE_BUDGET_REQUEST,
+    ) -> BOOL;
+    pub fn XamGetTitleGlobalStorageValue(Key: ULONG) -> ULONG;
+    pub fn XamSetTitleGlobalStorageValue(Key: ULONG, Value: ULONG);
+    pub fn XamUserValidateAvatarMetadata(
+        UserIndex: ULONG,
+        Metadata: *const BYTE,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamUserGetDeviceContext(
+        UserIndex: ULONG,
+        Category: UCHAR,
+        Context: PULONG,
+    ) -> HRESULT;
+    pub fn XamUserLookupDevice(
+        Context: ULONG,
+        Category: UCHAR,
+        UserIndex: PULONG,
+    ) -> LONG;
+    /** Stores the XUID of a user slot at Xuid. Flags selects the XUID kinds accepted
+ (the 2.0.6717 dashboard passes 1, 3, 4 and 7). Fails when the slot has no such XUID.*/
+    pub fn XamUserGetXUID(UserIndex: DWORD, Flags: DWORD, Xuid: PXUID) -> HRESULT;
+    /** Signs in the users of the four XUIDs at Xuids, one per user slot; zero XUIDs sign
+ those slots out. XAM copies the XUIDs during the call. Returns ERROR_IO_PENDING (a
+ success value as an HRESULT) with an Overlapped.*/
+    pub fn XamUserLogon(
+        Xuids: *const XUID,
+        Flags: DWORD,
+        Overlapped: PXOVERLAPPED,
+    ) -> HRESULT;
+    /** Writes the gamertag of a signed-in user slot to Buffer as NUL-terminated UTF-16,
+ at most Length units. The 2.0.6717 dashboard passes 16 units.*/
+    pub fn XamUserGetGamerTag(UserIndex: DWORD, Buffer: PWSTR, Length: DWORD) -> HRESULT;
+    pub fn XamUserGetUserIndexMask(SigninFlags: ULONG) -> ULONG;
+    pub fn XamUserGetName(
+        UserIndex: ULONG,
+        UserName: PCHAR,
+        UserNameLength: ULONG,
+    ) -> ULONG;
+    pub fn XamLookupCommonStringByIndex(Index: ULONG) -> PCWSTR;
+    /// Returns the sign-in state of a user slot.
+    pub fn XamUserGetSigninState(UserIndex: DWORD) -> XUSER_SIGNIN_STATE;
+    /** Stores at UserIndex the user slot the profile Xuid is signed in on. Flags
+ selects the XUID kinds compared, as for XamUserGetXUID; the 2.0.6717 dashboard's
+ Memory area passes 1. Fails when no slot has the profile.*/
+    pub fn XamUserGetIndexFromXUID(
+        Xuid: XUID,
+        Flags: DWORD,
+        UserIndex: PDWORD,
+    ) -> HRESULT;
+    pub fn XamUserCheckPrivilege(
+        UserIndex: ULONG,
+        Privilege: ULONG,
+        Result: PBOOL,
+    ) -> ULONG;
+    pub fn XamUserAreUsersFriends(
+        UserIndex: ULONG,
+        Xuids: *const ULONGLONG,
+        XuidCount: ULONG,
+        AreFriends: *mut BOOL,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamSetUserPresetPresenceState(UserIndex: ULONG, Flags: ULONG);
+    pub fn XamGetUserPresetPresenceState(UserIndex: ULONG) -> ULONG;
+    pub fn XamUserGetUserFlagsFromXUID(Xuid: ULONGLONG) -> ULONG;
+    pub fn XamUserGetMembershipTypeFromXUID(Xuid: ULONGLONG) -> ULONG;
+    pub fn XamUserGetOnlineCountryFromXUID(Xuid: ULONGLONG) -> UCHAR;
+    /** Reads the profile settings SettingIds (SettingIdCount entries) of TitleId for UserIndex,
+ or of the XuidCount profiles at Xuids. Without Buffer, stores the size needed at
+ BufferSize. Returns a Win32 error code, or ERROR_IO_PENDING with an Overlapped.*/
+    pub fn XamUserReadProfileSettings(
+        TitleId: DWORD,
+        UserIndex: DWORD,
+        XuidCount: DWORD,
+        Xuids: *const XUID,
+        SettingIdCount: DWORD,
+        SettingIds: *const DWORD,
+        BufferSize: PDWORD,
+        Buffer: PBYTE,
+        Overlapped: PXOVERLAPPED,
+    ) -> DWORD;
+    pub fn XamUserWriteProfileSettings(
+        TitleId: ULONG,
+        UserIndex: ULONG,
+        SettingCount: ULONG,
+        Settings: *const _XUSER_PROFILE_SETTING,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    /// Returns the Xbox LIVE membership type of UserIndex in the low byte.
+    pub fn XamUserGetMembershipType(UserIndex: DWORD) -> DWORD;
+    pub fn XamUserGetUserFlags(UserIndex: ULONG) -> ULONG;
+    pub fn XamUserGetRequestedUserIndexMask(SigninFlags: ULONG) -> ULONG;
+    pub fn XamUserIsGuest(UserIndex: ULONG) -> BOOL;
+    pub fn XamUserProfileSync(UserIndex: ULONG, Overlapped: *mut _XOVERLAPPED) -> ULONG;
+    /** Processes the queued Xbox LIVE logons. Returns ERROR_IO_PENDING (a success value as an
+ HRESULT) with an Overlapped.*/
+    pub fn XamUserFlushLogonQueue(Overlapped: PXOVERLAPPED) -> HRESULT;
+    /// Returns nonzero when the profile of a user slot has an Xbox LIVE account.
+    pub fn XamUserIsOnlineEnabled(UserIndex: DWORD) -> BOOLEAN;
+    pub fn XamUserGetCachedUserFlags(UserIndex: ULONG) -> ULONG;
+    pub fn XamAreMixedAccountsSignedIn() -> BOOL;
+    pub fn XamUserLogonEx(
+        ProfileEnumResults: *const _PROFILEENUMRESULT,
+        Flags: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamUserGetSigninInfo(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        SigninInfo: *mut _XUSER_SIGNIN_INFO,
+    ) -> LONG;
+    pub fn XamUserIsPartial(UserIndex: ULONG) -> BOOL;
+    pub fn XamUserGetOnlineLanguageFromXUID(Xuid: ULONGLONG) -> UCHAR;
+    pub fn XamUserReadProfileSettingsEx(
+        TitleId: ULONG,
+        UserIndex: ULONG,
+        XuidCount: ULONG,
+        Xuids: *const ULONGLONG,
+        SettingCount: ULONG,
+        SettingIds: *const ULONG,
+        Flags: ULONG,
+        ResultBytes: *mut ULONG,
+        Results: *mut _XUSER_READ_PROFILE_SETTING_RESULT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamSystemUpdaterLogon() -> LONG;
+    pub fn XamUserGetUsersMissingAvatars(
+        UserIndexMask: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamIsChildAccountSignedIn() -> BOOL;
+    pub fn XamUserPrefetchProfileSettings(
+        UserIndex: ULONG,
+        TitleCount: ULONG,
+        TitleIds: *const ULONG,
+        SettingCount: ULONG,
+        SettingIds: *const ULONG,
+    ) -> ULONG;
+    pub fn XamUserInvalidateProfileSetting(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        SettingId: ULONG,
+    ) -> HRESULT;
+    /** Starts the creation of an offline profile on the device DeviceId points to and stores
+ the creation handle. Account is a zeroed 0x17C-byte XAMACCOUNTINFO with the
+ big-endian UTF-16 gamertag (16 units) at +8; Block is a zeroed 0x8F0-byte block. The
+ 2.0.6717 dashboard passes 1 for Flags and 0 for Reserved0, Reserved1 and Reserved2.
+ XAM uses the buffers until the creation completes.*/
+    pub fn XamProfileCreate(
+        Flags: DWORD,
+        DeviceId: *const DWORD,
+        Reserved0: DWORD,
+        Account: PBYTE,
+        Block: PBYTE,
+        Reserved1: DWORD,
+        Reserved2: DWORD,
+        Handle: PHANDLE,
+    ) -> HRESULT;
+    /** Opens an enumeration of the profiles on DeviceId (0 for all devices) and stores its handle.
+ Close the handle with NtClose. Returns a Win32 error code.*/
+    pub fn XamProfileCreateEnumerator(DeviceId: DWORD, Handle: PHANDLE) -> DWORD;
+    /** Stores the next profile of an enumeration at Result. Returns a Win32 error code;
+ nonzero once no profile remains.*/
+    pub fn XamProfileEnumerate(
+        Handle: HANDLE,
+        Flags: DWORD,
+        Result: PXPROFILE_ENUM_RESULT,
+        Overlapped: PXOVERLAPPED,
+    ) -> DWORD;
+    /** Deletes the profile Xuid. The 2.0.6717 dashboard passes 0 for Unknown, whose meaning
+ is not known, and calls it without an overlapped block. Returns an HRESULT.*/
+    pub fn XamProfileDelete(Unknown: DWORD, Xuid: XUID) -> HRESULT;
+    /** Stores the XUID of the profile a XamProfileCreate handle creates. Returns
+ E_PENDING while the creation runs.*/
+    pub fn XamProfileGetCreationStatus(Handle: HANDLE, Xuid: PXUID) -> HRESULT;
+    pub fn XamProfileFindAccount(
+        Xuid: ULONGLONG,
+        AccountInfo: *mut _XAMACCOUNTINFO,
+        DeviceId: PULONG,
+    ) -> ULONG;
+    pub fn XamProfileRenameAccount(Xuid: ULONGLONG, GamerTag: PCWSTR) -> ULONG;
+    /** Mounts the dashboard settings of the profile Xuid as the drive MountName
+ (NUL-terminated ASCII, such as DASHUSER). The 2.0.6717 dashboard passes 0 and NULL
+ for Flags and ContentData. Returns a Win32 error code.*/
+    pub fn XamProfileOpen(
+        Xuid: XUID,
+        MountName: PCSTR,
+        Flags: DWORD,
+        ContentData: PBYTE,
+    ) -> DWORD;
+    /// Unmounts a drive that XamProfileOpen mounted. Returns a Win32 error code.
+    pub fn XamProfileClose(MountName: PCSTR) -> DWORD;
+    pub fn XamProfileSaveAccountInfo(
+        DeviceId: ULONG,
+        Xuid: ULONGLONG,
+        AccountInfo: *mut _XAMACCOUNTINFO,
+    ) -> LONG;
+    /** Reads the 0x17C-byte account record of the profile Xuid from its package on
+ DeviceId into Account; the gamertag is NUL-terminated UTF-16 at +0x08. Returns an
+ HRESULT.*/
+    pub fn XamProfileLoadAccountInfo(
+        DeviceId: DWORD,
+        Xuid: XUID,
+        Account: PBYTE,
+    ) -> HRESULT;
+    pub fn XamProfileRecoverTitle(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamProfileSaveWindowsLiveCredentials(
+        UserIndex: ULONG,
+        Enabled: BOOL,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamProfileLoadWindowsLiveCredentials(
+        UserIndex: ULONG,
+        MemberName: PWCHAR,
+        MemberNameLength: ULONG,
+        Password: PWCHAR,
+        PasswordLength: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamProfileGetLastSync(UserIndex: ULONG, LastSync: *mut _FILETIME) -> HRESULT;
+    pub fn XamAccountRecoveryRecoverTitle(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAppLoad(
+        Path: *const CHAR,
+        Flags: ULONG,
+        Parameters: *const VOID,
+        ParametersSize: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+        App: *mut PVOID,
+    ) -> LONG;
+    pub fn XamAppUnloadSelf();
+    /** Unloads the XAM applications stacked above the dashboard. The 2.0.6717 dashboard passes 0
+ for Flags; the result is not used.*/
+    pub fn XamAppUnloadStack(Flags: DWORD) -> DWORD;
+    pub fn XamSendMessageToLoadedApps(
+        Message: ULONG,
+        Parameter1: UINT,
+        Parameter2: UINT,
+    );
+    pub fn XamAppRequestLoad() -> BOOL;
+    pub fn XamAppUnrequestLoad();
+    pub fn XamNavigate(
+        dwUserIndex: ULONG,
+        pszShortcut: PCSTR,
+        qwParam: ULONGLONG,
+        dwParam: ULONG,
+    ) -> ULONG;
+    pub fn XamRegisterSysApp(
+        Instance: *mut HINSTANCE__,
+        App: HANDLE,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_uint,
+                arg3: core::ffi::c_uint,
+            ) -> core::ffi::c_long,
+        >,
+        ModuleId: ULONG,
+    ) -> LONG;
+    pub fn XamUnregisterSysApp(
+        Instance: *mut HINSTANCE__,
+        App: HANDLE,
+        ModuleId: ULONG,
+    ) -> LONG;
+    /** Creates an enumeration handle served by XAM application App: XamEnumerate on it sends
+ EnumerateMessage, closing it sends CloseMessage. The handle carries a private block of
+ PrivateSize bytes for the application. The 2.0.6717 dashboard passes user -1 and Flags
+ 0x20000001 for its media enumerations. Returns a Win32 error code.*/
+    pub fn XamCreateEnumeratorHandle(
+        UserIndex: DWORD,
+        App: DWORD,
+        EnumerateMessage: DWORD,
+        CloseMessage: DWORD,
+        PrivateSize: DWORD,
+        Count: DWORD,
+        Flags: DWORD,
+        Handle: PHANDLE,
+    ) -> DWORD;
+    /** Stores the object of the private block of an enumeration Handle at Object, with a reference
+ the caller releases with ObDereferenceObject. The 2.0.6717 dashboard zeroes PrivateSize bytes
+ from the object's +0x18, passes that address in its start request and does not read the
+ result, so none is declared.*/
+    pub fn XamGetPrivateEnumStructureFromHandle(Handle: HANDLE, Object: *mut PVOID);
+    /** Reads the next records of an enumeration into Buffer. Stores the record count at Items when
+ not NULL. Returns a Win32 error code: ERROR_NO_MORE_FILES after the last record, or
+ ERROR_IO_PENDING with an Overlapped, which then holds the count in its length.*/
+    pub fn XamEnumerate(
+        Handle: HANDLE,
+        Flags: DWORD,
+        Buffer: PVOID,
+        Size: DWORD,
+        Items: PDWORD,
+        Overlapped: PXOVERLAPPED,
+    ) -> DWORD;
+    pub fn XamLoadSysApp(App: HANDLE, Wait: BOOL) -> LONG;
+    /** Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Unknown 1
+ before a format, before it deletes the package named IptvClient, and in the IPTV client
+ download (0x9228B9A0); the meaning of Unknown is not known and the result is not read.*/
+    pub fn XamUnloadSysApp(App: DWORD, Unknown: DWORD) -> DWORD;
+    pub fn XamReloadSysApp(App: HANDLE, Wait: BOOL) -> LONG;
+    pub fn XamAppLoadPass2SysApps(Wait: BOOL) -> LONG;
+    pub fn XamProfileGetLiveLegalLocale(
+        Xuid: ULONGLONG,
+        Capacity: ULONG,
+        Locale: PWSTR,
+    ) -> LONG;
+    pub fn XamUserIsParentalControlled(UserIndex: ULONG) -> BOOL;
+    pub fn XamContentLaunchImageFromFileInternal(Mount: PCSTR, Image: PCSTR) -> ULONG;
     /** Creates or opens a content package and maps it to the drive RootName.
  Flags holds the creation disposition in its low four bits. The disposition taken
  (XCONTENT_CREATED_NEW or XCONTENT_OPENED_EXISTING) is stored at Disposition when not
@@ -8575,6 +13724,15 @@ unsafe extern "C" {
         ContentData: *const XCONTENT_DATA,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
+    pub fn XamContentCreateEnumerator(
+        UserIndex: ULONG,
+        DeviceId: ULONG,
+        ContentType: ULONG,
+        Flags: ULONG,
+        Count: ULONG,
+        BufferBytes: *mut ULONG,
+        Enumerator: PHANDLE,
+    ) -> ULONG;
     /** Creates an enumerator of the storage devices accepting ContentTypes, returning
  ItemsPerCall 0x50-byte device records per XamEnumerate. Returns a Win32 error code.*/
     pub fn XamContentCreateDeviceEnumerator(
@@ -8586,9 +13744,82 @@ unsafe extern "C" {
     ) -> DWORD;
     /// Fills the 0x50-byte device record of DeviceId. Returns a Win32 error code.
     pub fn XamContentGetDeviceData(DeviceId: DWORD, DeviceData: PBYTE) -> DWORD;
+    pub fn XamContentGetDeviceName(
+        DeviceID: ULONG,
+        Name: PWSTR,
+        NameLength: ULONG,
+    ) -> ULONG;
+    pub fn XamContentSetThumbnail(
+        UserIndex: ULONG,
+        ContentData: *const _XCONTENT_DATA,
+        Thumbnail: *const BYTE,
+        ThumbnailBytes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetThumbnail(
+        UserIndex: ULONG,
+        Content: *const _XCONTENT_DATA,
+        Thumbnail: *mut BYTE,
+        ThumbnailBytes: *mut ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetCreator(
+        UserIndex: ULONG,
+        Content: *const _XCONTENT_DATA,
+        IsCreator: *mut BOOL,
+        Creator: *mut ULONGLONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentLaunchImage(
+        App: ULONG,
+        Content: *const XCONTENT_DATA,
+        Image: PCSTR,
+    ) -> ULONG;
+    pub fn XamContentGetAttributes(
+        UserIndex: ULONG,
+        ContentData: *const _XCONTENT_DATA,
+        Attributes: *mut _WIN32_FILE_ATTRIBUTE_DATA,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetDeviceState(
+        DeviceId: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetLicenseMask(
+        pdwLicenseMask: *mut ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
     /** Commits the writes to the content drive RootName. The 2.0.6717 dashboard flushes
  DASHUSER after it writes DashPreferences. Returns a Win32 error code.*/
     pub fn XamContentFlush(RootName: PCSTR, Overlapped: PXOVERLAPPED) -> DWORD;
+    pub fn XamContentResolve(
+        UserIndex: ULONG,
+        ContentData: *const _XCONTENT_DATA,
+        Path: *mut core::ffi::c_char,
+        PathBytes: ULONG,
+        Resolve: BOOL,
+        Root: PCSTR,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentOpenFile(
+        UserIndex: ULONG,
+        RootName: PCSTR,
+        FileName: PCSTR,
+        Parameter0: ULONG,
+        Parameter1: ULONG,
+        File: PHANDLE,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentInstall(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Path: PCSTR,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentLockUnlockPackageHeaders(
+        Package: *mut _XCONTENT_MOUNTED_PACKAGE,
+        Lock: BOOL,
+    ) -> ULONG;
     /** Copies the package of the 0x200-byte aggregate record Content to the device DeviceId
  points to, owned by the XUID NewOwner points to. The 2.0.6717 dashboard passes NULL
  for DeviceId when the destination is the package's device and NULL for NewOwner
@@ -8624,6 +13855,16 @@ unsafe extern "C" {
         Buffer: PBYTE,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
+    pub fn XamContentCreateEnumeratorInternal(
+        Xuid: ULONGLONG,
+        DeviceId: ULONG,
+        ContentType: ULONG,
+        TitleId: ULONG,
+        Flags: ULONG,
+        Count: ULONG,
+        BufferBytes: *mut ULONG,
+        Enumerator: PHANDLE,
+    ) -> ULONG;
     /** Deletes the package of the 0x200-byte aggregate record Content. Returns a Win32 error
  code, or ERROR_IO_PENDING with an Overlapped.*/
     pub fn XamContentDeleteInternal(Content: PCBYTE, Overlapped: PXOVERLAPPED) -> DWORD;
@@ -8640,9 +13881,20 @@ unsafe extern "C" {
         Size: ULONGLONG,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
+    pub fn XamContentSetThumbnailInternal(
+        ContentData: *const _XCONTENT_DATA_INTERNAL,
+        Thumbnail: *const BYTE,
+        ThumbnailBytes: ULONG,
+    ) -> ULONG;
     /** Launches the NUL-terminated executable path Image inside the package of the 0x200-byte
  aggregate record Content. Returns 0 on success; the system then ends the caller.*/
     pub fn XamContentLaunchImageInternal(Content: PCBYTE, Image: PCSTR) -> DWORD;
+    pub fn XamContentWritePackageHeader(
+        Package: *mut _XCONTENT_MOUNTED_PACKAGE,
+    ) -> ULONG;
+    pub fn XamContentDismountAndClosePackage(
+        Package: *mut _XCONTENT_MOUNTED_PACKAGE,
+    ) -> ULONG;
     /** Writes the path of the package of the 0x200-byte aggregate record Content to Path as a
  NUL-terminated string of at most Capacity bytes. The 2.0.6717 dashboard passes 0x104
  and 0 for the reserved arguments. Returns a Win32 error code.*/
@@ -8662,6 +13914,16 @@ unsafe extern "C" {
         Attributes: PBYTE,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
+    pub fn XamContentOpenFileInternal(
+        UserIndex: ULONG,
+        RootName: PCSTR,
+        FileName: PCSTR,
+        OpenParameter0: ULONG,
+        OpenParameter1: ULONG,
+        OpenParameter2: ULONG,
+        File: PHANDLE,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
     /** Opens an enumeration of the packages of ContentType and TitleId on DeviceId (0: every
  device). The 2.0.6717 dashboard passes 0 as the first argument; its Memory area passes a
  device id, other callers 0. Returns a Win32 error code.*/
@@ -8672,106 +13934,514 @@ unsafe extern "C" {
         TitleId: DWORD,
         Handle: PHANDLE,
     ) -> DWORD;
+    pub fn XamContentCreateAndMountPackage(
+        RootName: PCSTR,
+        File: PVOID,
+        Metadata: *const _XCONTENT_METADATA,
+        Data: *const UCHAR,
+        DataBytes: ULONG,
+        Flags: ULONG,
+        MountFlags: ULONG,
+        Package: *mut *mut _XCONTENT_MOUNTED_PACKAGE,
+    ) -> ULONG;
+    pub fn XamContentOpenPackageFile(
+        Path: PCSTR,
+        Access: ULONG,
+        Flags: ULONG,
+        File: *mut PVOID,
+        Package: *mut *mut _XCONTENT_MOUNTED_PACKAGE,
+        Header: *mut _XCONTENT_HEADER,
+        Metadata: PVOID,
+        Data: *mut UCHAR,
+        DataBytes: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamContentMountPackage(
+        File: PVOID,
+        RootName: PCSTR,
+        Header: *const _XCONTENT_HEADER,
+        Metadata: *const _XCONTENT_METADATA,
+        Data: *const UCHAR,
+        DataBytes: ULONG,
+        Flags: ULONG,
+        MountFlags: ULONG,
+        Package: *mut *mut _XCONTENT_MOUNTED_PACKAGE,
+    ) -> ULONG;
+    pub fn XamContentFlushPackage(Package: *mut _XCONTENT_MOUNTED_PACKAGE) -> ULONG;
+    pub fn XamContentClosePackageFile(File: PVOID) -> ULONG;
+    pub fn XamContentDuplicateFileHandle(
+        RootName: PCSTR,
+        File: HANDLE,
+        DuplicateFile: PHANDLE,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamGetExecutionId(ExecutionId: *mut *mut _XEX_EXECUTION_ID) -> HRESULT;
+    pub fn XamGetGameRatings(Ratings: *mut PVOID, RatingsBytes: *mut ULONG) -> HRESULT;
+    /// Returns the system software version.
+    pub fn XamGetSystemVersion() -> DWORD;
+    pub fn XamContentGetLocalizedString(
+        Metadata: *const _XCONTENT_METADATA,
+        DisplayName: PWSTR,
+        DisplayNameCapacity: ULONG,
+        Description: PWSTR,
+        DescriptionCapacity: ULONG,
+    ) -> ULONG;
     /** Stores the id of the default content device at DeviceId. Returns a Win32 error code,
  ERROR_FUNCTION_FAILED when no device is the default. The 2.0.6717 dashboard passes the
  device word of a 0x200-byte content record and does not read the result.*/
     pub fn XamContentGetDefaultDevice(DeviceId: PDWORD) -> DWORD;
-    /** Stores the XUID of a user slot at Xuid. Flags selects the XUID kinds accepted
- (the 2.0.6717 dashboard passes 1, 3, 4 and 7). Fails when the slot has no such XUID.*/
-    pub fn XamUserGetXUID(UserIndex: DWORD, Flags: DWORD, Xuid: PXUID) -> HRESULT;
-    /** Signs in the users of the four XUIDs at Xuids, one per user slot; zero XUIDs sign
- those slots out. XAM copies the XUIDs during the call. Returns ERROR_IO_PENDING (a
- success value as an HRESULT) with an Overlapped.*/
-    pub fn XamUserLogon(
-        Xuids: *const XUID,
-        Flags: DWORD,
-        Overlapped: PXOVERLAPPED,
-    ) -> HRESULT;
-    /** Writes the gamertag of a signed-in user slot to Buffer as NUL-terminated UTF-16,
- at most Length units. The 2.0.6717 dashboard passes 16 units.*/
-    pub fn XamUserGetGamerTag(UserIndex: DWORD, Buffer: PWSTR, Length: DWORD) -> HRESULT;
-    /// Returns the sign-in state of a user slot.
-    pub fn XamUserGetSigninState(UserIndex: DWORD) -> XUSER_SIGNIN_STATE;
-    /** Stores at UserIndex the user slot the profile Xuid is signed in on. Flags
- selects the XUID kinds compared, as for XamUserGetXUID; the 2.0.6717 dashboard's
- Memory area passes 1. Fails when no slot has the profile.*/
-    pub fn XamUserGetIndexFromXUID(
-        Xuid: XUID,
-        Flags: DWORD,
-        UserIndex: PDWORD,
-    ) -> HRESULT;
-    /** Reads the profile settings SettingIds (SettingIdCount entries) of TitleId for UserIndex,
- or of the XuidCount profiles at Xuids. Without Buffer, stores the size needed at
- BufferSize. Returns a Win32 error code, or ERROR_IO_PENDING with an Overlapped.*/
-    pub fn XamUserReadProfileSettings(
-        TitleId: DWORD,
+    pub fn XamContentInstallInternal(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Path: PCSTR,
+        InstallFlags: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetDeviceSerialNumber(
+        DeviceId: ULONG,
+        SerialNumber: PVOID,
+        Capacity: ULONG,
+    ) -> ULONG;
+    pub fn XamContentGetMountedPackageByRootName(
+        RootName: PCSTR,
+        AddReference: BOOL,
+        Package: *mut *mut _XCONTENT_MOUNTED_PACKAGE,
+    ) -> ULONG;
+    pub fn XamContentRegisterChangeCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_uint,
+                arg2: *const _XCONTENT_DATA_INTERNAL,
+            ),
+        >,
+    );
+    pub fn XamNotifyCreateListener(Areas: ULONGLONG, Version: ULONG) -> HANDLE;
+    /** Takes the next queued notification of Listener and stores its id and parameter.
+ A nonzero MatchId takes only notifications with that id.
+ Returns nonzero when a notification was taken.*/
+    pub fn XNotifyGetNext(
+        Listener: HANDLE,
+        MatchId: DWORD,
+        Id: PDWORD,
+        Parameter: PDWORD,
+    ) -> BOOLEAN;
+    pub fn XNotifyPositionUI(Position: ULONG);
+    pub fn XNotifyDelayUI(Delay: ULONG) -> ULONG;
+    /** Sends the notification Id with Parameter to every listener. The 2.0.6717 dashboard
+ sends 0x8000000F with the bit of the user whose background changed and does not read
+ the result, so none is declared.*/
+    pub fn XNotifyBroadcast(Id: DWORD, Parameter: DWORD);
+    pub fn XNotifyRegisterArea(
+        Areas: ULONGLONG,
+        FirstId: USHORT,
+        LastId: USHORT,
+    ) -> LONG;
+    pub fn XNotifyQueueUI(
+        Type: ULONG,
+        UserIndex: ULONG,
+        Priority: ULONG,
+        Text: PCWSTR,
+        Data: ULONGLONG,
+    ) -> LONG;
+    /// Creates a notification listener for the notification areas in Mask. Returns the listener handle.
+    pub fn XamNotifyCreateListenerInternal(
+        Mask: ULONGLONG,
+        IsSystem: DWORD,
+        MaxVersion: DWORD,
+    ) -> HANDLE;
+    pub fn XNotifyUISetOptions(
+        fShow: BOOL,
+        fShowMovie: BOOL,
+        fPlaySound: BOOL,
+        fShowIPTV: BOOL,
+    );
+    pub fn XNotifyUIGetOptions(
+        pfShow: *mut BOOL,
+        pfShowMovie: *mut BOOL,
+        pfPlaySound: *mut BOOL,
+        pfShowIPTV: *mut BOOL,
+    );
+    pub fn XamContentLaunchImageInternalEx(
+        Content: *const _XCONTENT_DATA_INTERNAL,
+        Image: PCSTR,
+        Flags: ULONG,
+    ) -> ULONG;
+    pub fn XamAllocDevkitHeapAvailable() -> BOOL;
+    pub fn XamNotifyCreateListenerRangeInternal(
+        Ranges: *const XNOTIFICATION_AREA_RANGE,
+        Count: ULONG,
+        System: BOOL,
+        Version: ULONG,
+    ) -> HANDLE;
+    pub fn XNotifyQueueUIEx(
+        Type: ULONG,
+        UserIndex: ULONG,
+        Priority: ULONG,
+        Text: PCWSTR,
+        Context: PVOID,
+        ExtraText: PCWSTR,
+        Flags: ULONG,
+        Data: ULONGLONG,
+    ) -> LONG;
+    pub fn XamAppRequestLoadEx(Mode: ULONG) -> BOOL;
+    pub fn XamUserGetReportingInfo(
+        UserIndex: ULONG,
+        Reserved: ULONG,
+        ReportingInfo: *mut _XAM_USER_REPORTING_INFO,
+    );
+    pub fn XamUpdateStart(
+        Path: *const core::ffi::c_char,
+        Unknown2: ULONG,
+        ExecutionId: *const _XEX_EXECUTION_ID,
+        TitleToLaunch: *const core::ffi::c_char,
+        DDrive: *const core::ffi::c_char,
+        Unknown6: *const core::ffi::c_char,
+        Update: *mut *mut CUpdateTask,
+    ) -> LONG;
+    pub fn XamUpdateGetProgress(
+        Task: *mut CUpdateTask,
+        Percent: *mut ULONG,
+        State: *mut ULONG,
+        Completed: *mut ULONGLONG,
+        Total: *mut ULONGLONG,
+    ) -> LONG;
+    pub fn XamUpdateFinish(Task: *mut CUpdateTask);
+    pub fn XamUpdateAttachExtenderInstance(
+        Task: *mut CUpdateTask,
+        Instance: *mut HINSTANCE__,
+    ) -> LONG;
+    pub fn XamUpdateGetBaseSystemVersion() -> ULONG;
+    pub fn XamUpdateGetCurrentSystemVersion() -> ULONG;
+    pub fn XamUpdateChainPass3FromPass2(
+        Unknown1: ULONG,
+        Path: *const CHAR,
+        Unknown3: ULONGLONG,
+    ) -> LONG;
+    pub fn XamInputGetCapabilitiesEx(
+        Version: USHORT,
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Capabilities: *mut _XINPUT_CAPABILITIES_EX,
+    ) -> ULONG;
+    pub fn XamUserIsUnsafeProgrammingAllowed(
+        UserIndex: ULONG,
+        CheckParentalControls: BOOL,
+        Allowed: PBOOL,
+    ) -> ULONG;
+    pub fn XamUpdateGetData(
+        Task: PVOID,
+        Type: ULONG,
+        Buffer: *mut BYTE,
+        BufferBytes: *mut ULONG,
+    ) -> LONG;
+    pub fn XamCacheStoreFile(
+        FileType: core::ffi::c_uint,
+        TitleId: ULONG,
+        Id: ULONGLONG,
+        Version: ULONGLONG,
+        Buffer: PVOID,
+        Length: ULONG,
+    ) -> ULONG;
+    pub fn XamCacheFetchFile(
+        FileType: core::ffi::c_uint,
+        TitleId: ULONG,
+        Id: ULONGLONG,
+        Version: *mut ULONGLONG,
+        Buffer: PVOID,
+        Length: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamCacheOpenFile(File: *mut _XAM_CACHE_OPEN_FILE) -> ULONG;
+    pub fn XamCacheCloseFile(File: *mut _XAM_CACHE_OPEN_FILE, Flags: ULONG);
+    /** Writes the cached name of TitleId as NUL-terminated UTF-16 to Buffer, at most *Length units.
+ Returns a Win32 error code.*/
+    pub fn XamGetCachedTitleName(TitleId: DWORD, Buffer: PWSTR, Length: PDWORD) -> DWORD;
+    /** Clears XAM's content and title caches. The 2.0.6717 dashboard passes zero during storage
+ maintenance and ignores the result.*/
+    pub fn XamCacheReset(Flags: DWORD) -> DWORD;
+    pub fn XamGetCachedGamerTag(
+        Xuid: ULONGLONG,
+        Name: *mut CHAR,
+        Count: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamGetCachedGamerTagW(
+        Xuid: ULONGLONG,
+        Name: PWSTR,
+        Count: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamCacheDeleteFile(
+        FileType: core::ffi::c_uint,
+        TitleId: ULONG,
+        Id: ULONGLONG,
+    ) -> ULONG;
+    /** Opens the sign-in UI with Panes user panes. Returns a Win32 error code; the UI does
+ not report when it closes.*/
+    pub fn XamShowSigninUI(Panes: DWORD, Flags: DWORD) -> DWORD;
+    pub fn XamShowSigninUIEx(
+        cPanes: ULONG,
+        dwFlags: ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    /** XamShowSigninUI for the controller UserIndex. Returns a Win32 error code; the UI
+ does not report when it closes.*/
+    pub fn XamShowSigninUIp(UserIndex: DWORD, Panes: DWORD, Flags: DWORD) -> DWORD;
+    pub fn XamShowFriendsUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowMessagesUI(dwUserIndex: ULONG) -> ULONG;
+    /** Shows the virtual keyboard. DefaultText, Title and Description are NUL-terminated
+ UTF-16 strings. Completes through Overlapped and writes the NUL-terminated text to
+ Buffer, at most Length units. Returns ERROR_IO_PENDING when the keyboard is shown,
+ or another Win32 error code.*/
+    pub fn XamShowKeyboardUI(
         UserIndex: DWORD,
-        XuidCount: DWORD,
-        Xuids: *const XUID,
-        SettingIdCount: DWORD,
-        SettingIds: *const DWORD,
-        BufferSize: PDWORD,
-        Buffer: PBYTE,
+        Flags: DWORD,
+        DefaultText: PCWSTR,
+        Title: PCWSTR,
+        Description: PCWSTR,
+        Buffer: PWSTR,
+        Length: DWORD,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
-    /// Returns the Xbox LIVE membership type of UserIndex in the low byte.
-    pub fn XamUserGetMembershipType(UserIndex: DWORD) -> DWORD;
-    /** Processes the queued Xbox LIVE logons. Returns ERROR_IO_PENDING (a success value as an
- HRESULT) with an Overlapped.*/
-    pub fn XamUserFlushLogonQueue(Overlapped: PXOVERLAPPED) -> HRESULT;
-    /// Returns nonzero when the profile of a user slot has an Xbox LIVE account.
-    pub fn XamUserIsOnlineEnabled(UserIndex: DWORD) -> BOOLEAN;
-    /** Starts the creation of an offline profile on the device DeviceId points to and stores
- the creation handle. Account is a zeroed 0x17C-byte XAMACCOUNTINFO with the
- big-endian UTF-16 gamertag (16 units) at +8; Block is a zeroed 0x8F0-byte block. The
- 2.0.6717 dashboard passes 1 for Flags and 0 for Reserved0, Reserved1 and Reserved2.
- XAM uses the buffers until the creation completes.*/
-    pub fn XamProfileCreate(
+    pub fn XamShowQuickChatUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowVoiceMailUI(
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+        pbVoiceBuffer: *const BYTE,
+        cbVoiceBufferSize: ULONG,
+        dwUnknown10: ULONG,
+        wUnknown14: WORD,
+        dwUnknown18: ULONG,
+        pbPhotoBuffer: *const BYTE,
+        cbPhotoBufferSize: ULONG,
+        dwUnknown24: ULONG,
+        wPhotoWidth: WORD,
+        wPhotoHeight: WORD,
+        wUnknown2C: WORD,
+        pResults: PVOID,
+    ) -> ULONG;
+    /** Opens the gamer card of the profile signed in on UserIndex. Returns a Win32 error code.
+ An index above 3 reaches RtlRip.*/
+    pub fn XamShowGamerCardUI(UserIndex: DWORD) -> DWORD;
+    /** Opens the achievements of TitleId for UserIndex. Returns a Win32 error code. An index
+ above 3 reaches RtlRip.*/
+    pub fn XamShowAchievementsUI(UserIndex: DWORD, TitleId: DWORD) -> DWORD;
+    pub fn XamShowPlayerReviewUI(
+        dwUserIndex: ULONG,
+        xuidFeedbackTarget: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowMarketplaceUI(
+        dwUserIndex: ULONG,
+        dwEntryPoint: ULONG,
+        qwOfferID: ULONGLONG,
+        dwOfferType: ULONG,
+        dwContentCategories: ULONG,
+        dwTitleID: ULONG,
+    ) -> ULONG;
+    pub fn XamShowPlayersUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowUpdaterUI(
+        dwUserIndex: ULONG,
+        dwUnknown2: ULONG,
+        dwUnknown3: ULONG,
+        dwUnknown4: ULONG,
+        dwUnknown5: ULONG,
+        dwUnknown6: ULONG,
+    ) -> ULONG;
+    /** Shows a message box with up to three buttons. Title, Text and each entry of Buttons are
+ NUL-terminated UTF-16 strings. Completes through Overlapped and stores the result at
+ Result; dwButtonPressed is the chosen button index. Returns ERROR_IO_PENDING when the
+ box is shown, or another Win32 error code.*/
+    pub fn XamShowMessageBoxUI(
+        UserIndex: DWORD,
+        Title: PCWSTR,
+        Text: PCWSTR,
+        ButtonCount: DWORD,
+        Buttons: *const PCWSTR,
+        FocusButton: DWORD,
         Flags: DWORD,
-        DeviceId: *const DWORD,
-        Reserved0: DWORD,
-        Account: PBYTE,
-        Block: PBYTE,
-        Reserved1: DWORD,
-        Reserved2: DWORD,
-        Handle: PHANDLE,
-    ) -> HRESULT;
-    /** Opens an enumeration of the profiles on DeviceId (0 for all devices) and stores its handle.
- Close the handle with NtClose. Returns a Win32 error code.*/
-    pub fn XamProfileCreateEnumerator(DeviceId: DWORD, Handle: PHANDLE) -> DWORD;
-    /** Stores the next profile of an enumeration at Result. Returns a Win32 error code;
- nonzero once no profile remains.*/
-    pub fn XamProfileEnumerate(
-        Handle: HANDLE,
-        Flags: DWORD,
-        Result: PXPROFILE_ENUM_RESULT,
+        Result: PMESSAGEBOX_RESULT,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
-    /** Deletes the profile Xuid. The 2.0.6717 dashboard passes 0 for Unknown, whose meaning
- is not known, and calls it without an overlapped block. Returns an HRESULT.*/
-    pub fn XamProfileDelete(Unknown: DWORD, Xuid: XUID) -> HRESULT;
-    /** Stores the XUID of the profile a XamProfileCreate handle creates. Returns
- E_PENDING while the creation runs.*/
-    pub fn XamProfileGetCreationStatus(Handle: HANDLE, Xuid: PXUID) -> HRESULT;
-    /** Mounts the dashboard settings of the profile Xuid as the drive MountName
- (NUL-terminated ASCII, such as DASHUSER). The 2.0.6717 dashboard passes 0 and NULL
- for Flags and ContentData. Returns a Win32 error code.*/
-    pub fn XamProfileOpen(
-        Xuid: XUID,
-        MountName: PCSTR,
+    /** Shows the storage device selector for content of type ContentType (0 for any) that
+ needs BytesRequested free bytes (0 for any). DeviceId holds the device selected
+ first and receives the chosen device id. Completes through Overlapped. Returns
+ ERROR_IO_PENDING when the selector is shown, or another Win32 error code.*/
+    pub fn XamShowDeviceSelectorUI(
+        UserIndex: DWORD,
+        ContentType: DWORD,
         Flags: DWORD,
-        ContentData: PBYTE,
+        BytesRequested: ULONGLONG,
+        DeviceId: PDWORD,
+        Overlapped: PXOVERLAPPED,
     ) -> DWORD;
-    /// Unmounts a drive that XamProfileOpen mounted. Returns a Win32 error code.
-    pub fn XamProfileClose(MountName: PCSTR) -> DWORD;
-    /** Reads the 0x17C-byte account record of the profile Xuid from its package on
- DeviceId into Account; the gamertag is NUL-terminated UTF-16 at +0x08. Returns an
- HRESULT.*/
-    pub fn XamProfileLoadAccountInfo(
-        DeviceId: DWORD,
+    pub fn XamShowMessageComposeUI(
+        dwUserIndex: ULONG,
+        pXuidRecipients: *const ULONGLONG,
+        cRecipients: ULONG,
+        wszText: PCWSTR,
+    ) -> ULONG;
+    pub fn XamShowGameInviteUI(
+        dwUserIndex: ULONG,
+        pXuidRecipients: *const ULONGLONG,
+        cRecipients: ULONG,
+        wszText: PCWSTR,
+    ) -> ULONG;
+    pub fn XamShowFriendRequestUI(dwUserIndex: ULONG, xuidUser: ULONGLONG) -> ULONG;
+    /** Opens the profile creation UI for UserIndex. In system software 2.0.21256.0 the export
+ passes Unknown on to XamShowCreateProfileUIEx, which stores it in the request and
+ selects one of two modes by it (1, 0xB and 0xE against any other value); the 2.0.6717.0
+ export takes only UserIndex and stores 0 there. Returns a Win32 error code. An index
+ above 3 reaches RtlRip.*/
+    pub fn XamShowCreateProfileUI(UserIndex: DWORD, Unknown: DWORD) -> DWORD;
+    /** Opens the played games list of UserIndex. The 2.0.6717 dashboard passes 0 for
+ Unknown. Returns a Win32 error code. An index above 3 reaches RtlRip.*/
+    pub fn XamShowGamesUI(UserIndex: DWORD, Unknown: DWORD) -> DWORD;
+    /** Opens the Xbox LIVE signup UI for UserIndex. The 2.0.6717 dashboard passes 1 to
+ recover an existing account and 0 to join. Returns a Win32 error code.*/
+    pub fn XamShowLiveSignupUI(UserIndex: DWORD, Mode: DWORD) -> DWORD;
+    pub fn XamShowFriendsUIp(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
+    pub fn XamShowComplaintUI(
+        dwUserIndex: ULONG,
+        xuidFeedbackTarget: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowReputationUI(dwUserIndex: ULONG, xuidPlayer: ULONGLONG) -> ULONG;
+    /** Opens the gamer card of Xuid for UserIndex. A nonzero Flags sets bit 0x80 of the
+ request; the 2.0.6717 dashboard passes 0. Returns a Win32 error code. An index above 3
+ reaches RtlRip.*/
+    pub fn XamShowGamerCardUIForXUID(
+        UserIndex: DWORD,
         Xuid: XUID,
-        Account: PBYTE,
+        Flags: DWORD,
+    ) -> DWORD;
+    pub fn XamShowForcedNameChangeUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowLiveUpsellUI() -> ULONG;
+    pub fn XamShowPasscodeVerifyUI(
+        dwUserIndex: ULONG,
+        pResult: *mut _MESSAGEBOX_RESULT,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowDirtyDiscErrorUI() -> ULONG;
+    pub fn XamShowSignupCreditCardUI(
+        bUnknown48: BYTE,
+        pvUnknown4C: PVOID,
+        fUnknown: BOOL,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowPrivateChatInviteUI(dwUserIndex: ULONG, dwContext: ULONG) -> ULONG;
+    pub fn XamShowMessageBoxUIEx(
+        dwUserIndex: ULONG,
+        pszTitle: PCWSTR,
+        pszText: PCWSTR,
+        cButtons: ULONG,
+        rgButtons: *const PCWSTR,
+        dwFocusButton: ULONG,
+        dwFlags: ULONG,
+        dwReserved: ULONG,
+        pResult: *mut _MESSAGEBOX_RESULT,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowRecentMessageUI(dwUserIndex: ULONG, xuidSender: ULONGLONG) -> ULONG;
+    pub fn XamShowRecentMessageUIEx(
+        dwFlags: ULONG,
+        dwUserIndex: ULONG,
+        xuidSender: ULONGLONG,
+        dwMessageId: ULONG,
+    ) -> ULONG;
+    pub fn XamShowMessagesUIEx(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
+    /** Opens the details of AchievementId of TitleId for UserIndex. Returns a Win32 error
+ code. An index above 3 reaches RtlRip.*/
+    pub fn XamShowAchievementDetailsUI(
+        UserIndex: DWORD,
+        TitleId: DWORD,
+        AchievementId: DWORD,
+    ) -> DWORD;
+    /** In system software 2.0.6717.0 opens the theme picker for UserIndex, copying 0x200 bytes
+ from InitialSelection when it is not NULL. In 2.0.21256.0 it opens no UI: it writes
+ 0x144 bytes of the selection to <drive>:\ThematicSkin and sends notification
+ 0x8000000F, and a NULL InitialSelection reaches RtlRip. The purpose of Unknown is
+ not known.*/
+    pub fn XamShowPersonalizationUI(
+        UserIndex: DWORD,
+        InitialSelection: PCBYTE,
+        Unknown: DWORD,
+    ) -> DWORD;
+    pub fn XamShowChangeGamerTileUI(
+        dwUserIndex: ULONG,
+        pxcdiDisplayFirst: *const _XCONTENT_DATA_INTERNAL,
+    ) -> ULONG;
+    pub fn XamShowVoiceSettingsUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowVideoChatInviteUI(
+        dwUserIndex: ULONG,
+        pxuidRecipient: *const ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowCustomMessageComposeUI(
+        dwUserIndex: ULONG,
+        pXuidRecipients: *const ULONGLONG,
+        cRecipients: ULONG,
+        dwFlags: ULONG,
+        wszTitle: PCWSTR,
+        wszGameMessage: PCWSTR,
+        wszPlayerMessage: PCWSTR,
+        pbImage: *const BYTE,
+        cbImage: ULONG,
+        pCustomActions: *const _XCUSTOMACTION,
+        cCustomActions: ULONG,
+        pbCustomPayload: *const BYTE,
+        cbCustomPayload: ULONG,
+        dwUnknown63C: ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowCustomPlayerListUI(
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+        pszTitle: *const core::ffi::c_ushort,
+        pszDescription: *const core::ffi::c_ushort,
+        pbImage: *const BYTE,
+        cbImage: ULONG,
+        rgPlayers: *const XPLAYERLIST_USER,
+        cPlayers: WORD,
+        pXButton: *const XPLAYERLIST_BUTTON,
+        pYButton: *const XPLAYERLIST_BUTTON,
+        pResult: *mut XPLAYERLIST_RESULT,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowMarketplaceDownloadItemsUI(
+        dwUserIndex: ULONG,
+        dwEntryPoint: ULONG,
+        pOfferIDs: *const ULONGLONG,
+        dwOfferIdCount: ULONG,
+        dwContentCategories: ULONG,
+        phrResult: *mut LONG,
+        pOverlapped: *mut _XOVERLAPPED,
+        pvReserved: PVOID,
+    ) -> ULONG;
+    /** Opens the marketplace at Entry for UserIndex, with the offer OfferId and the title
+ TitleId. The 2.0.6717 dashboard passes 0xFFFFFFFF, 0xFFFFFFFF, 0 and 0 for the four
+ unknown arguments. Returns a Win32 error code.*/
+    pub fn XamShowMarketplaceUIEx(
+        UserIndex: DWORD,
+        Entry: DWORD,
+        OfferId: ULONGLONG,
+        Unknown1: DWORD,
+        Unknown2: DWORD,
+        Unknown3: DWORD,
+        Unknown4: DWORD,
+        TitleId: DWORD,
+    ) -> DWORD;
+    pub fn XamShowMessageBox(
+        Owner: *mut _XUIOBJ,
+        Title: PCWSTR,
+        Text: PCWSTR,
+        ButtonCount: ULONG,
+        Buttons: *mut *const core::ffi::c_ushort,
+        FocusButton: ULONG,
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(arg1: core::ffi::c_int, arg2: *mut core::ffi::c_uint),
+        >,
+        Flags: ULONG,
     ) -> HRESULT;
+    pub fn XamIsSysUiInvokedByXenonButton() -> BOOL;
+    /// Returns nonzero when the running system UI was opened by a title.
+    pub fn XamIsSysUiInvokedByTitle() -> DWORD;
+    /// Returns nonzero while a system UI is shown.
+    pub fn XamIsUIActive() -> BOOLEAN;
+    pub fn XamSysUiDisableAutoClose(Disable: BOOL);
     /** Opens an enumeration of the achievements of TitleId for UserIndex or Xuid (0 for the
  user). Stores the buffer size for Count records at BufferSize. Returns a Win32 error code.*/
     pub fn XamUserCreateAchievementEnumerator(
@@ -8806,6 +14476,22 @@ unsafe extern "C" {
         Reserved: DWORD,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
+    pub fn XamWriteTile(
+        Type: ULONG,
+        TitleId: ULONG,
+        Image: ULONGLONG,
+        UserIndex: ULONG,
+        Buffer: *const BYTE,
+        BufferBytes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamReadImage(
+        Type: core::ffi::c_uint,
+        TitleId: ULONG,
+        UserIndex: ULONG,
+        ImageId: ULONGLONG,
+        Brush: *mut *mut _XUIBRUSH,
+    ) -> HRESULT;
     /** Opens an enumeration of the titles UserIndex or Xuid (0 for the user) has played.
  Stores the buffer size for Count records at BufferSize. Returns a Win32 error code.*/
     pub fn XamUserCreateTitlesPlayedEnumerator(
@@ -8817,6 +14503,70 @@ unsafe extern "C" {
         BufferSize: PDWORD,
         Handle: PHANDLE,
     ) -> DWORD;
+    pub fn XamDecompressPNGToTexture(
+        Source: *mut BYTE,
+        SourceBytes: ULONG,
+        Destination: *mut BYTE,
+        Pitch: ULONG,
+        Height: ULONG,
+    ) -> HRESULT;
+    pub fn XamReadTileToTexture(
+        Type: ULONG,
+        TitleId: ULONG,
+        Image: ULONGLONG,
+        UserIndex: ULONG,
+        Device: PVOID,
+        Texture: PVOID,
+        Rect: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamReadString(
+        TitleId: ULONG,
+        StringId: ULONGLONG,
+        Unknown2: ULONG,
+        Buffer: PWSTR,
+        BufferChars: *mut ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamUserCreateStatsEnumerator(
+        TitleId: ULONG,
+        RankStart: ULONG,
+        Pivot: ULONGLONG,
+        NumRows: ULONG,
+        NumStatsSpecs: ULONG,
+        Specs: *const _XUSER_STATS_SPEC,
+        BufferBytes: PULONG,
+        Enumerator: PHANDLE,
+    ) -> ULONG;
+    pub fn XamPrepareGamerTiles(First: ULONG, Second: ULONG, Third: ULONG) -> ULONG;
+    pub fn XamClearTitle(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamReadStrings(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Unknown4: ULONG,
+        Unknown5: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamWriteGamerTileEx(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Unknown4: ULONG,
+        Unknown5: ULONG,
+        Unknown6: ULONG,
+        Unknown7: ULONG,
+        Unknown8: ULONG,
+        Unknown9: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
     /** Reads a tile PNG into Buffer of *BufferSize bytes and stores the length at BufferSize.
  Key is the picture key setting for tile type 0xC; the 2.0.6717 dashboard passes
  HasKey 0 with it. Returns a Win32 error code, or ERROR_IO_PENDING with an Overlapped.*/
@@ -8831,320 +14581,110 @@ unsafe extern "C" {
         BufferSize: PDWORD,
         Overlapped: PXOVERLAPPED,
     ) -> DWORD;
-    /** Writes the time of the local FILETIME Time as NUL-terminated UTF-16, at most Length
- units. System software 2.0.16547.0 and 2.0.17559.0 take these three arguments.
- 2.0.6717.0 takes a leading user index that it never reads, so a 6717 call passes Time
- as Buffer to a current export.*/
-    pub fn XamFormatTimeString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
-    /// Writes the date of the local FILETIME Time as XamFormatTimeString writes the time.
-    pub fn XamFormatDateString(Time: ULONGLONG, Buffer: PWSTR, Length: DWORD);
-    /** Opens the sign-in UI with Panes user panes. Returns a Win32 error code; the UI does
- not report when it closes.*/
-    pub fn XamShowSigninUI(Panes: DWORD, Flags: DWORD) -> DWORD;
-    /** XamShowSigninUI for the controller UserIndex. Returns a Win32 error code; the UI
- does not report when it closes.*/
-    pub fn XamShowSigninUIp(UserIndex: DWORD, Panes: DWORD, Flags: DWORD) -> DWORD;
-    /** Shows the virtual keyboard. DefaultText, Title and Description are NUL-terminated
- UTF-16 strings. Completes through Overlapped and writes the NUL-terminated text to
- Buffer, at most Length units. Returns ERROR_IO_PENDING when the keyboard is shown,
- or another Win32 error code.*/
-    pub fn XamShowKeyboardUI(
-        UserIndex: DWORD,
-        Flags: DWORD,
-        DefaultText: PCWSTR,
-        Title: PCWSTR,
-        Description: PCWSTR,
-        Buffer: PWSTR,
-        Length: DWORD,
-        Overlapped: PXOVERLAPPED,
-    ) -> DWORD;
-    /** Opens the gamer card of the profile signed in on UserIndex. Returns a Win32 error code.
- An index above 3 reaches RtlRip.*/
-    pub fn XamShowGamerCardUI(UserIndex: DWORD) -> DWORD;
-    /** Opens the achievements of TitleId for UserIndex. Returns a Win32 error code. An index
- above 3 reaches RtlRip.*/
-    pub fn XamShowAchievementsUI(UserIndex: DWORD, TitleId: DWORD) -> DWORD;
-    /** Shows a message box with up to three buttons. Title, Text and each entry of Buttons are
- NUL-terminated UTF-16 strings. Completes through Overlapped and stores the result at
- Result; dwButtonPressed is the chosen button index. Returns ERROR_IO_PENDING when the
- box is shown, or another Win32 error code.*/
-    pub fn XamShowMessageBoxUI(
-        UserIndex: DWORD,
-        Title: PCWSTR,
-        Text: PCWSTR,
-        ButtonCount: DWORD,
-        Buttons: *const PCWSTR,
-        FocusButton: DWORD,
-        Flags: DWORD,
-        Result: PMESSAGEBOX_RESULT,
-        Overlapped: PXOVERLAPPED,
-    ) -> DWORD;
-    /** Shows the storage device selector for content of type ContentType (0 for any) that
- needs BytesRequested free bytes (0 for any). DeviceId holds the device selected
- first and receives the chosen device id. Completes through Overlapped. Returns
- ERROR_IO_PENDING when the selector is shown, or another Win32 error code.*/
-    pub fn XamShowDeviceSelectorUI(
-        UserIndex: DWORD,
-        ContentType: DWORD,
-        Flags: DWORD,
-        BytesRequested: ULONGLONG,
-        DeviceId: PDWORD,
-        Overlapped: PXOVERLAPPED,
-    ) -> DWORD;
-    /** Opens the profile creation UI for UserIndex. In system software 2.0.21256.0 the export
- passes Unknown on to XamShowCreateProfileUIEx, which stores it in the request and
- selects one of two modes by it (1, 0xB and 0xE against any other value); the 2.0.6717.0
- export takes only UserIndex and stores 0 there. Returns a Win32 error code. An index
- above 3 reaches RtlRip.*/
-    pub fn XamShowCreateProfileUI(UserIndex: DWORD, Unknown: DWORD) -> DWORD;
-    /** Opens the played games list of UserIndex. The 2.0.6717 dashboard passes 0 for
- Unknown. Returns a Win32 error code. An index above 3 reaches RtlRip.*/
-    pub fn XamShowGamesUI(UserIndex: DWORD, Unknown: DWORD) -> DWORD;
-    /** Opens the Xbox LIVE signup UI for UserIndex. The 2.0.6717 dashboard passes 1 to
- recover an existing account and 0 to join. Returns a Win32 error code.*/
-    pub fn XamShowLiveSignupUI(UserIndex: DWORD, Mode: DWORD) -> DWORD;
-    /** Opens the gamer card of Xuid for UserIndex. A nonzero Flags sets bit 0x80 of the
- request; the 2.0.6717 dashboard passes 0. Returns a Win32 error code. An index above 3
- reaches RtlRip.*/
-    pub fn XamShowGamerCardUIForXUID(
-        UserIndex: DWORD,
-        Xuid: XUID,
-        Flags: DWORD,
-    ) -> DWORD;
-    /** Opens the details of AchievementId of TitleId for UserIndex. Returns a Win32 error
- code. An index above 3 reaches RtlRip.*/
-    pub fn XamShowAchievementDetailsUI(
-        UserIndex: DWORD,
-        TitleId: DWORD,
-        AchievementId: DWORD,
-    ) -> DWORD;
-    /** In system software 2.0.6717.0 opens the theme picker for UserIndex, copying 0x200 bytes
- from InitialSelection when it is not NULL. In 2.0.21256.0 it opens no UI: it writes
- 0x144 bytes of the selection to <drive>:\ThematicSkin and sends notification
- 0x8000000F, and a NULL InitialSelection reaches RtlRip. The purpose of Unknown is
- not known.*/
-    pub fn XamShowPersonalizationUI(
-        UserIndex: DWORD,
-        InitialSelection: PCBYTE,
-        Unknown: DWORD,
-    ) -> DWORD;
-    /** Opens the marketplace at Entry for UserIndex, with the offer OfferId and the title
- TitleId. The 2.0.6717 dashboard passes 0xFFFFFFFF, 0xFFFFFFFF, 0 and 0 for the four
- unknown arguments. Returns a Win32 error code.*/
-    pub fn XamShowMarketplaceUIEx(
-        UserIndex: DWORD,
-        Entry: DWORD,
-        OfferId: ULONGLONG,
-        Unknown1: DWORD,
-        Unknown2: DWORD,
-        Unknown3: DWORD,
-        Unknown4: DWORD,
-        TitleId: DWORD,
-    ) -> DWORD;
+    pub fn XamReadTileToTextureEx(
+        Type: ULONG,
+        TitleId: ULONG,
+        Image: ULONGLONG,
+        UserIndex: ULONG,
+        Unknown4: ULONG,
+        Unknown5: ULONG,
+        Unknown6: ULONG,
+        Unknown7: ULONG,
+        Unknown8: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
     /** Opens the Xbox LIVE upsell UI for UserIndex. XamShowLiveUpsellUI (0x2D7) takes no
  arguments and calls this export with 0. Returns a Win32 error code.*/
     pub fn XamShowLiveUpsellUIEx(UserIndex: DWORD) -> DWORD;
     /** Opens the join session in progress UI for the player Xuid for UserIndex. Returns a
  Win32 error code. An index above 3 reaches RtlRip.*/
     pub fn XamShowJoinSessionInProgressUI(UserIndex: DWORD, Xuid: XUID) -> DWORD;
-    /** Reads the capabilities of the controller of a user slot.
- Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.*/
-    pub fn XamInputGetCapabilities(
-        UserIndex: DWORD,
-        Flags: DWORD,
-        Capabilities: PXINPUT_CAPABILITIES,
-    ) -> DWORD;
-    /** Reads the state of the controller of a user slot.
- Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.*/
-    pub fn XamInputGetState(
-        UserIndex: DWORD,
-        Flags: DWORD,
-        State: PXINPUT_STATE,
-    ) -> DWORD;
-    /** Sets the motor speeds of the controller of a user slot. Xenia ignores Flags.
- Returns a Win32 error code.*/
-    pub fn XamInputSetState(
-        UserIndex: DWORD,
-        Flags: DWORD,
-        Vibration: *const XINPUT_VIBRATION,
-    ) -> DWORD;
-    /** Takes the next queued key transition. UserIndex points to the user slot, or
- with XINPUT_FLAG_ANYUSER in Flags receives the slot of the keystroke.
- Returns a Win32 error code; nonzero when no keystroke is queued.*/
-    pub fn XamInputGetKeystrokeEx(
-        UserIndex: PDWORD,
-        Flags: DWORD,
-        Keystroke: PXINPUT_KEYSTROKE,
-    ) -> DWORD;
-    /** Takes the next queued notification of Listener and stores its id and parameter.
- A nonzero MatchId takes only notifications with that id.
- Returns nonzero when a notification was taken.*/
-    pub fn XNotifyGetNext(
-        Listener: HANDLE,
-        MatchId: DWORD,
-        Id: PDWORD,
-        Parameter: PDWORD,
-    ) -> BOOLEAN;
-    /** Sends the notification Id with Parameter to every listener. The 2.0.6717 dashboard
- sends 0x8000000F with the bit of the user whose background changed and does not read
- the result, so none is declared.*/
-    pub fn XNotifyBroadcast(Id: DWORD, Parameter: DWORD);
-    /// Creates a notification listener for the notification areas in Mask. Returns the listener handle.
-    pub fn XamNotifyCreateListenerInternal(
-        Mask: ULONGLONG,
-        IsSystem: DWORD,
-        MaxVersion: DWORD,
-    ) -> HANDLE;
-    /** Calls a XAM application in the calling process. The meaning of the parameters depends
- on Message.*/
-    pub fn XMsgInProcessCall(
-        App: DWORD,
-        Message: DWORD,
-        Parameter1: PDWORD,
-        Parameter2: PDWORD,
+    pub fn XamShowGraduateUserUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowGamerCardUIForXUIDp(
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamShowGuideUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowPartyUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowPartyInviteUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamUserAddRecentPlayer(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        Unknown10: ULONG,
+        Unknown14: ULONG,
+        Unknown18: ULONG,
+        Name: PCSTR,
     ) -> HRESULT;
-    /** Calls a XAM application synchronously. The dashboard reports a language change with
- App 0xFE, Message 0x8000000D and no buffer.*/
-    pub fn XMsgSystemProcessCall(
-        App: DWORD,
-        Message: DWORD,
-        Buffer: PVOID,
-        BufferLength: DWORD,
+    pub fn XamUserUpdateRecentPlayer(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        Unknown10: ULONG,
+        Unknown18: ULONG,
+        Name: PCSTR,
     ) -> HRESULT;
-    /** Starts an I/O request to a XAM application. Completes through Overlapped when not NULL.
-
- With Overlapped, the result is the Win32 code ERROR_IO_PENDING (997) and not an
- HRESULT, so it reads as a success with facility 0. The outcome of the request is in
- Overlapped.*/
-    pub fn XMsgStartIORequest(
-        App: DWORD,
-        Message: DWORD,
-        Overlapped: PXOVERLAPPED,
-        Buffer: PVOID,
-        BufferLength: DWORD,
+    pub fn XamUserCreatePlayerEnumerator(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Count: ULONG,
+        BufferBytes: PULONG,
+        Enumerator: PHANDLE,
+    ) -> ULONG;
+    pub fn XamParseGamerTileKey(
+        Key: *mut XUSER_DATA,
+        TitleId: PULONG,
+        Image: PULONG,
+        SmallImage: PULONG,
+    ) -> ULONG;
+    pub fn XamShowCommunitySessionsUI(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
+    pub fn XamVoiceCreate(
+        UserIndex: ULONG,
+        MaxPackets: ULONG,
+        VoiceObject: *mut *mut XVOICE_OBJECT,
+    ) -> LONG;
+    pub fn XamVoiceHeadsetPresent(VoiceObject: *mut XVOICE_OBJECT) -> BOOLEAN;
+    pub fn XamVoiceSubmitPacket(
+        VoiceObject: *mut XVOICE_OBJECT,
+        Microphone: ULONG,
+        Packet: *mut XMEDIAPACKET,
+    ) -> NTSTATUS;
+    pub fn XamVoiceClose(VoiceObject: *mut XVOICE_OBJECT) -> BOOL;
+    pub fn XamVoiceGetBatteryStatus(UserIndex: ULONG, BatteryStatus: PULONG) -> ULONG;
+    pub fn XamShowJoinSessionByIdInProgressUI(
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+        dwUnknown1C: ULONG,
+        qwUnknown20: ULONGLONG,
+        dwUnknown28: ULONG,
+    ) -> ULONG;
+    pub fn XamShowPartyJoinInProgressUI(
+        dwUserIndex: ULONG,
+        xuidContact: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamBuildSharedSystemResourceLocator(
+        Resource: PCWSTR,
+        Locator: PWSTR,
+        Capacity: ULONG,
     ) -> HRESULT;
-    /** Cancels the request of Overlapped. With Wait, returns after the request completed.
- The 2.0.6717 dashboard always waits and does not use the result.*/
-    pub fn XMsgCancelIORequest(Overlapped: PXOVERLAPPED, Wait: BOOL) -> DWORD;
-    /** Starts an I/O request to a XAM application with an extra parameter block. The 2.0.6717
- dashboard queries a video license with App 0xFA, Message 0x7005D, a 16-byte request and
- Extended pointing to the words 0x20080002 and 0. Without Overlapped the call completes
- before it returns; the dashboard then also takes a nonzero thread error as failure.*/
-    pub fn XMsgStartIORequestEx(
-        App: DWORD,
-        Message: DWORD,
-        Overlapped: PXOVERLAPPED,
-        Buffer: PVOID,
-        BufferLength: DWORD,
-        Extended: PDWORD,
+    pub fn XamSessionCreateHandle(Handle: PHANDLE) -> ULONG;
+    pub fn XamSessionRefObjByHandle(Handle: HANDLE, Object: *mut PVOID) -> ULONG;
+    pub fn XamVoiceGetMicArrayStatus() -> ULONG;
+    pub fn XamVoiceSetAudioCaptureRoutine(
+        Routine: ::core::option::Option<
+            unsafe extern "C" fn(arg1: *mut core::ffi::c_uchar) -> core::ffi::c_long,
+        >,
+    ) -> PXAM_AUDIO_CAPTURE_ROUTINE;
+    pub fn XamVoiceGetDirectionalData(
+        VoiceObject: *mut XVOICE_OBJECT,
+        DirectionalData: PFLOAT,
+    ) -> ULONG;
+    pub fn XamBuildResourceLocator(
+        Module: HANDLE,
+        Section: PCWSTR,
+        Resource: PCWSTR,
+        Locator: PWSTR,
+        Capacity: ULONG,
     ) -> HRESULT;
-    /// Applies the configured inactivity timeout.
-    pub fn XamSetInactivityTimeFromConfig(Apply: DWORD) -> DWORD;
-    /** Writes the media type of the disc in the console drive to MediaType and its title id to
- TitleId. The 2.0.6717 dashboard reads media 1 as an Xbox 360 game and -1 as unknown.*/
-    pub fn XamLoaderGetMediaInfo(MediaType: PDWORD, TitleId: PDWORD);
-    /** Ends the running title and launches the executable at Path (NULL or a NUL-terminated path)
- with Flags. A NULL Path returns to the dashboard.
- Call it only from a thread of the title process: XAM then ends the title and the calling
- thread with it.*/
-    pub fn XamLoaderLaunchTitle(Path: PCSTR, Flags: DWORD) -> !;
-    /** Launches the executable at Path with Flags, as XamLoaderLaunchTitle does. The purpose of
- Second and Third (NUL-terminated strings or NULL) is not known; the 2.0.6717 dashboard
- passes NULL for all three strings to launch the disc.*/
-    pub fn XamLoaderLaunchTitleEx(
-        Path: PCSTR,
-        Second: PCSTR,
-        Third: PCSTR,
-        Flags: DWORD,
-    );
-    /** Sets the launch data the next title reads with XamLoaderGetLaunchData. Returns a Win32
- error code.*/
-    pub fn XamLoaderSetLaunchData(Data: PCVOID, Size: DWORD) -> DWORD;
-    /** Copies the launch data the previous title set to Buffer, at most Size bytes.
- Returns a Win32 error code; nonzero when no launch data is set.*/
-    pub fn XamLoaderGetLaunchData(Buffer: PVOID, Size: DWORD) -> DWORD;
-    /** Ends the running title.
- Call it only from a thread of the title process: XAM then ends the title and the calling
- thread with it.*/
-    pub fn XamLoaderTerminateTitle() -> !;
-    /// Returns the optical drive tray state.
-    pub fn XamLoaderGetDvdTrayState() -> DWORD;
-    /// Returns 1 when TitleId is a system title id.
-    pub fn XamIsSystemTitleId(TitleId: DWORD) -> BOOLEAN;
-    /// Returns the title id of the title that ran before the current one, or 0.
-    pub fn XamLoaderGetPriorTitleId() -> DWORD;
-    /// Returns nonzero when TitleId is an original Xbox title.
-    pub fn XamIsXbox1TitleId(TitleId: DWORD) -> BOOLEAN;
-    /** Gives the PNG of the default gamer picture: stores its address at Image and its length at
- Size. The 2.0.6717 dashboard does not read the result.*/
-    pub fn XamGetDefaultSystemImage(Image: *mut PCBYTE, Size: PDWORD) -> DWORD;
-    /** Writes the NUL-terminated path of the Windows Connect Now configuration file found on a
- storage device to Path, at most Capacity bytes. Returns ERROR_FILE_NOT_FOUND when no device
- holds one, or another Win32 error code.*/
-    pub fn XamGetWCNConfigFile(Path: PSTR, Capacity: DWORD) -> DWORD;
-    /// Mutes (nonzero) or unmutes the sounds of the system UI.
-    pub fn XamMuteSound(Mute: DWORD);
-    /** Sets the dashboard context XAM reports to the system UI. The 2.0.6717 dashboard passes 3
- when initial setup starts and 0 when it completes.*/
-    pub fn XamSetDashContext(Context: DWORD);
-    /// Returns the title id of the running title, 0 for none.
-    pub fn XamGetCurrentTitleId() -> DWORD;
-    /** Returns the Win32 result of the request of Overlapped, or ERROR_IO_INCOMPLETE while it runs
- and Wait is FALSE. Stores the result length at Length when not NULL.*/
-    pub fn XamGetOverlappedResult(
-        Overlapped: PXOVERLAPPED,
-        Length: PDWORD,
-        Wait: BOOL,
-    ) -> DWORD;
-    /** Unloads the XAM applications stacked above the dashboard. The 2.0.6717 dashboard passes 0
- for Flags; the result is not used.*/
-    pub fn XamAppUnloadStack(Flags: DWORD) -> DWORD;
-    /** Creates an enumeration handle served by XAM application App: XamEnumerate on it sends
- EnumerateMessage, closing it sends CloseMessage. The handle carries a private block of
- PrivateSize bytes for the application. The 2.0.6717 dashboard passes user -1 and Flags
- 0x20000001 for its media enumerations. Returns a Win32 error code.*/
-    pub fn XamCreateEnumeratorHandle(
-        UserIndex: DWORD,
-        App: DWORD,
-        EnumerateMessage: DWORD,
-        CloseMessage: DWORD,
-        PrivateSize: DWORD,
-        Count: DWORD,
-        Flags: DWORD,
-        Handle: PHANDLE,
-    ) -> DWORD;
-    /** Stores the object of the private block of an enumeration Handle at Object, with a reference
- the caller releases with ObDereferenceObject. The 2.0.6717 dashboard zeroes PrivateSize bytes
- from the object's +0x18, passes that address in its start request and does not read the
- result, so none is declared.*/
-    pub fn XamGetPrivateEnumStructureFromHandle(Handle: HANDLE, Object: *mut PVOID);
-    /** Reads the next records of an enumeration into Buffer. Stores the record count at Items when
- not NULL. Returns a Win32 error code: ERROR_NO_MORE_FILES after the last record, or
- ERROR_IO_PENDING with an Overlapped, which then holds the count in its length.*/
-    pub fn XamEnumerate(
-        Handle: HANDLE,
-        Flags: DWORD,
-        Buffer: PVOID,
-        Size: DWORD,
-        Items: PDWORD,
-        Overlapped: PXOVERLAPPED,
-    ) -> DWORD;
-    /** Unloads the system application App. The 2.0.6717 dashboard passes app 0xF6 with Unknown 1
- before a format, before it deletes the package named IptvClient, and in the IPTV client
- download (0x9228B9A0); the meaning of Unknown is not known and the result is not read.*/
-    pub fn XamUnloadSysApp(App: DWORD, Unknown: DWORD) -> DWORD;
-    /// Returns the system software version.
-    pub fn XamGetSystemVersion() -> DWORD;
-    /** Writes the cached name of TitleId as NUL-terminated UTF-16 to Buffer, at most *Length units.
- Returns a Win32 error code.*/
-    pub fn XamGetCachedTitleName(TitleId: DWORD, Buffer: PWSTR, Length: PDWORD) -> DWORD;
-    /** Clears XAM's content and title caches. The 2.0.6717 dashboard passes zero during storage
- maintenance and ignores the result.*/
-    pub fn XamCacheReset(Flags: DWORD) -> DWORD;
-    /// Returns nonzero when the running system UI was opened by a title.
-    pub fn XamIsSysUiInvokedByTitle() -> DWORD;
-    /// Returns nonzero while a system UI is shown.
-    pub fn XamIsUIActive() -> BOOLEAN;
     /** Writes the locator of the system resource Name to Locator, at most Capacity UTF-16 units:
  `section://<xam.xex module handle>,shrdres#<name>`, or a `memory://` locator for eight legacy
  names. In system software 2.0.21256.0 it asserts (`twi 31`) unless the running title is one
@@ -9154,12 +14694,71 @@ unsafe extern "C" {
         Locator: PWSTR,
         Capacity: DWORD,
     ) -> HRESULT;
+    pub fn XamBuildGamercardResourceLocator(
+        Resource: PCWSTR,
+        Locator: PWSTR,
+        Capacity: ULONG,
+    ) -> HRESULT;
+    pub fn XamBuildDynamicResourceLocator(
+        Selector: LONG,
+        Module: HANDLE,
+        Section: PCWSTR,
+        Resource: PCWSTR,
+        Locator: PWSTR,
+        Capacity: ULONG,
+    ) -> HRESULT;
+    pub fn XamBuildXamResourceLocator(
+        Resource: PCWSTR,
+        Locator: PWSTR,
+        Capacity: ULONG,
+    ) -> HRESULT;
+    pub fn XamShowNuiGuideUI(dwTrackingID: ULONG, dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowEditProfileUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowTermsOfUseUI(dwUserIndex: ULONG, fUnknown: BOOL) -> ULONG;
+    pub fn XamShowJoinPartyUI(
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+        dwUnknown2C: ULONG,
+    ) -> ULONG;
+    pub fn XamShowWordRegisterUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamOverrideHudOpenType(OpenType: core::ffi::c_uint) -> HRESULT;
+    pub fn XamShowAchievementsUIEx(
+        dwUserIndex: ULONG,
+        dwTitleId: ULONG,
+        xuidPlayer: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamUserGetUserTenure(
+        UserIndex: ULONG,
+        TenureLevel: PULONG,
+        TenureMonths: PULONG,
+        TenureMilestone: PULONG,
+    ) -> LONG;
+    pub fn XamUserGetSubscriptionType(
+        UserIndex: ULONG,
+        SubscriptionType: PUCHAR,
+        SubscriptionFlags: PULONG,
+    ) -> LONG;
+    pub fn XamShowGameVoiceChannelUI(fRequired: BOOL) -> ULONG;
+    pub fn XamShowAvatarAwardsUI(dwUserIndex: ULONG, dwTitleId: ULONG) -> ULONG;
+    pub fn XamShowAvatarAwardGamesUI(dwUserIndex: ULONG, xuidPlayer: ULONGLONG) -> ULONG;
+    pub fn XamShowVideoRichPresenceUI(
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+        dwUnknown10: ULONG,
+        pfSharingAllowed: *mut BOOL,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamHudGetUserIndex() -> ULONG;
     /// Returns the audio flags (XConfig user setting 0xB).
     pub fn XGetAudioFlags() -> DWORD;
     /// Returns the AV pack value.
     pub fn XGetAVPack() -> DWORD;
     /// Returns the game region of the console (XConfig).
     pub fn XGetGameRegion() -> DWORD;
+    pub fn XGetLanguage() -> ULONG;
+    pub fn XapipGetLocale(Capacity: ULONG, Locale: PCHAR) -> LONG;
+    pub fn XGetVideoFlags() -> ULONG;
+    pub fn XGetVideoStandard() -> ULONG;
     /// Stores the current video mode.
     pub fn XGetVideoMode(VideoMode: PXVIDEO_MODE);
     /// Returns the console language.
@@ -9170,10 +14769,34 @@ unsafe extern "C" {
     pub fn XAutomationpUnbindController(UserIndex: DWORD) -> DWORD;
     /// Sends a Guide button press from the automation controller of a user slot.
     pub fn XAutomationpInputXenonButton(UserIndex: DWORD) -> DWORD;
+    pub fn XamEnableOverdraw(Enable: BOOL) -> BOOL;
+    pub static mut __imp_g_XuiAutomation: *mut CXuiAutomation;
+    pub fn XamVoiceGetMicArrayAudio(
+        Audio: *mut _XAM_MIC_ARRAY_AUDIO,
+        Unknown2: ULONG,
+    ) -> LONG;
+    pub fn XamInputControl(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Request: *mut _XINPUT_CONTROL_REQUEST,
+    ) -> ULONG;
+    pub fn XamIsMessageBoxActive() -> BOOL;
+    pub fn XamIsBackgroundSceneInTransition() -> BOOL;
+    pub fn GamerCardStartup(CacheSize: ULONG) -> HRESULT;
+    pub fn GamerCardCleanup();
+    pub fn GamerCardRegisterControls() -> HRESULT;
+    pub fn GamerCardUnregisterControls() -> HRESULT;
     /// Allocates from a heap. Returns the address or NULL.
     pub fn RtlAllocateHeap(HeapHandle: HANDLE, Flags: DWORD, Size: SIZE_T) -> PVOID;
     /// Frees a heap block.
     pub fn RtlFreeHeap(HeapHandle: HANDLE, Flags: DWORD, BaseAddress: PVOID) -> BOOL;
+    pub fn XamAppReportError(
+        Unknown0: UINT,
+        Unknown1: *const CHAR,
+        Unknown2: *const CHAR,
+    );
+    pub fn XamIsNuiUIActive() -> BOOL;
+    pub fn XamVerifyPasscode(fUnknown1: BOOL, pfPasscodeValid: PBOOL) -> BOOL;
     /// Returns the ID of the current thread.
     pub fn GetCurrentThreadId() -> DWORD;
     /// Waits on a handle for Milliseconds, or without limit for INFINITE.
@@ -9206,6 +14829,11 @@ unsafe extern "C" {
         FlagsAndAttributes: DWORD,
         TemplateFile: HANDLE,
     ) -> HANDLE;
+    pub fn XamLoaderGetCurrentTitleD3DVersion() -> ULONG;
+    pub fn XamFamilyAddParentalExemptionToList(TitleId: ULONG) -> HRESULT;
+    pub fn XamFamilyIsParentalValidationRequired(
+        XexHeader: *mut _IMAGE_XEX_HEADER,
+    ) -> BOOL;
     /// Duplicates a handle.
     pub fn DuplicateHandle(
         SourceProcessHandle: HANDLE,
@@ -9216,6 +14844,518 @@ unsafe extern "C" {
         InheritHandle: BOOL,
         Options: DWORD,
     ) -> BOOL;
+    pub fn XamHudSetUserIndex(UserIndex: ULONG);
+    pub fn XamShowNuiTroubleshooterUI(
+        dwUserIndex: ULONG,
+        dwTrackingID: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamShowPasscodeVerifyUIEx(
+        dwUserIndex: ULONG,
+        pResult: *mut _MESSAGEBOX_RESULT,
+        dwFlags: ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowNuiAchievementsUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwTitleId: ULONG,
+    ) -> ULONG;
+    pub fn XamShowNuiCommunitySessionsUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+    ) -> ULONG;
+    pub fn XamShowNuiDirtyDiscErrorUI(dwTrackingID: ULONG) -> ULONG;
+    pub fn XamShowNuiFriendsUI(dwTrackingID: ULONG, dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowNuiGameInviteUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        pXuidRecipients: *const ULONGLONG,
+        cRecipients: ULONG,
+        wszText: PCWSTR,
+    ) -> ULONG;
+    pub fn XamShowNuiGamerCardUIForXUID(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowNuiMarketplaceDownloadItemsUI() -> ULONG;
+    pub fn XamShowNuiMarketplaceUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwEntryPoint: ULONG,
+        qwOfferID: ULONGLONG,
+        dwOfferType: ULONG,
+        dwContentCategories: ULONG,
+        dwUnknown40: ULONG,
+    ) -> ULONG;
+    pub fn XamShowNuiMessageBoxUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        pszTitle: PCWSTR,
+        pszText: PCWSTR,
+        cButtons: ULONG,
+        rgButtons: *const PCWSTR,
+        dwFocusButton: ULONG,
+        dwFlags: ULONG,
+        pResult: *mut _MESSAGEBOX_RESULT,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowNuiPartyUI(dwTrackingID: ULONG, dwUserIndex: ULONG) -> ULONG;
+    pub fn XamShowNuiFriendRequestUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowNuiSigninUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamShowNuiControllerRequiredUI(dwTrackingID: ULONG) -> ULONG;
+    pub fn XamShowNuiGamesUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamShowNuiHardwareRequiredUI(dwReserved: ULONG) -> ULONG;
+    pub fn XamCacheStoreFileByString(
+        FileType: core::ffi::c_uint,
+        Name: *const CHAR,
+        Version: ULONGLONG,
+        Buffer: PVOID,
+        Length: ULONG,
+    ) -> ULONG;
+    pub fn XamCacheFetchFileByString(
+        FileType: core::ffi::c_uint,
+        Name: *const CHAR,
+        Version: *mut ULONGLONG,
+        Buffer: PVOID,
+        Length: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamCacheDeleteFileByString(
+        FileType: core::ffi::c_uint,
+        Name: *const CHAR,
+    ) -> ULONG;
+    pub fn XamGetCachedTitleNameEx(
+        TitleId: ULONG,
+        Name: *mut WCHAR,
+        Count: *mut ULONG,
+        Flags: ULONG,
+    ) -> ULONG;
+    pub fn XamXlfsInitializeUploadQueue(
+        Params: *const XAM_XLFS_INIT_UPLOAD_QUEUE_PARAMS,
+        XlfsUploadQueue: PHANDLE,
+    ) -> LONG;
+    pub fn XamXlfsUninitializeUploadQueue(
+        XlfsUploadQueue: HANDLE,
+        Params: *const XAM_XLFS_UNINIT_UPLOAD_QUEUE_PARAMS,
+    ) -> LONG;
+    pub fn XamXlfsMountUploadQueueInstance(
+        XlfsUploadQueue: HANDLE,
+        Params: *const _XAM_XLFS_MOUNT_UPLOAD_INSTANCE_PARAMS,
+        pszXlfsUploadInstanceDrive: *mut CHAR,
+        pcchXlfsUploadInstanceDrive: PULONG,
+    ) -> LONG;
+    pub fn XamXlfsUnmountUploadQueueInstance(
+        XlfsUploadQueue: HANDLE,
+        pszXlfsUploadInstanceDrive: PCSTR,
+        Params: *const XAM_XLFS_UNMOUNT_UPLOAD_INSTANCE_PARAMS,
+    ) -> LONG;
+    pub fn XamVoiceRecordUserPrivileges(UserIndex: ULONG);
+    pub fn XamXlfsNotifyContentDeletion();
+    pub fn XamVoiceSetMicArrayIdleUsers(IdleUsers: ULONG, Rebind: BOOL) -> LONG;
+    pub fn XamVoiceMuteMicArray(Mute: BOOL, Unknown2: BOOL) -> LONG;
+    pub fn XamVoiceGetMicArrayUnderrunStatus(
+        UnderrunStatus: PULONG,
+        MostRecentTick: PULONG,
+    ) -> LONG;
+    pub fn XamVoiceGetMicArrayAudioEx(
+        Audio: *mut _XAM_MIC_ARRAY_AUDIO,
+        Unknown2: ULONG,
+    ) -> LONG;
+    pub fn XamShowLeaveFamilyUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamUserGetDeviceId(UserIndex: ULONG, DeviceId: PULONG) -> LONG;
+    pub fn XamUpdateEtxLogUpdateTaskStart(
+        Task: ULONG,
+        Name: *const CHAR,
+        Detail: *const CHAR,
+        Unknown3: ULONG,
+        Unknown4: ULONG,
+        Unknown5: ULONGLONG,
+    );
+    pub fn XamUpdateEtxLogUpdateTaskSuccess(
+        Status: *mut _UPDATE_STATUS_CODE,
+        Name: *const CHAR,
+        Detail: *const CHAR,
+        Unknown3: ULONGLONG,
+    );
+    pub fn XamUpdateEtxLogUpdateTaskFailure(
+        Status: *mut _UPDATE_STATUS_CODE,
+        Name: *const CHAR,
+        Detail: *const CHAR,
+        Unknown3: ULONGLONG,
+    );
+    pub fn XamEtxFlushLogs(Flush: BOOL);
+    pub fn XamVoiceIsActiveProcess() -> ULONG;
+    pub fn XamUpdateGetChainMarker() -> ULONGLONG;
+    pub fn XGetVideoCapabilities() -> ULONG;
+    pub fn XMsgProcessRequest(
+        App: HANDLE,
+        Message: ULONG,
+        Payload: PVOID,
+        PayloadBytes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XGetDisplaySize() -> USHORT;
+    pub fn XamInputNonControllerGetRaw(
+        Changed: PBOOL,
+        Length: PULONG,
+        Report: PUCHAR,
+    ) -> ULONG;
+    pub fn XamInputNonControllerSetRaw(Length: ULONG, Report: PUCHAR) -> ULONG;
+    pub fn XamVoiceSetMicArrayBeamAngle(Angle: f32) -> LONG;
+    pub fn XamUserGetAge(
+        UserIndex: ULONG,
+        Age: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamUserGetAgeGroup(
+        UserIndex: ULONG,
+        AgeGroup: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamVoiceGetMicArrayFilenameDesc() -> PCWSTR;
+    pub fn XamLoaderGetState() -> LONG;
+    pub fn XamTaskQueryProperty(Handle: HANDLE, Property: ULONG) -> ULONG;
+    pub fn XamGetLocale() -> ULONG;
+    pub fn XamQueryTimeZoneInformation(
+        TimeZoneInformation: *mut _TIME_ZONE_INFORMATION,
+        UseDaylightTime: PBOOL,
+    ) -> ULONG;
+    pub fn XamSetTimeZoneInformation(
+        TimeZoneInformation: *const _TIME_ZONE_INFORMATION,
+    ) -> ULONG;
+    pub fn XamLaunchURI(
+        UserIndex: ULONG,
+        Uri: *const CHAR,
+        Flags: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamShowNuiMessagesUI(dwTrackingID: ULONG, dwUserIndex: ULONG) -> ULONG;
+    pub fn XamNavigateBack(UserIndex: ULONG, Overlapped: *mut _XOVERLAPPED) -> LONG;
+    pub fn XamPushBackURI(Uri: *const CHAR) -> LONG;
+    pub fn XamUserOverrideDeviceBindings(
+        DeviceBindings: *mut _XAM_USER_DEVICE_BINDING,
+        Count: ULONG,
+    );
+    pub fn XamUserOverrideBindingCallbacks(
+        BindingCallbacks: *mut ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut _XAM_USER_DEVICE_BINDING,
+                arg2: core::ffi::c_ulong,
+            ),
+        >,
+        Count: ULONG,
+    );
+    pub fn XamUserOverrideUserInfo(UserInfo: *mut USERINFO, Count: ULONG);
+    pub fn XamUserContentRestrictionGetFlags(UserIndex: ULONG, Flags: PULONG) -> ULONG;
+    pub fn XamUserContentRestrictionGetRating(
+        UserIndex: ULONG,
+        RatingSystem: ULONG,
+        Rating: PULONG,
+        Descriptor: PULONG,
+    ) -> ULONG;
+    pub fn XamUserContentRestrictionCheckAccess(
+        UserIndex: ULONG,
+        AccessType: ULONG,
+        RatingSystem: ULONG,
+        RatingRegion: ULONG,
+        Rating: ULONG,
+        Granted: PBOOL,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowFitnessBodyProfileUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamFitnessAddBodyProfileRecord(
+        UserIndex: ULONG,
+        Record: PVOID,
+        RecordSize: USHORT,
+    ) -> LONG;
+    pub fn XamFamilyGetMembers(
+        UserIndex: ULONG,
+        BufferBytes: ULONG,
+        Buffer: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XampXAuthStartup(Settings: *const _XAMP_XAUTH_SETTINGS) -> HRESULT;
+    pub fn XampXAuthShutdown(References: *mut LONG);
+    pub fn XamGetToken(
+        UserIndex: ULONG,
+        AppliesTo: *const CHAR,
+        AppliesToLength: ULONG,
+        Token: *mut PVOID,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamFreeToken(Token: PVOID);
+    pub fn XamGetAppliesTo(
+        Urn: *const CHAR,
+        UrnLength: ULONG,
+        AppliesTo: *mut *mut _XAM_APPLIES_TO,
+    ) -> ULONG;
+    pub fn XampKioskGetInfo(Info: *mut _XAM_KIOSK_INFO) -> HRESULT;
+    pub fn XamFitnessGetCurrentBodyProfileRecord(
+        UserIndex: ULONG,
+        Buffer: PVOID,
+        Count: USHORT,
+    ) -> LONG;
+    pub fn XamFitnessGetAllBodyProfileRecords(
+        UserIndex: ULONG,
+        First: USHORT,
+        Buffer: PVOID,
+        Unknown0C: PVOID,
+        Count: USHORT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamFitnessGetAllTitleSummaries(
+        UserIndex: ULONG,
+        Unknown0C: USHORT,
+        BufferSize: *mut ULONG,
+        Summaries: *mut _XAM_FITNESS_TITLE_SUMMARY,
+        Count: USHORT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamFitnessGetOverallSummary(
+        UserIndex: ULONG,
+        Buffer: PVOID,
+        Count: USHORT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamFitnessAddFitnessEvent(
+        UserIndex: ULONG,
+        Event: PVOID,
+        EventSize: USHORT,
+    ) -> LONG;
+    pub fn XamLrcGetInput(Keystroke: *mut _XINPUT_KEYSTROKE) -> ULONG;
+    pub fn XamLrcGetInputWithSeek(
+        Keystroke: *mut _XINPUT_KEYSTROKE,
+        SeekPosition: *mut ULONGLONG,
+    ) -> ULONG;
+    pub fn XamLrcSetMediaState(State: *mut _XAM_LRC_MEDIA_STATE) -> ULONG;
+    pub fn XamFitnessCreateFitnessEventEnumerator(
+        UserIndex: ULONG,
+        Query: *const _XAM_FITNESS_EVENT_QUERY,
+    ) -> ULONG;
+    pub fn XamFitnessInitialize(Parameters: PVOID) -> LONG;
+    pub fn XamRequestToken(
+        Flags: ULONG,
+        UserIndex: ULONG,
+        AppliesTo: *const CHAR,
+        AppliesToLength: ULONG,
+        Token: *mut PVOID,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamResolveURI(
+        UserIndex: ULONG,
+        Uri: *const CHAR,
+        Buffer: *mut CHAR,
+        BufferBytes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamContentGetOnlineCreator(
+        ContentData: *const _XCONTENT_DATA_INTERNAL,
+        pxuidOnlineCreator: *mut ULONGLONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowBrandedKeyboardUI(
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+        phBrandingPanel: *mut ULONG_PTR,
+        wseDefaultText: PCWSTR,
+        wszTitleText: PCWSTR,
+        wszDescriptionText: PCWSTR,
+        pResultText: PWSTR,
+        cchResultText: ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadNetworkStorageEnable(Enable: BOOL) -> ULONG;
+    pub fn XamBackgroundDownloadNetworkStorageIsEnabled() -> BOOL;
+    pub fn XamShowNuiJoinSessionInProgressUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+    ) -> ULONG;
+    pub fn XamBase64Decode(
+        Input: *const CHAR,
+        InputLength: INT,
+        Output: *mut BYTE,
+        OutputBytes: INT,
+        OutputLength: *mut ULONG,
+    ) -> LONG;
+    pub fn XamCertDecode(
+        Data: PBYTE,
+        DataBytes: ULONG,
+        Certificate: *mut _X509_CERTIFICATE,
+    ) -> HRESULT;
+    pub fn XamCertDecodeRsaPublicKey(
+        Certificate: *mut _X509_CERTIFICATE,
+        RsaKey: PVOID,
+        RsaKeyBytes: ULONG,
+    ) -> HRESULT;
+    pub fn XamCertValidateStruct(
+        Certificate: *mut _X509_CERTIFICATE,
+        Data: PBYTE,
+        DataBytes: ULONG,
+    ) -> HRESULT;
+    pub fn XamFitnessConvertByteMetToFloatMet(
+        ByteMet: BYTE,
+        FloatMet: *mut FLOAT,
+    ) -> LONG;
+    pub fn XamFitnessMsgTimeToSystemTime(
+        MsgTime: *const ULONG,
+        SystemTime: *mut SYSTEMTIME,
+    ) -> LONG;
+    pub fn XamFitnessSystemTimeToMsgTime(
+        SystemTime: *const SYSTEMTIME,
+        MsgTime: *mut ULONG,
+    ) -> LONG;
+    pub fn XamShowFitnessWarnAboutPrivacyUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamShowFitnessWarnAboutTimeUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamFitnessUnInitialize() -> LONG;
+    pub fn XamBackgroundDownloadNetworkStorageOnContentChange();
+    pub fn XamFitnessConvertFloatMetToByteMet(
+        FloatMet: FLOAT,
+        ByteMet: *mut BYTE,
+    ) -> LONG;
+    pub fn XamGetGamerTileKeyFromGamertag(
+        Gamertag: PCWSTR,
+        TitleId: ULONG,
+        Key: PWSTR,
+        KeyBytes: ULONG,
+    ) -> HRESULT;
+    pub fn XamBackgroundDownloadNetworkStorageRegisterChangeCallback(
+        Callback: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_uint,
+                arg2: *const _XCONTENT_DATA_INTERNAL,
+            ),
+        >,
+    );
+    pub fn XamBackgroundDownloadNetworkStorageIsRunning() -> BOOL;
+    pub fn XamCertGetSerialNumber(
+        Certificate: *mut _X509_CERTIFICATE,
+        SerialNumber: PBYTE,
+        SerialNumberBytes: PULONG,
+    ) -> HRESULT;
+    pub fn XamShowOptionsUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XampXAuthGetTitleBuffer() -> PVOID;
+    pub fn XamTaskReschedulePeriodicWork(
+        Period: ULONG,
+        Context: *mut _XAMTASKPERIODICCONTEXT,
+    ) -> LONG;
+    pub fn XamUserGetOnlineXUIDFromOfflineXUID(
+        XuidOffline: ULONGLONG,
+        XuidOnline: *mut ULONGLONG,
+    ) -> LONG;
+    pub fn XamIsUserUsingMetricSystem(UserIndex: ULONG) -> BOOL;
+    pub fn XamShowNuiVideoRichPresenceUI(
+        dwUserIndex: ULONG,
+        dwTrackingID: ULONG,
+        dwFlags: ULONG,
+        dwUnknown10: ULONG,
+        pfSharingAllowed: *mut BOOL,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAppAllocateInterappWorkspaceEx(
+        Size: ULONG,
+        Attributes: ULONG,
+        Workspace: *mut PVOID,
+    ) -> LONG;
+    pub fn XamNetworkStatusGetInformation(
+        Information: *mut _XAM_NETWORK_STATUS_INFORMATION,
+    );
+    pub fn XamUserReadUserPreference(
+        UserIndex: ULONG,
+        Preference: ULONG,
+        Value: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamUserWriteUserPreference(
+        UserIndex: ULONG,
+        Preference: ULONG,
+        Value: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowFitnessClearUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        dwFlags: ULONG,
+    ) -> ULONG;
+    pub fn XamFitnessClearAll(
+        UserIndex: ULONG,
+        Buffer: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamFitnessGetPrivacySettings(
+        UserIndex: ULONG,
+        Privacy: *mut core::ffi::c_uint,
+    ) -> LONG;
+    pub fn XamWaitForNSAL(Overlapped: *mut XOVERLAPPED) -> ULONG;
+    pub fn XamMarkInternalAccountTrustedOnConsole(
+        LogonXuid: ULONGLONG,
+        Xuid: ULONGLONG,
+        MemberName: PCWSTR,
+        Password: PCWSTR,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadNetworkStorageGetProgress(
+        Completed: *mut ULONGLONG,
+        Total: *mut ULONGLONG,
+        Name: *mut WCHAR,
+    ) -> LONG;
+    pub fn XamCopyFile(
+        ExistingFileName: PCSTR,
+        NewFileName: PCSTR,
+        FailIfExists: BOOL,
+    ) -> BOOL;
+    pub fn XamMoveFile(ExistingFileName: PCSTR, NewFileName: PCSTR) -> BOOL;
+    pub fn XamDeleteFile(FileName: PCSTR) -> LONG;
+    pub fn XamUserOverrideGlobalState(GlobalState: *mut IXamUserGlobalStateAdapter);
+    pub fn XamGetAdaptersCollection() -> *mut IXamAdaptersCollection;
+    pub fn XamInputSendXenonButtonPress(UserIndex: ULONG);
+    pub fn XamGetOnlineCountryFromLocale(Locale: UCHAR) -> UCHAR;
+    pub fn XamGetConsoleFriendlyName(FriendlyName: PWSTR);
+    pub fn XamSetConsoleFriendlyName(FriendlyName: PCWSTR) -> LONG;
+    pub fn XamGetCountry() -> ULONG;
+    pub fn XamPackageManagerGetFilePathW(
+        Name: PCWSTR,
+        Path: PWSTR,
+        PathLength: ULONG,
+    ) -> LONG;
+    pub fn XamGetCurrentDemand(
+        TitleId: *mut ULONG,
+        Type: *mut core::ffi::c_uint,
+    ) -> BOOL;
+    pub fn XamCompleteDemand(Success: BOOL, Overlapped: *mut _XOVERLAPPED) -> BOOL;
+    pub fn XamDemand(TitleId: ULONG, Type: core::ffi::c_uint, Wait: BOOL) -> BOOL;
+    pub fn XamFormatSystemDateString(
+        SystemTime: *const SYSTEMTIME,
+        Buffer: PWSTR,
+        Capacity: ULONG,
+    ) -> LONG;
+    pub fn XamIsCurrentTitleIptv() -> BOOL;
+    pub fn XamIsIptvEnabled() -> LONG;
+    pub fn XamIsDvrRecording(Recording: *mut BOOL) -> LONG;
     /// Removes the IPTV service registration.
     pub fn XamIptvUninstall() -> HRESULT;
     /** Stores the DVR storage in megabytes: the space given to recordings, the space they use, and
@@ -9226,8 +15366,960 @@ unsafe extern "C" {
     pub fn XamSetDvrStorage(Allocated: DWORD, Overlapped: PXOVERLAPPED) -> HRESULT;
     /// Stores a pointer to the NUL-terminated UTF-16 name of the IPTV service at Name.
     pub fn XamIptvGetServiceName(Name: *mut PCWSTR) -> HRESULT;
+    pub fn XamNuiHudGetEngagedEnrollmentIndex() -> ULONG;
+    pub fn XamProfileSetCachedWindowsLiveEmail(
+        UserIndex: ULONG,
+        Email: PCSTR,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamProfileGetCachedWindowsLiveEmail(
+        Xuid: ULONGLONG,
+        Email: PCHAR,
+        EmailLength: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamUserResetSubscriptionType(UserIndex: ULONG) -> LONG;
+    pub fn XamLrcSetTitlePort(Port: USHORT, Enable: BOOL) -> ULONG;
+    pub fn XamLrcVerifyClientId(ClientId: ULONG, Result: PULONG) -> ULONG;
+    pub fn XamLrcEncryptDecryptTitleMessage(
+        Encrypt: BOOL,
+        ClientId: ULONG,
+        Message: *mut BYTE,
+        MessageLength: PULONG,
+    ) -> ULONG;
+    pub fn XamFitnessGetSyncStatus(
+        UserIndex: ULONG,
+        Size: ULONG,
+        Unknown08: BOOL,
+        Buffer: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamFitnessInitializeForOneUser(UserIndex: ULONG, Buffer: PVOID) -> LONG;
+    pub fn XamFitnessGetSuggestedPrivacySettings(
+        UserIndex: ULONG,
+        Privacy: *mut core::ffi::c_uint,
+    ) -> LONG;
+    pub fn XampFitnessLetFireAndForgetsCatchUpInternal() -> LONG;
+    pub fn XamInputGetFailedConnectionOrBind(Mask: PULONG) -> ULONG;
+    pub fn XamIsOnPrivateNetwork() -> BOOL;
+    pub fn XamInputSetMinMaxAuthDelay(MinimumDelay: ULONG, MaximumDelay: ULONG);
+    pub fn XamInputNonControllerGetRawEx(
+        DeviceType: ULONG,
+        Report: PUCHAR,
+        Length: PULONG,
+        Changed: PBOOL,
+    ) -> ULONG;
+    pub fn XamInputNonControllerSetRawEx(
+        DeviceType: ULONG,
+        Report: PUCHAR,
+        Length: ULONG,
+    ) -> ULONG;
+    pub fn XamGetClosedCaptioningState() -> BYTE;
+    pub fn XamGetClosedCaptioningSettings(Settings: PULONG) -> ULONG;
+    pub fn XamSetClosedCaptioningState(State: BYTE);
+    pub fn XamLoaderGetLogonTitle(LogonTitle: *mut _XNET_LOGON_TITLE);
+    pub fn XamShowAndWaitForMessageBoxEx(
+        UserIndex: ULONG,
+        Title: PCWSTR,
+        Text: PCWSTR,
+        Flags: ULONG,
+        Buttons: *const PCWSTR,
+        ButtonCount: ULONG,
+        FocusButton: ULONG,
+        Result: *mut MESSAGEBOX_RESULT,
+    ) -> ULONG;
+    pub fn XamGetCurrencyFormat(
+        pGetCurrencyFormatParams: *mut _XAM_GET_CURRENCY_FORMAT_PARAMS,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamFormatCurrency(
+        pCurrencyFormatParams: *mut _XAM_FORMAT_CURRENCY_PARAMS,
+    ) -> LONG;
+    pub fn XamGetXSTSTokenExpiryPeriodMS() -> ULONG;
+    pub fn XamGetUserBalance(
+        Params: *mut _XAM_USER_BALANCE_PARAMS,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamIsGuideDisabled() -> BOOL;
+    pub fn XampCallXAccountTransitionStoredValuePointsToCurrency(
+        Xuid: ULONGLONG,
+        Unknown2: BOOL,
+        Request: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamShowCsvTransitionUI(
+        dwTrackingID: ULONG,
+        dwUserIndex: ULONG,
+        fUnknown8: BOOL,
+        dwUnknownC: ULONG,
+    ) -> HRESULT;
+    pub fn XamAskUserForCSVDrainagePermission(
+        UserIndex: ULONG,
+        Value: LONG,
+        FractionDigits: USHORT,
+        Unknown4: PCWSTR,
+        Allowed: *mut BOOL,
+    ) -> HRESULT;
+    pub fn XamIsCSVDrainageSupported(Supported: *mut BOOL) -> LONG;
+    pub fn XamOrdinal_1350(Timeouts: *const ULONG, TimeoutsSize: SHORT) -> HRESULT;
+    pub fn XamOrdinal_1351(Timeouts: *mut ULONG, TimeoutsSize: SHORT) -> HRESULT;
+    pub fn XamOrdinal_1352(Timeouts: *const ULONG, TimeoutsSize: SHORT) -> HRESULT;
+    pub fn XamOrdinal_1353(Timeouts: *mut ULONG, TimeoutsSize: SHORT) -> HRESULT;
+    pub fn XamOrdinal_1355(UserIndex: ULONG) -> BOOL;
+    pub fn XamGetServiceEndpoint(
+        ServiceName: *const CHAR,
+        Endpoint: *mut CHAR,
+        EndpointBytes: DWORD,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> DWORD;
+    pub fn XamLrcKeyboardGetInput(
+        KeyboardId: BYTE,
+        Change: *mut _XAM_LRC_TEXT_CHANGED_PARAMS,
+    ) -> ULONG;
+    pub fn XamLrcKeyboardGetRequiredBufferSize(Flags: ULONG) -> ULONG;
+    pub fn XamLrcKeyboardRegister(
+        UserIndex: ULONG,
+        Buffer: *mut BYTE,
+        Text: *mut WCHAR,
+        TextLength: ULONG,
+        TextCapacity: ULONG,
+        Prompt: *mut WCHAR,
+        PromptLength: ULONG,
+        Flags: ULONG,
+        KeyboardId: ULONG,
+    ) -> BYTE;
+    pub fn XamLrcKeyboardUnregister(UserIndex: BYTE);
+    pub fn XamLrcKeyboardUpdateText(
+        KeyboardId: BYTE,
+        Change: *mut _XAM_LRC_TEXT_CHANGED_PARAMS,
+        Text: *const WCHAR,
+    );
+    pub fn XamValidateCountry(Country: UCHAR) -> UCHAR;
+    pub fn XamGetOnlineCountryString(
+        OnlineCountry: UCHAR,
+        Capacity: ULONG,
+        Buffer: PWSTR,
+    ) -> LONG;
+    pub fn XamGetCountryString(Country: UCHAR, Capacity: ULONG, Buffer: PWSTR) -> LONG;
+    pub fn XamGetLanguageString(Language: UCHAR, Capacity: ULONG, Buffer: PWSTR) -> LONG;
+    pub fn XamGetLanguageLocaleString(
+        Language: UCHAR,
+        Locale: UCHAR,
+        Capacity: ULONG,
+        Buffer: PWSTR,
+    ) -> LONG;
+    pub fn XamGetOnlineLanguageAndCountryString(
+        OnlineLanguage: UCHAR,
+        OnlineCountry: UCHAR,
+        Capacity: ULONG,
+        Buffer: PWSTR,
+    ) -> LONG;
+    pub fn XamGetLanguageLocaleFallbackString(Language: UCHAR) -> PCWSTR;
+    pub fn XamGetOnlineLanguageAndCountry(
+        Xuid: ULONGLONG,
+        Language: *mut UCHAR,
+        Country: *mut UCHAR,
+    );
+    pub fn XamGetLanguageTypeface(
+        Language: ULONG,
+        Capacity: ULONG,
+        Buffer: PWSTR,
+    ) -> LONG;
+    pub fn XamGetLanguageTypefacePatch(Language: ULONG) -> PCWSTR;
+    pub fn XamGetLocaleString(Locale: UCHAR, Capacity: ULONG, Buffer: PWSTR) -> LONG;
+    pub fn XamGetLocaleFromOnlineCountry(OnlineCountry: UCHAR) -> UCHAR;
+    pub fn XamOfflineTimerGetContractData(Data: *mut _ContractManagerData) -> LONG;
+    pub fn XamOfflineTimerGetData(Data: *mut _XCONFIG_CONSOLECONTRACTDATA);
+    pub fn XamPlayToRegister() -> HRESULT;
+    pub fn XamPlayToReportPlaybackState(
+        State: *mut _XAM_PLAYTO_PLAYBACK_STATE,
+    ) -> HRESULT;
+    pub fn XamPlayToUnregister() -> HRESULT;
+    pub fn XamShowTFAUI(
+        dwUserIndex: ULONG,
+        dwUnknown4: ULONG,
+        pwszText: PCWSTR,
+        pwszCode: *const WCHAR,
+        szOTCReceipt: PCSTR,
+        cchOTCReceipt: ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamGetOnlineCountryFeatures(OnlineCountry: UCHAR) -> ULONG;
+    pub fn XamLogLocalizationEtx(Event: LONG, Text: *const WCHAR) -> LONG;
+    pub fn XampXAuthIsLocalSocketAllowed() -> BOOL;
+    pub fn XamPlayToGetRequest(
+        Request: *mut _XAM_PLAYTO_REQUEST,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamPlayToCancelGetRequest(Request: *mut _XAM_PLAYTO_REQUEST) -> HRESULT;
+    pub fn XamPlayToCompleteRequest(RequestHandle: HANDLE, Result: HRESULT) -> HRESULT;
+    pub fn XamFitnessGetTitleSummaries(
+        UserIndex: ULONG,
+        Unknown08: BOOL,
+        Unknown0C: BOOL,
+        BufferSize: *mut ULONG,
+        Summaries: *mut _XAM_FITNESS_TITLE_SUMMARY,
+        Count: USHORT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamFitnessGetTitleSummary(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        Summary: *mut _XAM_FITNESS_TITLE_SUMMARY,
+        Count: USHORT,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamFitnessContainsFitnessData(
+        UserIndex: ULONG,
+        Buffer: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamGetLanguageFromOnlineLanguage(OnlineLanguage: UCHAR) -> UCHAR;
+    pub fn XamGetOnlineLanguageString(
+        OnlineLanguage: UCHAR,
+        Capacity: ULONG,
+        Buffer: PWSTR,
+    ) -> LONG;
+    pub fn XamGetCountryFromOnlineCountry(OnlineCountry: UCHAR) -> UCHAR;
+    pub fn XamGetLocaleEx(MaxCountry: UCHAR, MaxLocale: UCHAR) -> ULONG;
+    pub fn XamShowCreateProfileUIEx(
+        dwUserIndex: ULONG,
+        dwReason: ULONG,
+        szProfileName: PCSTR,
+    ) -> ULONG;
+    pub fn XTLGetLanguageV2() -> ULONG;
+    pub fn XTLGetLocaleV1() -> ULONG;
+    pub fn XamAvatarInitialize(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Descriptor: *const _XAVATAR_INITIALIZE_DESCRIPTOR,
+        Buffer: PBYTE,
+        BufferBytes: ULONG,
+    ) -> LONG;
+    pub fn XamAvatarShutdown() -> LONG;
+    pub fn XamAvatarGetMetadataLocalUser(
+        UserIndex: ULONG,
+        Metadata: *mut _XAVATAR_METADATA,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetMetadataByXuid(
+        UserIndexRequester: ULONG,
+        XuidCount: ULONG,
+        Xuids: *const ULONGLONG,
+        Results: *mut LONG,
+        Metadata: *mut _XAVATAR_METADATA,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetAssetsResultSize(
+        ComponentMask: USHORT,
+        Flags: ULONG,
+        ResultBytes: *mut ULONG,
+    ) -> LONG;
+    pub fn XamAvatarGetAssets(
+        Metadata: *const _XAVATAR_METADATA,
+        ComponentMask: USHORT,
+        Flags: ULONG,
+        ResultBytes: ULONG,
+        Assets: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGenerateMipMaps(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarSetCustomAsset(
+        Unknown0: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Unknown4: ULONG,
+        Unknown5: ULONG,
+    ) -> LONG;
+    pub fn XamAvatarSetMetadata(
+        UserIndex: ULONG,
+        Metadata: *const _XAVATAR_METADATA,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarLoadAnimation(
+        AnimationId: *const _GUID,
+        Flags: ULONG,
+        Animation: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarBeginEnumAssets(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Unknown2: ULONG,
+        Unknown3: BYTE,
+        Unknown4: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarEndEnumAssets(Overlapped: *mut _XOVERLAPPED) -> ULONG;
+    pub fn XamAvatarEnumAssets(
+        Unknown0: ULONG,
+        Buffer: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetMetadataRandom(
+        BodyType: BYTE,
+        Count: ULONG,
+        Metadata: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetMetadataSignedOutProfileCount(
+        Count: *mut ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetMetadataSignedOutProfile(
+        ProfileIndex: ULONG,
+        Metadata: *mut _XAVATAR_METADATA,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarMetadataGetBodyType(Metadata: *const _XAVATAR_METADATA) -> BYTE;
+    pub fn XamAvatarGetInstrumentation(Index: LONG, Function: *mut PVOID) -> LONG;
+    pub fn XamAvatarGetAssetIcon(
+        AssetId: *const _GUID,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarWearNow(
+        UserIndex: ULONG,
+        AssetId: *const _GUID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAvatarGetAssetBinary(
+        AssetId: *const _GUID,
+        Unknown1: ULONG,
+        Unknown2: ULONG,
+        Unknown3: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamLoaderGetSuspendedTitleInfo(
+        Path: PCHAR,
+        PathLength: ULONG,
+        TitleId: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamAvatarGetInstalledAssetPackageDescription(
+        AssetId: *const _GUID,
+        ContentData: *mut _XCONTENT_DATA_INTERNAL,
+    );
+    pub fn XamLrcKeyboardValidateTextChange(
+        Text: *const WCHAR,
+        TextLength: ULONG,
+        Change: *mut _XAM_LRC_TEXT_CHANGED_PARAMS,
+        Validate: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ushort,
+                arg2: *mut core::ffi::c_void,
+            ) -> core::ffi::c_int,
+        >,
+        Context: PVOID,
+    ) -> BOOL;
+    pub fn XamLrcKeyboardApplyTextChange(
+        Text: *mut WCHAR,
+        TextCapacity: ULONG,
+        Replacement: *const WCHAR,
+        Change: *mut _XAM_LRC_TEXT_CHANGED_PARAMS,
+    );
+    pub fn XamLrcLogSessionSummary(
+        SessionType: core::ffi::c_uint,
+        Value1: UINT,
+        Value2: UINT,
+        Value3: UINT,
+        Value4: UINT,
+        Value5: UINT,
+        Value6: UINT,
+        Value7: UINT,
+        Value8: UINT,
+        Value9: UINT,
+        Value10: UINT,
+        Value11: UINT,
+        Value12: UINT,
+        Value13: UINT,
+        Value14: UINT,
+    );
+    pub fn XamLrcLogError(
+        SessionType: core::ffi::c_uint,
+        ConnectionType: core::ffi::c_uint,
+        ErrorCode: UINT,
+        ErrorText: *const CHAR,
+        Value5: UINT,
+        Value6: UINT,
+        Value7: UINT,
+    );
+    pub fn XamContentMountInstalledGame(
+        Parameter0: ULONG,
+        Parameter1: ULONG,
+        Parameter2: ULONG,
+        Parameter3: ULONG,
+        Parameter4: ULONG,
+        Parameter5: ULONG,
+        Parameter6: ULONG,
+    ) -> ULONG;
+    pub fn XamContentIsGameInstalledToHDD() -> BOOL;
+    pub fn XamContentQueryLicenseInternal(
+        ContentData: *const _XCONTENT_DATA_INTERNAL,
+        Xuid: ULONGLONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetDeviceVolumePath(
+        DeviceID: ULONG,
+        VolumePath: PCHAR,
+        VolumePathLength: ULONG,
+        Flag: BOOL,
+    ) -> ULONG;
+    pub fn XamContentDeviceCheckUpdates(
+        DevicePath: PCSTR,
+        Flags: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentGetHeaderInternal(
+        ContentData: *const _XCONTENT_DATA_INTERNAL,
+        Parameter: ULONG,
+        Header: *mut _XCONTENT_HEADER,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamNetworkStorageGetNetworkDevice(DeviceId: *mut ULONG) -> LONG;
+    pub fn XamNetworkStorageDeviceHasCacheFile(DeviceId: ULONG) -> BOOL;
+    pub fn XamNetworkStorageCreateCacheOnDevice(DeviceId: ULONG) -> LONG;
+    pub fn XamNetworkStorageDeleteCacheOnDevice(DeviceId: ULONG) -> LONG;
+    pub fn XamNetworkStorageGetStatus(
+        UserIndex: ULONG,
+        Configuration: *mut core::ffi::c_uint,
+        Status: *mut core::ffi::c_uint,
+    ) -> LONG;
+    pub fn XamNetworkStorageIsSupportedContentType(ContentType: ULONG) -> BOOL;
+    pub fn XamNetworkStorageSetTestMock(Type: ULONG, Mock: PVOID);
+    pub fn XamNetworkStorageGetLastSyncTime(
+        Xuid: ULONGLONG,
+        TitleId: ULONG,
+        LastSyncTime: *mut _FILETIME,
+    ) -> LONG;
+    pub fn XamShowNetworkStorageSyncUI(
+        pParams: *const _XSHOWNETWORKSTORAGESYNCUI_PARAMS,
+    ) -> ULONG;
+    pub fn XamUserIsLogonPreviewModeEnabled() -> BOOL;
+    pub fn XamUserLockLogonPreviewMode();
+    pub fn XamUserUnlockLogonPreviewMode(RequestedUsers: BOOL);
+    pub fn XamNetworkStorageIsUserInSync(UserIndex: ULONG) -> BOOL;
+    pub fn XamNetworkStorageSetUserInSync(UserIndex: ULONG, InSync: BOOL);
+    pub fn XamNetworkStorageOnSigninChanged();
+    pub fn XamNetworkStorageSignInTestMock(
+        Params: *mut _XAM_NETWORK_STORAGE_SIGN_IN_TEST_MOCK_PARAMS,
+    );
+    pub fn XamShowFofUI(
+        dwUserIndex: ULONG,
+        xuidPlayer: ULONGLONG,
+        pszGamertag: PCSTR,
+    ) -> ULONG;
+    pub fn XamNetworkStorageGetTitleProperties(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        TitleId: ULONG,
+        Results: *mut _NETWORKSTORAGE_GETTITLEPROPERTIES_RESULTS,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamNetworkStorageLockFile(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        BreakLock: BOOL,
+        FileName: *mut CHAR,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamNetworkStorageUserHasPrivilege(UserIndex: ULONG) -> BOOL;
+    pub fn XamNetworkStorageIsTitleExempt(TitleId: ULONG) -> BOOL;
+    pub fn XamContentExistsOnDeviceInternal(
+        pcdi: *const _XCONTENT_DATA_INTERNAL,
+        DeviceID: ULONG,
+    ) -> BOOL;
+    pub fn XamNetworkStorageGetBackingDevice(DeviceId: *mut ULONG) -> LONG;
+    pub fn XamNetworkStorageIsEnabledInLiveHive() -> BOOL;
+    pub fn XamNetworkStorageIsCheckingSyncStates() -> BOOL;
+    pub fn XamNetworkStorageUserNeedsToSync(UserIndex: ULONG) -> BOOL;
+    pub fn XamNetworkStorageGetUserNetworkSyncTime(UserIndex: ULONG) -> ULONGLONG;
+    pub fn XamNetworkStorageGetUserProperties(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        Value: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamNetworkStorageAppLauncherLaunchIfRunning();
+    pub fn XamNetworkStorageSetTitleProperties(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        Value: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamNetworkStorageGetUserLastError(UserIndex: ULONG) -> LONG;
+    pub fn XamNetworkStorageCheckOutTitle(
+        UserIndex: ULONG,
+        TitleId: ULONG,
+        AlreadyCheckedOut: BOOL,
+    ) -> LONG;
+    pub fn XamNetworkStorageShouldHideFromTitle(TitleId: ULONG) -> BOOL;
+    pub fn XamNetworkStorageOnUserSyncChange();
+    pub fn XamNetworkStorageHasUserEnabledStorage(UserIndex: ULONG) -> BOOL;
+    pub fn XamContentGetLocalizedDeviceData(
+        DeviceID: ULONG,
+        DeviceData: *mut _XDEVICE_DATA,
+    ) -> ULONG;
+    pub fn XamPackageManagerFindPackageContainingIndexedXEX(
+        Parameter0: ULONG,
+        Parameter1: ULONG,
+        Parameter2: ULONG,
+        Package: PVOID,
+    ) -> LONG;
+    pub fn XamPackageManagerReinitialize() -> LONG;
+    pub fn XamPackageManagerGetAuthoritativeManifestRevision(
+        Revision: *mut ULONG,
+    ) -> LONG;
+    pub fn XamGetCurrentSystemOnlineManifestRevision(
+        Revision: *mut ULONGLONG,
+    ) -> HRESULT;
+    pub fn XamPackageManagerDeleteExtendedPartition(Device: ULONG, Flags: ULONG) -> LONG;
+    pub fn XamPackageManagerHasExtendedPartition(
+        Device: ULONG,
+        HasPartition: *mut ULONG,
+        PartitionFlags: *mut ULONG,
+    ) -> LONG;
+    pub fn XamPackageManagerGetExperienceMode(Mode: *mut ULONG) -> LONG;
+    pub fn XamPackageManagerGetFeatureRequiresUpdateStrings(
+        Title: *mut PCWSTR,
+        Text: *mut PCWSTR,
+    );
+    pub fn XamPackageManagerGetFileSize(Name: PCSTR) -> ULONG;
+    pub fn XdfInitialize() -> LONG;
+    pub fn XdfShutdown();
+    pub fn XdfGetExpectedDownloadSize(Name: PCSTR, BufferBytes: *mut ULONG) -> LONG;
+    pub fn XdfGetItem(
+        Name: PCSTR,
+        Buffer: *mut BYTE,
+        BufferBytes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XdfCacheItem(
+        Name: PCSTR,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XdfLoadXexFromCache(
+        Name: PCSTR,
+        TypeInfo: ULONG,
+        Version: ULONG,
+        Module: *mut *mut HINSTANCE__,
+    ) -> LONG;
+    pub fn XdfLoadXex(
+        Name: PCSTR,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+        TypeInfo: ULONG,
+        Version: ULONG,
+        Module: *mut *mut HINSTANCE__,
+    ) -> LONG;
+    pub fn XdfCancelRequest(Overlapped: *mut _XOVERLAPPED, Wait: BOOL) -> LONG;
+    pub fn XdfLaunchNewImageFromCache(
+        Name: PCSTR,
+        LaunchData: *const VOID,
+        LaunchDataBytes: ULONG,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XampDemandUpdateRefreshManifestDuringLogon(
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XampDemandUpdateCheckOnlineManifestChanged() -> LONG;
+    pub fn XamUpdateGetTitleUpdateSizeThreshold() -> ULONG;
+    pub fn XamXStudioRequest(Request: ULONG, Buffer: PVOID) -> LONG;
+    pub fn XamNotifyDelayUIInternal(Delay: ULONG) -> ULONG;
+    pub fn XamShowAvatarMiniCreatorUI(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
+    pub fn XamShowGoldUpgradeUI(
+        dwUserIndex: ULONG,
+        eReason: core::ffi::c_uint,
+        dwTitleId: ULONG,
+    ) -> ULONG;
+    pub fn XamResumeUpdaterUI() -> ULONG;
+    pub fn XamShowPaymentOptionsUI(
+        dwUserIndex: ULONG,
+        fUnknown30: BOOLEAN,
+        pdwUnknown: *mut ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowMultiplayerUpgradeUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamGetLiveHiveValueA(
+        Name: *const CHAR,
+        Buffer: *mut CHAR,
+        BufferBytes: UINT,
+        Unknown: ULONG,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamGetLiveHiveValueW(
+        Name: *const WCHAR,
+        Buffer: *mut WCHAR,
+        BufferChars: UINT,
+        Unknown: ULONG,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamGetLiveHiveValueDuringLogonAttemptA(
+        Name: *const CHAR,
+        Buffer: *mut CHAR,
+        BufferBytes: UINT,
+        Unknown4: BOOL,
+    ) -> LONG;
+    pub fn XamSetUserPresetWindowsLiveCreds(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        MemberName: PCWSTR,
+        Password: PCWSTR,
+    ) -> LONG;
+    pub fn XamQueryLiveHiveA(
+        Name: *const CHAR,
+        Buffer: *mut CHAR,
+        BufferBytes: UINT,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamQueryLiveHiveW(
+        Name: *const WCHAR,
+        Buffer: *mut WCHAR,
+        BufferChars: UINT,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamGetLiveHiveValueDuringLogonAttemptExA(
+        Name: *const CHAR,
+        Buffer: *mut CHAR,
+        BufferBytes: UINT,
+        Unknown4: BOOL,
+        Overlapped: *mut XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamGetUserPresetWindowsLiveCreds(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        MemberName: PWCHAR,
+        MemberNameLength: ULONG,
+        Password: PWCHAR,
+        PasswordLength: ULONG,
+    ) -> LONG;
+    pub fn XamGetUserNeedTFA(
+        UserIndex: ULONG,
+        TFAState: *mut ULONG,
+        NeedTFA: *mut BOOL,
+    ) -> LONG;
+    pub fn XamSetUserNeedTFA(UserIndex: ULONG, TFAState: ULONG, NeedTFA: BOOL) -> LONG;
+    pub fn XamGetUserInMemoryWindowsLiveCreds(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        MemberName: PWCHAR,
+        MemberNameLength: ULONG,
+        Password: PWCHAR,
+        PasswordLength: ULONG,
+    ) -> LONG;
+    pub fn XamSetStagingMode(Mode: core::ffi::c_uint);
+    pub fn XamGetStagingMode() -> core::ffi::c_uint;
+    pub fn XamAppGetSessionId() -> ULONG;
+    pub fn XamAccountRecoveryRecoverAllProfileData(
+        UserIndex: ULONG,
+        Name: PCHAR,
+        Buffer: PBYTE,
+        BufferBytes: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamAccountRecoveryGetProgress(
+        UserIndex: ULONG,
+        Progress: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamDoesOmniNeedConfiguration() -> BOOL;
     /// Returns the default heap of the process.
     pub fn GetProcessHeap() -> HANDLE;
+    pub fn XamIsOptionalMediaUpdateInstalled(Name: PCSTR, Version: UINT) -> BOOLEAN;
+    pub fn XamShowOptionalMediaUpdateRequiredUI(
+        UserIndex: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamShowOptionalMediaUpdateRequiredUIEx(
+        UserIndex: ULONG,
+        Title: PCWSTR,
+        Text: PCWSTR,
+        Text2: PCWSTR,
+        Unknown1108: ULONGLONG,
+        Unknown1110: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> HRESULT;
+    pub fn XamTaskCreateQueueEx(Flags: ULONG, Queue: *mut HANDLE) -> LONG;
+    pub fn XamSetTextureLoaderHook(
+        Hook: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut IXuiDevice,
+                arg2: *const core::ffi::c_ushort,
+                arg3: *mut XUIImageInfo,
+                arg4: *mut *mut D3DTexture,
+            ) -> core::ffi::c_long,
+        >,
+    ) -> XUI_TEXTURE_LOADER_HOOK;
+    pub fn XamLaunchAvatarEditor(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Name: *const WCHAR,
+    ) -> ULONG;
+    pub fn XamLoadExtraAVCodecs(
+        Entry: *mut ::core::option::Option<unsafe extern "C" fn() -> core::ffi::c_int>,
+    ) -> LONG;
+    pub fn XamUnloadExtraAVCodecs();
+    pub fn XamSetActiveDashAppInfo(Info: *const _ACTIVE_DASHAPP_INFO);
+    pub fn XamGetActiveDashAppInfo(Info: *mut _ACTIVE_DASHAPP_INFO);
+    pub fn XamLoaderRegisterLaunchRequestCallback(
+        Callback: ::core::option::Option<unsafe extern "C" fn()>,
+    );
+    pub fn XamLoadExtraAVCodecs2(
+        Entry: *mut ::core::option::Option<unsafe extern "C" fn() -> core::ffi::c_int>,
+    ) -> LONG;
+    pub fn XamUnloadExtraAVCodecs2();
+    pub fn XamUserCreateAvatarAssetEnumerator(
+        UserIndex: ULONG,
+        Unknown1: ULONG,
+        Unknown2: ULONGLONG,
+        Flags: ULONG,
+        Unknown4: ULONG,
+        Count: ULONG,
+        BufferBytes: *mut ULONG,
+        Enumerator: PHANDLE,
+    ) -> ULONG;
+    pub fn XamInitializeGameTileCache(
+        Width: ULONG,
+        Height: ULONG,
+        TileCache: PHANDLE,
+    ) -> HRESULT;
+    pub fn XamDestroyGameTileCache(TileCache: HANDLE);
+    pub fn XamReadGameTileImage(
+        TileCache: PVOID,
+        Type: core::ffi::c_uint,
+        TitleId: ULONG,
+        UserIndex: ULONG,
+        ImageId: ULONGLONG,
+        Brush: *mut *mut _XUIBRUSH,
+    ) -> HRESULT;
+    pub fn XamShouldThrottleAccountInfoCall() -> BOOL;
+    pub fn XamPngEncode(
+        Image: PBYTE,
+        Width: ULONG,
+        Height: ULONG,
+        Pitch: ULONG,
+        Output: PBYTE,
+        OutputSize: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamPngDecode(
+        Data: PBYTE,
+        DataSize: ULONG,
+        Buffer: PBYTE,
+        BufferSize: ULONG,
+        Texture: PVOID,
+        Brush: *mut *mut _XUIBRUSH,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamPngEncodeEx(
+        Image: PBYTE,
+        Width: ULONG,
+        Height: ULONG,
+        Pitch: ULONG,
+        Output: PBYTE,
+        OutputSize: PULONG,
+        Flags: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamLoaderShouldConfirmReboot() -> BOOL;
+    pub fn XamLoaderRebootToDash(RebootData: *mut _XAM_DASH_REBOOT_DATA);
+    pub fn XamNuiHudGetEngagedTrackingID() -> ULONG;
+    pub fn XamLoaderLaunchTitleForReason(Reason: ULONG);
+    pub fn XamNuiHudSetEngagedTrackingID(TrackingID: ULONG) -> LONG;
+    pub fn XamLoaderIsKinectUIPreferredForLogonTitle() -> ULONG;
+    pub fn XamAccountRecoveryGetSetTitleSyncTime(
+        UserIndex: ULONG,
+        Set: BOOL,
+        SyncTime: *mut _FILETIME,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamReadBiometricData(
+        Xuid: ULONGLONG,
+        Unknown8: PVOID,
+        UnknownC: PVOID,
+        Unknown10: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamWriteBiometricData(
+        Xuid: ULONGLONG,
+        Unknown8: PVOID,
+        UnknownC: PVOID,
+        Unknown10: PVOID,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamD3DResourceDescriptorCreate(
+        Count: DWORD,
+        ReturnedDescriptor: *mut *mut _XAM_D3D_RESOURCE_DESCRIPTOR,
+    ) -> HRESULT;
+    pub fn XamD3DResourceDescriptorAddRef(
+        Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR,
+    ) -> LONG;
+    pub fn XamD3DResourceDescriptorRelease(
+        Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR,
+    ) -> LONG;
+    pub fn XamD3DResourceAddRef(
+        Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR,
+        Index: DWORD,
+        Reserved: DWORD,
+        Resource: *mut D3DResource,
+    );
+    pub fn XamD3DResourceSet(Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR);
+    pub fn XamD3DResourceIsBusy(Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR) -> BOOL;
+    pub fn XamD3DResourceRelease(Descriptor: *mut _XAM_D3D_RESOURCE_DESCRIPTOR) -> BOOL;
+    pub fn XamFlushAgraTemperatureReport();
+    pub fn XamNatalDeviceAudioCalibrate(Reserved: PVOID) -> LONG;
+    pub fn XamNuiIdentityGetEnrollmentInfo(
+        EnrollmentIndex: ULONG,
+        Unknown8Result: PULONG,
+        UnknownCResult: PULONG,
+    ) -> LONG;
+    pub fn XamNuiIdentityUnenroll(EnrollmentIndex: ULONG) -> LONG;
+    pub fn XamNuiIdentityGetColorTexture(Texture: *mut D3DTexture) -> LONG;
+    pub fn XamReportKinectSettingsChangedEvent(
+        Source: *const CHAR,
+        NuiEnabled: *const BOOL,
+        ChatMicEnabled: *const BOOL,
+        Unknown3: *const BOOL,
+    );
+    pub fn XamNuiEnableChatMic(Enable: BOOL);
+    pub fn XamNuiIsChatMicEnabled() -> BOOL;
+    pub fn XamNuiGetDepthCalibration(
+        Calibration: *mut _NUICAM_DEPTH_CALIBRATION,
+    ) -> HRESULT;
+    pub fn XamNuiStoreDepthCalibration(
+        Calibration: *const _NUICAM_DEPTH_CALIBRATION,
+    ) -> HRESULT;
+    pub fn XamUserNuiIsBiometricEnabled(UserIndex: ULONG) -> BOOL;
+    pub fn XamUserNuiEnableBiometric(UserIndex: ULONG, Enable: BOOL) -> LONG;
+    pub fn XamNuiCameraSetFlags(Flags: ULONG, Mask: ULONG) -> HRESULT;
+    pub fn XamUserNuiGetUserIndexForBind(UserIndex: PULONG) -> LONG;
+    pub fn XamUserNuiGetUserIndexForSignin(UserIndex: PULONG) -> LONG;
+    pub fn XamUserNuiBind(EnrollmentIndex: ULONG, UserIndex: ULONG) -> LONG;
+    pub fn XamUserNuiGetUserIndex(EnrollmentIndex: ULONG, UserIndex: PULONG) -> LONG;
+    pub fn XamUserNuiGetEnrollmentIndex(
+        UserIndex: ULONG,
+        EnrollmentIndex: PLONG,
+    ) -> LONG;
+    pub fn XamUserNuiUnbind(UserIndex: ULONG) -> LONG;
+    pub fn XamNuiUseTemporaryDepthCalibration(
+        Calibration: *mut _NUICAM_DEPTH_CALIBRATION,
+    ) -> LONG;
+    pub fn XamNuiCameraTiltSetCallback(Callback: PVOID) -> HRESULT;
+    pub fn XamNuiHudIsEnabled() -> BOOL;
+    pub fn XamNuiCameraGetTiltControllerType() -> core::ffi::c_uint;
+    pub fn XamNuiCameraTiltGetStatus(Status: *mut _XAM_NUI_TILT_STATUS) -> LONG;
+    pub fn XamNuiIdentityGetQualityFlags(
+        TrackingId: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XamNuiIdentityEnrollForSignIn(
+        TrackingId: ULONG,
+        UserIndex: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+    ) -> LONG;
+    pub fn XamNuiIdentityGetSessionId() -> ULONGLONG;
+    pub fn XamNuiIdentityIdentifyWithBiometric(
+        TrackingId: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+        Flags: ULONG,
+        UserIndex: ULONG,
+    ) -> LONG;
+    pub fn XamGetPasscodeKeyFromVirtualKey(VirtualKey: ULONG, Label: *mut ULONG) -> BOOL;
+    pub fn XamNuiHudInterpretFrame(FrameData: *mut _XAM_NUI_FRAME_DATA) -> LONG;
+    pub fn XamNuiHudEnableInputFilter(Enable: BOOL) -> BOOL;
+    pub fn XamUserNuiIsBiometricAugmentRecommended(Xuid: ULONGLONG) -> ULONG;
+    pub fn XamNuiHudGetInitializeFlags() -> ULONG;
+    pub fn XamNuiCameraElevationSetAngle(Angle: LONG) -> HRESULT;
+    pub fn XamNuiCameraElevationGetAngle(Angle: PLONG, MotionStatus: PULONG) -> HRESULT;
+    pub fn XamNuiCameraElevationAutoTilt(Angle: FLOAT) -> HRESULT;
+    pub fn XamNuiCameraElevationStopMovement() -> HRESULT;
+    pub fn XamNuiCameraElevationSetCallback(Callback: PVOID) -> HRESULT;
+    pub fn XamNuiGetDeviceStatus(Status: *mut _NATAL_QUERY_STATUS) -> NTSTATUS;
+    pub fn XamNuiNatalCameraUpdateStarting(
+        SerialNumber: *mut core::ffi::c_char,
+        SerialNumberCapacity: SIZE_T,
+    ) -> LONG;
+    pub fn XamNuiNatalCameraUpdateComplete(Status: LONG) -> LONG;
+    pub fn XamNuiHudGetVersions(
+        RuntimeVersion: *mut ULONGLONG,
+        DriverVersion: *mut ULONGLONG,
+    );
+    pub fn XamNuiCameraElevationReverseAutoTilt(Reverse: BOOL) -> HRESULT;
+    pub fn XamNuiIsDeviceReady() -> BOOL;
+    pub fn XamNuiSetForceDeviceOff(ForceOff: BOOL) -> LONG;
+    pub fn XamNuiPlayerEngagementUpdate(
+        FrameData: *mut _XAM_NUI_FRAME_DATA,
+        Unknown1: ULONG,
+        EngagementData: *mut _XAM_NUI_PLAYER_ENGAGEMENT_DATA,
+    );
+    pub fn XamNuiSkeletonGetBestSkeletonIndex(
+        FrameData: *const _XAM_NUI_FRAME_DATA,
+    ) -> ULONG;
+    pub fn XamNuiSkeletonScoreUpdate(
+        FrameData: *const _XAM_NUI_FRAME_DATA,
+        Scores: *mut _XAM_NUI_SKELETON_FRAME_SCORES,
+    ) -> LONG;
+    pub fn XamNuiCameraTiltReportStatus(Message: ULONG, Payload: PVOID);
+    pub fn XamNuiCameraAdjustTilt(Mode: ULONG, Angle: FLOAT, Speed: FLOAT) -> HRESULT;
+    pub fn XamNuiIdentityAbort(TrackingId: ULONG) -> LONG;
+    pub fn XamNuiGetDeviceSerialNumber(SerialNumber: PCHAR, Length: ULONG) -> NTSTATUS;
+    pub fn XamNuiGetLoadedDepthCalibration(
+        Calibration: *mut _NUICAM_DEPTH_CALIBRATION,
+    ) -> LONG;
+    pub fn XamNuiGetTrueColorInfo(
+        Unknown1: ULONG,
+        InformationClass: ULONG,
+        Buffer: PVOID,
+        BufferLength: ULONG,
+        ReturnedLength: PULONG,
+    ) -> HRESULT;
+    pub fn XamNuiGetCameraIntrinsics(
+        Buffer: PVOID,
+        BufferLength: ULONG,
+        ReturnedLength: PULONG,
+    ) -> HRESULT;
+    pub fn XamNuiGetFanRate(FanRate: PUCHAR) -> NTSTATUS;
+    pub fn XamNuiGetSupportString(Buffer: PCHAR, BufferSize: SIZE_T) -> HRESULT;
+    pub fn XamKinectGetHardwareType(
+        HardwareType: *mut ULONG,
+        Unknown2: *mut ULONG,
+    ) -> LONG;
+    pub fn XamMediaVerificationCreate(Continuous: BOOL) -> ULONG;
+    pub fn XamMediaVerificationClose() -> ULONG;
+    pub fn XamMediaVerificationVerify(
+        Block: UINT,
+        Overlapped: *mut _OVERLAPPED,
+        CompletionRoutine: ::core::option::Option<
+            unsafe extern "C" fn(
+                arg1: core::ffi::c_ulong,
+                arg2: core::ffi::c_ulong,
+                arg3: *mut _OVERLAPPED,
+            ),
+        >,
+    ) -> ULONG;
+    pub fn XamMediaVerificationFailedBlocks(
+        Information: *mut _XSECURITY_FAILURE_INFORMATION,
+    ) -> ULONG;
+    pub fn XamShowBadDiscErrorUI() -> ULONG;
+    pub fn XamBackgroundDownloadSetMode(Mode: core::ffi::c_uint) -> ULONG;
+    pub fn XamBackgroundDownloadIsEnabled() -> BOOL;
+    pub fn XamBackgroundDownloadGetActiveItem(
+        UserIndex: *mut ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+    ) -> ULONG;
     /** Copies up to *Count items of the background download queue of UserIndex, from item
  First, to Items, 0x380-byte records with the package path at +0x164. Count holds the
  capacity on entry and the number copied on return; Total, when not NULL, receives the
@@ -9245,6 +16337,135 @@ unsafe extern "C" {
         WorkspaceSize: DWORD,
         Overlapped: PXOVERLAPPED,
     ) -> HRESULT;
+    pub fn XamBackgroundDownloadClearItems(
+        UserIndex: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadItemAdd(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadItemRemove(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadItemMakeFirst(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        First: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadSetForegroundPriority(Foreground: BOOL) -> ULONG;
+    pub fn XamBackgroundDownloadGetForegroundPriority() -> BOOL;
+    pub fn XamBackgroundDownloadItemToContentData(
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        UseItemPath: BOOL,
+        Content: *mut _XCONTENT_DATA_INTERNAL,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemGetStatus(
+        UserIndex: ULONG,
+        Legacy: *mut _BACKGROUND_DOWNLOAD_LEGACY_ITEM,
+        Validate: BOOL,
+        MatchGuid: BOOL,
+        Active: *mut BOOL,
+        Cached: *mut BOOL,
+        History: *mut BOOL,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadHistoryGetItem(
+        UserIndex: ULONG,
+        Index: *mut ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemGetHistoryStatus(
+        UserIndex: ULONG,
+        Legacy: *const _BACKGROUND_DOWNLOAD_LEGACY_ITEM,
+        MatchGuid: BOOL,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemSetHistoryStatus(
+        UserIndex: ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+        Result: LONG,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemGetStatusAsync(
+        UserIndex: ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+        Validate: BOOL,
+        MatchGuid: BOOL,
+        Active: *mut BOOL,
+        Cached: *mut BOOL,
+        History: *mut BOOL,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadItemGetStatusEx(
+        UserIndex: ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+        Validate: BOOL,
+        MatchGuid: BOOL,
+        Active: *mut BOOL,
+        Cached: *mut BOOL,
+        History: *mut BOOL,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemGetHistoryStatusEx(
+        UserIndex: ULONG,
+        Item: *mut _BACKGROUND_DOWNLOAD_ITEM,
+        MatchGuid: BOOL,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadBindItems(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        First: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadSetPollingActive(Active: BOOL);
+    pub fn XamBackgroundDownloadGetPollingActive() -> BOOL;
+    pub fn XamBackgroundDownloadGetMode() -> core::ffi::c_uint;
+    pub fn XamBackgroundDownloadGetUnexpectedChangeCount(
+        UserIndex: ULONG,
+        Count: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadIsItemForThisConsole(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+    ) -> BOOL;
+    pub fn XamBackgroundDownloadSelectDevice(
+        DeviceType: ULONG,
+        RequiredBytes: ULONGLONG,
+        DeviceId: *mut ULONG,
+    ) -> ULONG;
+    pub fn XamBackgroundDownloadItemModify(
+        UserIndex: ULONG,
+        Item: *const _BACKGROUND_DOWNLOAD_ITEM,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamBackgroundDownloadGetLegacyMappingInfo(
+        LegacyId: ULONGLONG,
+        OfferId: *mut _GUID,
+        MappingId: *mut _GUID,
+        ShortContentId: *mut _GUID,
+        ContentId: *mut BYTE,
+        ContentIdBytes: ULONG,
+    ) -> ULONG;
+    pub fn XamSwapDisc(
+        DiscNumber: UCHAR,
+        Event: PKEVENT,
+        ErrorText: *const _XSWAPDISC_ERROR_TEXT,
+    ) -> ULONG;
+    pub static mut __imp_XamSwapDiscPatchAddress: *mut core::ffi::c_void;
+    pub fn XamSwapCancel() -> BOOL;
+    pub fn XamContentSetAttributes(
+        ContentData: *const _XCONTENT_DATA_INTERNAL,
+        Attributes: ULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamRamDriveCreate(
+        DeviceName: PCSTR,
+        Buffer: PVOID,
+        Size: ULONG,
+        Flags: ULONG,
+    ) -> PVOID;
+    pub fn XamRamDriveDestroy(Drive: PVOID) -> BOOL;
     /// Copies the play timer record to Data. The 2.0.6717 dashboard does not read the result.
     pub fn XamPlayTimerGetData(Data: PXPLAY_TIMER_DATA);
     /** Replaces the play timer record with Data. The 2.0.6717 dashboard passes 1 for Save and does
@@ -9260,8 +16481,282 @@ unsafe extern "C" {
     pub fn XamPlayTimerIsEnabled() -> BOOLEAN;
     /// Writes the next reset of Period to Data->NextReset.
     pub fn XamPlayTimerGetNextResetDate(Period: DWORD, Data: PXPLAY_TIMER_DATA);
+    pub fn XamPlayTimerFormatDurationString(
+        Duration: ULONG,
+        Format: INT,
+        Buffer: PWSTR,
+        BufferLength: ULONG,
+    );
+    pub fn XamPlayTimerGetTimeRemaining() -> ULONG;
+    pub fn XamPlayTimerUpdateTimeRemaining(TimeRemaining: ULONG, Persist: BOOL);
     /// Posts the play timer notification.
     pub fn XamPlayTimerForceNotification();
+    pub fn XamPlayTimerRefreshResetDate(Persist: BOOL);
+    pub fn XCustomBroadcastGamercardEvent(UserIndex: ULONG, Xuid: ULONGLONG);
+    pub fn XamCustomGetCurrentActions(
+        UserIndex: *mut ULONG,
+        Xuid: *mut ULONGLONG,
+        Actions: *mut XCUSTOMACTION,
+        ActionCount: *mut USHORT,
+        Dynamic: BOOL,
+    ) -> BOOL;
+    #[cfg(target_arch = "powerpc64")]
+    pub fn XamInstrumentationLogEvent(
+        Format: *const _XAMINSTRUMENTATION_FORMAT,
+        Event: ULONG,
+        Context: ULONGLONG,
+        ...
+    ) -> LONG;
+    pub fn XamRegisterSMCNotification(Register: BOOL, RestartDvdMediaDetect: BOOL);
+    pub fn XamIsScreenSaverActive() -> BOOL;
+    #[cfg(target_arch = "powerpc64")]
+    pub fn XamInstrumentationLogEventEx(
+        Format: *const XAMINSTRUMENTATION_FORMAT_EX,
+        Event: ULONG,
+        Context: ULONGLONG,
+        ...
+    ) -> LONG;
+    pub fn XamInstrumentationGetSourceConfig(
+        Source: *const CHAR,
+        Config: *mut XAMINSTRUMENTATION_SOURCE_CONFIG,
+    ) -> LONG;
+    pub fn CurlCreateCacheEntry(
+        OpenEntry: *mut *mut _CURL_OPEN_CACHE_ENTRY,
+        Components: *mut _CURL_COMPONENTS,
+        Info: *const _CURL_CACHE_ENTRY_INFO,
+    ) -> ULONG;
+    pub fn CurlOpenCacheEntry(
+        OpenEntry: *mut *mut _CURL_OPEN_CACHE_ENTRY,
+        Components: *mut _CURL_COMPONENTS,
+        Info: *mut _CURL_CACHE_ENTRY_INFO,
+    ) -> ULONG;
+    pub fn CurlSetCacheEntryExpireTime(
+        Entry: *mut _CURL_OPEN_CACHE_ENTRY,
+        ExpireTime: *const ULONGLONG,
+    ) -> ULONG;
+    pub fn CurlReadCacheEntryHeaders(
+        Entry: *mut _CURL_OPEN_CACHE_ENTRY,
+        Buffer: PVOID,
+    ) -> ULONG;
+    pub fn CurlReadCacheEntryContent(
+        Entry: *mut _CURL_OPEN_CACHE_ENTRY,
+        Buffer: PVOID,
+        Bytes: ULONG,
+    ) -> ULONG;
+    pub fn CurlWriteCacheEntryContent(
+        Entry: *mut _CURL_OPEN_CACHE_ENTRY,
+        Buffer: PVOID,
+        Bytes: ULONG,
+    ) -> ULONG;
+    pub fn CurlCloseCacheEntry(
+        Entry: *mut _CURL_OPEN_CACHE_ENTRY,
+        Delete: core::ffi::c_ulong,
+    );
+    pub fn CurlEnumerateCacheEntry() -> ULONG;
+    pub fn CurlWipeBackingFiles();
+    pub fn CurlOpenTitleBackingFile(File: PHANDLE, Unknown: PULONGLONG) -> ULONG;
+    pub fn XamUserIsPartialProfile(UserIndex: ULONG) -> BOOL;
+    pub fn XamLocateTitle(
+        TitleId: ULONG,
+        Flags: INT,
+        Content: *mut _XCONTENT_DATA_INTERNAL,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamProfileGetLocalTitleCount(
+        UserIndex: ULONG,
+        TitleCount: PULONG,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamContentRemoveCacheDevice(DevicePath: PCSTR) -> BOOL;
+    pub fn XamContentAddCacheDevice(
+        DevicePath: PCSTR,
+        Flags: ULONG,
+        DeviceID: *mut ULONG,
+    ) -> BOOL;
+    pub fn XamSetSecurityViolationDetected(Violation: ULONG) -> ULONG;
+    pub fn XamIsSecurityViolationDetected(Violation: ULONG) -> BOOL;
+    pub fn XamIsAnySecurityViolationDetected() -> BOOL;
     /// The security violations the system has detected, as a 64-bit value.
     pub fn XamGetSecurityViolationsDetected() -> ULONGLONG;
+    pub fn XamActivateCounterMeasure(CounterMeasure: ULONG) -> ULONG;
+    pub fn XamDeactivateCounterMeasure(CounterMeasure: ULONG) -> ULONG;
+    pub fn XamIsCounterMeasureActivated(CounterMeasure: ULONG) -> BOOL;
+    pub fn XamGetActiveCounterMeasures() -> QWORD;
+    pub fn XamPmdIdentify(UserIndex: ULONG, Bytes: ULONG, Buffer: PVOID) -> ULONG;
+    pub fn XamPmdSendCommand(UserIndex: ULONG, Command: ULONG) -> ULONG;
+    pub fn XamPmdReadReport(UserIndex: ULONG, Bytes: ULONG, Buffer: PVOID) -> ULONG;
+    pub fn XamPartyCreate(UserIndex: ULONG) -> ULONG;
+    pub fn XamPartyLeave() -> ULONG;
+    pub fn XamPartySendInviteDeprecated(
+        UserIndex: ULONG,
+        Xuids: *const ULONGLONG,
+        Count: UINT,
+        Text: *const WCHAR,
+    ) -> ULONG;
+    pub fn XamPartyGetUserList(Parameter1: ULONG_PTR, Parameter2: ULONG_PTR) -> LONG;
+    pub fn XamPartySendGameInvites(
+        Parameter1: ULONG_PTR,
+        Parameter2: ULONG_PTR,
+        Parameter3: ULONG_PTR,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamPartyJoin(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        LegacyInfo: *const _XPARTY_INFO_LEGACY,
+        Flags: ULONG,
+    ) -> ULONG;
+    pub fn XamPartyKickUser(Xuid: ULONGLONG, Overlapped: *mut _XOVERLAPPED) -> ULONG;
+    pub fn XamPartyAddLocalUsers(Count: ULONG, UserIndices: *const ULONG) -> ULONG;
+    pub fn XamGetLocaleTimeFormat(ShowSeconds: BOOL) -> core::ffi::c_uint;
+    pub fn XamPartyRemoveLocalUsers(Count: ULONG, UserIndices: *const ULONG) -> ULONG;
+    pub fn XamPartyGetUserListInternal(Parameter1: ULONG_PTR) -> LONG;
+    pub fn XamPartySetJoinable(Joinable: BOOL) -> ULONG;
+    pub fn XamPartyGetJoinable(Joinable: *mut BOOL) -> ULONG;
+    pub fn XamPartyGetInfo(LegacyInfo: *mut _XPARTY_INFO_LEGACY) -> ULONG;
+    pub fn XamPartySetCustomData(
+        Parameter1: ULONG_PTR,
+        Parameter2: ULONG_PTR,
+        Parameter3: ULONG_PTR,
+    ) -> LONG;
+    pub fn XamPartyAutomationInprocCall(
+        Parameter1: ULONG_PTR,
+        Parameter2: ULONG_PTR,
+    ) -> ULONG;
+    pub fn XamPartyGetState(Parameter1: ULONG_PTR, Parameter2: ULONG_PTR) -> LONG;
+    pub fn XamPartyGetBandwidth(Parameter1: ULONG_PTR, Parameter2: ULONG_PTR) -> LONG;
+    pub fn XamPartyGetNetworkCounters(Counters: *mut _XPARTY_NETWORK_COUNTERS) -> ULONG;
+    pub fn XamShowQuickLaunchUI(dwUserIndex: ULONG) -> ULONG;
+    pub fn XamPartyIsCoordinator(IsCoordinator: *mut BOOL) -> ULONG;
+    pub fn XamPartyGetFormation(
+        UserIndex: ULONG,
+        Count: ULONG,
+        Xuids: *const ULONGLONG,
+        Formation: PVOID,
+        Completion: *mut _XPARTY_FORMATION_COMPLETION,
+    ) -> ULONG;
+    pub fn XamPartySendInvite(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        Text: *const WCHAR,
+    ) -> ULONG;
+    pub fn XamPartyGetAccessLevel(Parameter1: ULONG_PTR, Parameter2: ULONG_PTR) -> LONG;
+    pub fn XamIsSystemExperienceTitleId(TitleId: ULONG) -> BOOL;
+    pub fn XamPartyJoinEx(
+        UserIndex: ULONG,
+        Xuid: ULONGLONG,
+        Info: *const _XPARTY_INFO,
+        Flags: ULONG,
+    ) -> ULONG;
+    pub fn XamPartyGetInfoEx(
+        Info: *mut _XPARTY_INFO,
+        Overlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamIsCurrentTitleDatacenterClient() -> BOOL;
+    pub fn XamTaskSetCancelSubTasks(CancelSubTasks: BOOL) -> BOOL;
+    pub fn XamTaskGetCompletionStatus(Handle: HANDLE) -> LONG;
+    pub fn XamTaskCancelWaitAndCloseWaitTask(Handle: HANDLE);
+    pub fn XamDataCenterLog(Component: USHORT, Level: USHORT, Format: PCSTR, ...);
+    pub fn XamDataCenterGetDhcpOptionResponseHostnameAndPort(
+        Hostname: PCHAR,
+        HostnameLength: *mut UINT,
+        Port: PUSHORT,
+    ) -> LONG;
+    pub fn XamDataCenterLogEvent(Event: USHORT, Format: PCHAR, ...);
+    pub fn XamDataCenterShowForceSignInMessage() -> BOOL;
+    pub fn XamWebInstrumentationCreateReport(
+        Area: *const WCHAR,
+        ReportHandle: *mut *mut CWebReporting,
+    );
+    pub fn XamWebInstrumentationSetUserVar(
+        Report: *mut CWebReporting,
+        Index: ULONG,
+        Value: *const WCHAR,
+    );
+    pub fn XamWebInstrumentationSetUserVarNoEscape(
+        Report: *mut CWebReporting,
+        Index: ULONG,
+        Value: *const WCHAR,
+    );
+    pub fn XamWebInstrumentationGetURL(
+        Report: *mut CWebReporting,
+        Buffer: PWSTR,
+        BufferChars: ULONG,
+    );
+    pub fn XamWebInstrumentationSendReport(Report: *mut CWebReporting);
+    pub fn XamWebInstrumentationDestroyReport(ReportHandle: *mut *mut CWebReporting);
+    pub fn XamWebInstrumentationCreateSampledReport(
+        Area: *const WCHAR,
+        SamplePercent: ULONG,
+        ReportHandle: *mut *mut CWebReporting,
+    );
+    pub fn XampSetSamplingRandomValue(Value: ULONG);
+    pub fn XampWebInstrumentationSetProfileCounts(
+        Count0: ULONG,
+        Count1: ULONG,
+        Count2: ULONG,
+        Count3: ULONG,
+    );
+    pub fn XamWebInstrumentationGetURLEx(
+        Report: *mut CWebReporting,
+        Buffer: PWSTR,
+        BufferChars: ULONG,
+        Index: BOOL,
+    ) -> LONG;
+    pub fn XamShowQuickChatUIp(dwUserIndex: ULONG, dwFlags: ULONG) -> ULONG;
+    pub fn XamShowSocialPostUI(pParams: *mut _XSHOWSOCIALPOSTUI_PARAMS) -> ULONG;
+    pub fn XamShowBeaconsUI(dwUserIndex: ULONG, pszText: PCSTR) -> ULONG;
+    pub fn XamShowMarketplacePurchaseOrderUI(
+        dwUserIndex: ULONG,
+        dwUnknown: ULONG,
+        dwPurchaseOrderSize: ULONG,
+        pbPurchaseOrder: *const BYTE,
+        dwOrderReceiptSize: ULONG,
+        pbOrderReceipt: *mut BYTE,
+        pdwUnknown: *mut ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamShowMarketplaceGetOrderReceipts(
+        dwUserIndex: ULONG,
+        dwUnknown: ULONG,
+        dwOrderId: ULONG,
+        pbOrderReceipt: *mut BYTE,
+        pcbOrderReceipt: *mut ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> LONG;
+    pub fn XamShowGenericOnlineAppUI(
+        dwUserIndex: ULONG,
+        pszName: PCSTR,
+        pszText: PCSTR,
+    ) -> ULONG;
+    pub fn XamUserAllowedToPostToSocialNetwork(
+        Post: *mut _XAM_SOCIAL_NETWORK_POST,
+    ) -> ULONG;
+    pub fn XamShowMarketplacePurchaseOrderUIEx(
+        dwUserIndex: ULONG,
+        dwUnknown: ULONG,
+        dwPurchaseOrderSize: ULONG,
+        pbPurchaseOrder: *const BYTE,
+        pdwOrderReceiptSize: *mut ULONG,
+        pbOrderReceipt: *mut BYTE,
+        pdwUnknown: *mut ULONG,
+        pOverlapped: *mut _XOVERLAPPED,
+    ) -> ULONG;
+    pub fn XamSetCountry(Country: ULONG) -> HRESULT;
+    pub fn XamIsCurrentTitleDatacenterDash() -> BOOL;
+    pub fn XamLoaderRebootToServerDash();
+    pub fn XamIsDataCenterMode() -> BOOL;
+    pub fn XamUserGetXUIDForTFA(
+        UserIndex: ULONG,
+        Flags: ULONG,
+        Xuid: *mut ULONGLONG,
+    ) -> LONG;
+    pub fn XamVerifyXSignerSignature(
+        pbData: *mut BYTE,
+        cbData: ULONG,
+        pdwResult: *mut ULONG,
+        dwFlags: ULONG,
+        pbSignature: *mut BYTE,
+        cbSignature: ULONG,
+    ) -> LONG;
 }

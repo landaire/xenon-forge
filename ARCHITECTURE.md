@@ -107,16 +107,26 @@ Key ordinals (verified in Xenia export tables):
   recv 0x12, recvfrom 0x14, send 0x16, sendto 0x18, inet_addr 0x1A,
   XNetStartup 0x33, XNetCleanup 0x34, XNetRandom 0x35.
 
-The SDK in `src/sdk` is the source of truth for the imports. Each declaration
-in `src/sdk/include/xbox360` names its library and ordinal with
-`XBOX360_IMPORT(library, ordinal)`. `src/tools/xbox360-bindgen` runs bindgen
-on the headers for the Rust declarations (`xbox360_sys::ffi`) and writes the
-thunk library `src/crates/xbox360-sys/thunks/ppc32.S` and `ppc64.S` from the annotations:
+The API descriptions in `src/sdk/api` are the source of truth for the
+imports: `xboxkrnl.toml` and `xam.toml` list every known export of the
+kernel and XAM by ordinal and name, with its C prototype, the object type
+of a data export, or neither when the prototype is not established.
+`src/crates/xbox360-sdkgen` turns them into the headers
+`src/sdk/include/xbox360/xboxkrnl/exports.h` and `xam/exports.h`, which
+annotate each declaration with `XBOX360_IMPORT(library, ordinal)`, and into
+the thunk library `src/crates/xbox360-sys/thunks/ppc32.S` and `ppc64.S`:
 one invocation per import of the hand-written macros in
-`src/crates/xbox360-sys/thunks/macros.inc`, a function under the import's name for each
-function import and a slot `__imp_<name>` for each data import. On the
-ppc64-ilp32 code generation the function is the thunk; on ppc32 it is a stub
-that adds the home area and moves SysV arguments to the console's locations.
+`src/crates/xbox360-sys/thunks/macros.inc`, a function under the import's
+name for each function import and a slot `__imp_<name>` for each data
+import. An export without a prototype gets only `<LIBRARY>_ORDINAL_<name>`.
+On the ppc64-ilp32 code generation the function is the thunk; on ppc32 it is
+a stub that adds the home area and moves SysV arguments to the console's
+locations. Generation fails for a function whose arguments the stub cannot
+move, unless its description sets `ppc64_only`: then ppc32 has no stub, the
+header marks it `XBOX360_PPC64_ONLY`, which makes a ppc32 call a compile
+error, and its Rust declaration is `#[cfg(target_arch = "powerpc64")]`.
+`src/tools/xbox360-bindgen` runs bindgen on the headers for the Rust
+declarations (`xbox360_sys::ffi`).
 Rust code gets the library through `xbox360-sys`. C and C++ modules list
 `//src/sdk:xbox360` in `deps`, which puts the headers on the include path and
 links the library; `--gc-sections` drops the imports a title does not call.

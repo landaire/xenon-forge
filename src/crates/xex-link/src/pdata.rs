@@ -18,9 +18,7 @@ const ENTRY_LEN: usize = 8;
 /// The RVA and size of the exception directory: the `.pdata` section of
 /// `sections` with its entries sorted by address. `None` without one.
 pub fn exception_directory(sections: &mut [pe::Section]) -> Result<Option<pe::DataDirectory>> {
-    let mut tables = sections
-        .iter_mut()
-        .filter(|section| section.name.starts_with(b".pdata"));
+    let mut tables = sections.iter_mut().filter(|section| section.name.starts_with(b".pdata"));
     let Some(table) = tables.next() else {
         return Ok(None);
     };
@@ -42,19 +40,14 @@ pub fn exception_directory(sections: &mut [pe::Section]) -> Result<Option<pe::Da
     entries.sort_unstable_by_key(begin);
     for pair in entries.windows(2) {
         if end(&pair[0]) > begin(&pair[1]) {
-            return Err(XexLinkError::OverlappingFunctions {
-                first: begin(&pair[0]),
-                second: begin(&pair[1]),
-            }
-            .into_report());
+            return Err(
+                XexLinkError::OverlappingFunctions { first: begin(&pair[0]), second: begin(&pair[1]) }.into_report()
+            );
         }
     }
     table.data = entries.concat();
 
-    Ok(Some(pe::DataDirectory {
-        rva: table.rva,
-        size: len as u32,
-    }))
+    Ok(Some(pe::DataDirectory { rva: table.rva, size: len as u32 }))
 }
 
 fn begin(entry: &[u8; ENTRY_LEN]) -> u32 {
@@ -94,19 +87,13 @@ mod tests {
     fn sorts_the_entries_by_address() {
         let mut sections = vec![
             section(b".text", vec![0; 0x40]),
-            section(
-                b".pdata",
-                [entry(0x8201_0020, 4, 2), entry(0x8201_0000, 8, 3)].concat(),
-            ),
+            section(b".pdata", [entry(0x8201_0020, 4, 2), entry(0x8201_0000, 8, 3)].concat()),
         ];
 
         let directory = exception_directory(&mut sections).unwrap().unwrap();
 
         assert_eq!((directory.rva, directory.size), (0x2000, 16));
-        assert_eq!(
-            sections[1].data,
-            [entry(0x8201_0000, 8, 3), entry(0x8201_0020, 4, 2)].concat()
-        );
+        assert_eq!(sections[1].data, [entry(0x8201_0000, 8, 3), entry(0x8201_0020, 4, 2)].concat());
     }
 
     #[test]
@@ -118,35 +105,24 @@ mod tests {
 
     #[test]
     fn rejects_overlapping_functions() {
-        let mut sections = vec![section(
-            b".pdata",
-            [entry(0x8201_0000, 9, 3), entry(0x8201_0020, 4, 2)].concat(),
-        )];
+        let mut sections = vec![section(b".pdata", [entry(0x8201_0000, 9, 3), entry(0x8201_0020, 4, 2)].concat())];
 
         let error = exception_directory(&mut sections).unwrap_err();
 
         assert!(matches!(
             error.current_context(),
-            XexLinkError::OverlappingFunctions {
-                first: 0x8201_0000,
-                second: 0x8201_0020
-            }
+            XexLinkError::OverlappingFunctions { first: 0x8201_0000, second: 0x8201_0020 }
         ));
     }
 
     #[test]
     fn rejects_a_split_table() {
-        let mut sections = vec![
-            section(b".pdata", entry(0x8201_0000, 8, 3)),
-            section(b".pdata.f", entry(0x8201_0020, 4, 2)),
-        ];
+        let mut sections =
+            vec![section(b".pdata", entry(0x8201_0000, 8, 3)), section(b".pdata.f", entry(0x8201_0020, 4, 2))];
 
         let error = exception_directory(&mut sections).unwrap_err();
 
-        assert!(matches!(
-            error.current_context(),
-            XexLinkError::SplitFunctionTable
-        ));
+        assert!(matches!(error.current_context(), XexLinkError::SplitFunctionTable));
     }
 
     #[test]
@@ -155,9 +131,6 @@ mod tests {
 
         let error = exception_directory(&mut sections).unwrap_err();
 
-        assert!(matches!(
-            error.current_context(),
-            XexLinkError::PartialRecord { size: 12, .. }
-        ));
+        assert!(matches!(error.current_context(), XexLinkError::PartialRecord { size: 12, .. }));
     }
 }

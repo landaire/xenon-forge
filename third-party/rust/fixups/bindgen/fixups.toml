@@ -1,0 +1,2 @@
+# The build script writes the host target to OUT_DIR, which the crate reads.
+buildscript.run = true

@@ -306,46 +306,6 @@ typedef struct _XBOX_KRNL_VERSION {
 
 C_ASSERT(sizeof(XBOX_KRNL_VERSION) == 8);
 
-/** Returns the AV pack value the hardware reports. */
-XBOXKRNL_IMPORT(0x022) ULONG HalGetCurrentAVPack(VOID);
-
-/** Opens or closes the optical drive tray. */
-XBOXKRNL_IMPORT(0x024) VOID HalOpenCloseODDTray(ULONG Open);
-
-/**
- * Registers a system management controller event callback when Register
- * is true and removes it otherwise. Registration must stay valid while
- * registered.
- */
-XBOXKRNL_IMPORT(0x027) VOID HalRegisterSMCNotification(PHAL_SMC_REGISTRATION Registration, BOOLEAN Register);
-
-/**
- * Restarts or shuts down the console. Stock XBDM code continues after the
- * call, so it is not declared to diverge.
- */
-XBOXKRNL_IMPORT(0x028) VOID HalReturnToFirmware(FIRMWARE_REENTRY Routine);
-
-/**
- * Sends a 16-byte message to the system management controller and
- * receives the 16-byte reply.
- */
-XBOXKRNL_IMPORT(0x029) VOID HalSendSMCMessage(PSMC_MESSAGE Request, PSMC_MESSAGE Reply);
-
-/** True while the power-down deferred procedure call runs. */
-XBOXKRNL_IMPORT(0x267) ULONG HalIsExecutingPowerDownDpc(VOID);
-
-/** Console hardware information. */
-XBOXKRNL_IMPORT(0x156) extern PXBOX_HARDWARE_INFO __imp_XboxHardwareInfo;
-#define XboxHardwareInfo (*__imp_XboxHardwareInfo)
-
-/** Version of the base kernel. */
-XBOXKRNL_IMPORT(0x157) extern PXBOX_KRNL_VERSION __imp_XboxKrnlBaseVersion;
-#define XboxKrnlBaseVersion (*__imp_XboxKrnlBaseVersion)
-
-/** Version of the running kernel. */
-XBOXKRNL_IMPORT(0x158) extern PXBOX_KRNL_VERSION __imp_XboxKrnlVersion;
-#define XboxKrnlVersion (*__imp_XboxKrnlVersion)
-
 XBOX360_EXTERN_C_END
 
 #endif

@@ -9,11 +9,7 @@ pub const SMALL_PAGE: u32 = 0x1000;
 
 /// Loader page size, which aligns the load address, sections, and file.
 pub fn page_size(image_flags: ImageFlags) -> u32 {
-    if image_flags.contains(ImageFlags::SMALL_PAGES) {
-        SMALL_PAGE
-    } else {
-        LARGE_PAGE
-    }
+    if image_flags.contains(ImageFlags::SMALL_PAGES) { SMALL_PAGE } else { LARGE_PAGE }
 }
 
 /// Page size of an image loaded at `address`: 64 KB in 0x80000000-0x8FFFFFFF
@@ -31,9 +27,5 @@ pub fn image_page_size(address: u32) -> Option<u32> {
 }
 
 pub fn image_end(sections: &[pe::Section]) -> u32 {
-    sections
-        .iter()
-        .map(|section| section.rva + section.virtual_size)
-        .max()
-        .unwrap_or(0)
+    sections.iter().map(|section| section.rva + section.virtual_size).max().unwrap_or(0)
 }

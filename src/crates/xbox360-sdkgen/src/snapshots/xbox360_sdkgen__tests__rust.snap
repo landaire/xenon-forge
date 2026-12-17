@@ -1,0 +1,30 @@
+---
+source: src/crates/xbox360-sdkgen/src/tests.rs
+expression: "rust(&apis, \"test\", \"::xbox360_sys\")"
+---
+// test
+
+#[allow(non_snake_case, non_upper_case_globals)]
+unsafe extern "C" {
+    pub fn DbgPrint(Format: *mut core::ffi::c_void, ...) -> u32;
+    pub fn FooQuery(Kind: u32, Routine: *mut core::ffi::c_void, Table: *mut core::ffi::c_void, type_: u32) -> *mut core::ffi::c_void;
+    /// Waits for Interval.
+    /// Returns a status.
+    pub fn KeDelayExecutionThread(WaitMode: i8, Alertable: u8, Interval: i64) -> i32;
+    pub fn KeBugCheck(BugCheckCode: u32) -> !;
+    /// Sets the page protection of a range.
+    pub fn MmSetAddressProtect(BaseAddress: *mut core::ffi::c_void, NumberOfBytes: u32, NewProtect: u32);
+    /// The hardware of the console.
+    #[link_name = "__imp_XboxHardwareInfo"]
+    pub static XboxHardwareInfo: ::xbox360_sys::ImportedVariable<core::ffi::c_void>;
+    #[link_name = "__imp_ExLoadedCommandLine"]
+    pub static ExLoadedCommandLine: ::xbox360_sys::ImportedVariable<core::ffi::c_void>;
+    #[link_name = "__imp_KeUnknownTable"]
+    pub static KeUnknownTable: ::xbox360_sys::ImportedVariable<core::ffi::c_void>;
+    #[cfg(target_arch = "powerpc64")]
+    pub fn EtxLog(Id: i64, Format: *mut core::ffi::c_void, ...);
+}
+
+/// No established prototype.
+#[allow(non_upper_case_globals)]
+pub const XBOXKRNL_ORDINAL_XeKeysReserved666: u16 = 0x2cd;

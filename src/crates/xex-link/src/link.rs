@@ -33,12 +33,7 @@ pub fn link(config: Config) -> Result<()> {
     const LOADER_SECTION: [u8; 8] = *b".xload\0\0";
     const EXPORT_TABLE_SECTION: [u8; 8] = *b".xexp\0\0\0";
 
-    let Config {
-        input,
-        output,
-        manifest,
-        resources,
-    } = config;
+    let Config { input, output, manifest, resources } = config;
     let base = manifest.load_address.0;
     let page = page_size(manifest.image_flags);
 
@@ -59,10 +54,7 @@ pub fn link(config: Config) -> Result<()> {
     let variables = collect_variables(&elf, &custom_libraries, &variable_libraries)?;
     let exports = collect_exports(&elf)?;
     let loader_rva = image_end(&sections).div_ceil(page) * page;
-    let DirectImports {
-        libraries: imports,
-        iat: loader_data,
-    } = prepare_direct_imports(
+    let DirectImports { libraries: imports, iat: loader_data } = prepare_direct_imports(
         &thunks,
         &variables,
         &mut sections,
@@ -148,25 +140,14 @@ pub fn link(config: Config) -> Result<()> {
         builder = builder.compress();
     }
     if let Some(slot_count) = manifest.tls_slots {
-        builder = builder.tls_info(TlsInfo {
-            slot_count,
-            raw_data_address: 0,
-            data_size: 0,
-            raw_data_size: 0,
-        });
+        builder = builder.tls_info(TlsInfo { slot_count, raw_data_address: 0, data_size: 0, raw_data_size: 0 });
     }
 
-    let xex = builder
-        .build()
-        .map_err(|e| XexLinkError::Xex(format!("{e:?}")).into_report())?;
+    let xex = builder.build().map_err(|e| XexLinkError::Xex(format!("{e:?}")).into_report())?;
 
     io(&output, std::fs::write(&output, &xex))?;
 
-    let compressed = if manifest.compress {
-        ", compressed"
-    } else {
-        ""
-    };
+    let compressed = if manifest.compress { ", compressed" } else { "" };
     let encrypted = match manifest.encryption_target {
         Some(EncryptionTarget::Devkit) => ", encrypted with devkit key",
         Some(EncryptionTarget::Retail) => ", encrypted with retail key",

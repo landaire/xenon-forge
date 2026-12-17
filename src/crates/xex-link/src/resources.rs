@@ -25,13 +25,9 @@ impl ResourceFile {
             return Err(XexLinkError::BadResourceArg(arg.to_owned()).into_report());
         };
 
-        let name = ResourceName::new(name)
-            .map_err(|_| XexLinkError::BadResourceName(name.to_owned()).into_report())?;
+        let name = ResourceName::new(name).map_err(|_| XexLinkError::BadResourceName(name.to_owned()).into_report())?;
 
-        Ok(Self {
-            name,
-            path: path.to_owned(),
-        })
+        Ok(Self { name, path: path.to_owned() })
     }
 }
 
@@ -51,10 +47,7 @@ pub fn place_resources(files: &[ResourceFile], base: u32, rva: u32) -> Result<Pl
     let mut end = 0u32;
     for file in files {
         let len = io(&file.path, std::fs::metadata(&file.path))?.len();
-        let too_large = || XexLinkError::ResourceTooLarge {
-            path: file.path.clone(),
-            len,
-        };
+        let too_large = || XexLinkError::ResourceTooLarge { path: file.path.clone(), len };
         let size = u32::try_from(len).map_err(|_| too_large())?;
         let offset = end.checked_next_multiple_of(ALIGN).ok_or_else(too_large)?;
         let next_end = offset.checked_add(size).ok_or_else(too_large)?;
@@ -66,11 +59,7 @@ pub fn place_resources(files: &[ResourceFile], base: u32, rva: u32) -> Result<Pl
             .filter(|address| address.checked_add(size).is_some())
             .ok_or_else(too_large)?;
 
-        entries.push(ResourceEntry {
-            name: file.name,
-            address: VirtualAddress(address),
-            size,
-        });
+        entries.push(ResourceEntry { name: file.name, address: VirtualAddress(address), size });
         end = next_end;
     }
 
@@ -78,10 +67,7 @@ pub fn place_resources(files: &[ResourceFile], base: u32, rva: u32) -> Result<Pl
     for (file, entry) in files.iter().zip(&entries) {
         let start = (entry.address.0 - base - rva) as usize;
         let mut reader = io(&file.path, std::fs::File::open(&file.path))?;
-        io(
-            &file.path,
-            reader.read_exact(&mut data[start..start + entry.size as usize]),
-        )?;
+        io(&file.path, reader.read_exact(&mut data[start..start + entry.size as usize]))?;
     }
 
     let section = pe::Section {
@@ -120,20 +106,10 @@ mod tests {
             .iter()
             .map(|entry| (entry.name.to_string(), entry.address.0, entry.size))
             .collect::<Vec<_>>();
-        assert_eq!(
-            layout,
-            [
-                ("dashmain".to_owned(), 0x8203_0000, 0x81),
-                ("FFFE07D1".to_owned(), 0x8203_0100, 3),
-            ]
-        );
+        assert_eq!(layout, [("dashmain".to_owned(), 0x8203_0000, 0x81), ("FFFE07D1".to_owned(), 0x8203_0100, 3),]);
         assert_eq!(placed.section.virtual_size, 0x103);
         assert!(placed.section.data[..0x81].iter().all(|byte| *byte == 0xAA));
-        assert!(
-            placed.section.data[0x81..0x100]
-                .iter()
-                .all(|byte| *byte == 0)
-        );
+        assert!(placed.section.data[0x81..0x100].iter().all(|byte| *byte == 0));
         assert_eq!(placed.section.data[0x100..], [0xBB; 3]);
     }
 

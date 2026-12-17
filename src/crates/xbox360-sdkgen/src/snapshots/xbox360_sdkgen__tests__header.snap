@@ -1,0 +1,59 @@
+---
+source: src/crates/xbox360-sdkgen/src/tests.rs
+expression: "header(&apis[0], \"test\", &guard)"
+---
+/* test */
+
+#ifndef XBOX360_API_XBOXKRNL_EXPORTS_H
+#define XBOX360_API_XBOXKRNL_EXPORTS_H
+
+#include <xbox360/xboxkrnl.h>
+
+struct _FOO_RESULT;
+
+typedef ULONG FOO_KIND;
+
+XBOX360_EXTERN_C_START
+
+XBOXKRNL_IMPORT(0x003) ULONG DbgPrint(const char *Format, ...);
+
+XBOXKRNL_IMPORT(0x010) struct _FOO_RESULT *FooQuery(
+    FOO_KIND Kind,
+    VOID (*Routine)(PVOID Context),
+    UCHAR Table[4],
+    ULONG type);
+
+/**
+ * Waits for Interval.
+ * Returns a status.
+ */
+XBOXKRNL_IMPORT(0x01A) NTSTATUS KeDelayExecutionThread(
+    KPROCESSOR_MODE WaitMode,
+    BOOLEAN Alertable,
+    LONGLONG Interval);
+
+XBOXKRNL_IMPORT(0x052) DECLSPEC_NORETURN VOID KeBugCheck(ULONG BugCheckCode);
+
+/** Sets the page protection of a range. */
+XBOXKRNL_IMPORT(0x0C7) VOID MmSetAddressProtect(
+    PVOID BaseAddress,
+    ULONG NumberOfBytes,
+    ULONG NewProtect);
+
+/** The hardware of the console. */
+XBOXKRNL_IMPORT(0x156) extern XBOX_HARDWARE_INFO *__imp_XboxHardwareInfo;
+#define XboxHardwareInfo (*__imp_XboxHardwareInfo)
+
+XBOXKRNL_IMPORT(0x1AE) extern CHAR (*__imp_ExLoadedCommandLine)[EX_LOADED_COMMAND_LINE_SIZE];
+#define ExLoadedCommandLine (*__imp_ExLoadedCommandLine)
+
+/* No established prototype. */
+#define XBOXKRNL_ORDINAL_XeKeysReserved666 0x2CD
+
+XBOXKRNL_IMPORT(0x2CE) extern void *__imp_KeUnknownTable;
+
+XBOXKRNL_IMPORT(0x2D0) XBOX360_PPC64_ONLY VOID EtxLog(LONGLONG Id, const char *Format, ...);
+
+XBOX360_EXTERN_C_END
+
+#endif /* XBOX360_API_XBOXKRNL_EXPORTS_H */

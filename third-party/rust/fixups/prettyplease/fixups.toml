@@ -1,0 +1,2 @@
+# The build script only declares cfg names for the lints.
+buildscript.run = false

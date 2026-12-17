@@ -125,31 +125,6 @@ typedef enum _XINPUT_PAD_KEY {
     VK_PAD_LTHUMB_LEFT = 0x5823,
 } XINPUT_PAD_KEY;
 
-/**
- * Reads the capabilities of the controller of a user slot.
- * Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.
- */
-XAM_IMPORT(0x190) DWORD XamInputGetCapabilities(DWORD UserIndex, DWORD Flags, PXINPUT_CAPABILITIES Capabilities);
-
-/**
- * Reads the state of the controller of a user slot.
- * Returns a Win32 error code: ERROR_DEVICE_NOT_CONNECTED without a controller.
- */
-XAM_IMPORT(0x191) DWORD XamInputGetState(DWORD UserIndex, DWORD Flags, PXINPUT_STATE State);
-
-/**
- * Sets the motor speeds of the controller of a user slot. Xenia ignores Flags.
- * Returns a Win32 error code.
- */
-XAM_IMPORT(0x192) DWORD XamInputSetState(DWORD UserIndex, DWORD Flags, const XINPUT_VIBRATION *Vibration);
-
-/**
- * Takes the next queued key transition. UserIndex points to the user slot, or
- * with XINPUT_FLAG_ANYUSER in Flags receives the slot of the keystroke.
- * Returns a Win32 error code; nonzero when no keystroke is queued.
- */
-XAM_IMPORT(0x198) DWORD XamInputGetKeystrokeEx(PDWORD UserIndex, DWORD Flags, PXINPUT_KEYSTROKE Keystroke);
-
 XBOX360_EXTERN_C_END
 
 #endif

@@ -100,45 +100,6 @@ typedef struct _XMA_CONTEXT_INIT {
 C_ASSERT(__builtin_offsetof(XMA_CONTEXT_INIT, LoopData) == 0x2C);
 C_ASSERT(sizeof(XMA_CONTEXT_INIT) == 0x38);
 
-/** Allocates one hardware XMA decoder context. */
-XBOXKRNL_IMPORT(0x224) HRESULT XMACreateContext(PXMA_CONTEXT_DATA *Context);
-
-/** Initializes an allocated XMA decoder context. */
-XBOXKRNL_IMPORT(0x225) VOID XMAInitializeContext(PXMA_CONTEXT_DATA Context, const XMA_CONTEXT_INIT *ContextInit);
-
-/** Releases a hardware XMA decoder context. */
-XBOXKRNL_IMPORT(0x226) VOID XMAReleaseContext(PXMA_CONTEXT_DATA Context);
-
-/** Enables a hardware XMA decoder context. */
-XBOXKRNL_IMPORT(0x227) VOID XMAEnableContext(PXMA_CONTEXT_DATA Context);
-
-/** Disables a hardware XMA decoder context. Wait waits for in-flight decoder work. */
-XBOXKRNL_IMPORT(0x228) HRESULT XMADisableContext(PXMA_CONTEXT_DATA Context, BOOL Wait);
-
-/** Returns the decoder's output ring write offset in 256-byte blocks. */
-XBOXKRNL_IMPORT(0x229) DWORD XMAGetOutputBufferWriteOffset(PXMA_CONTEXT_DATA Context);
-
-/** Sets the output ring read offset in 256-byte blocks. */
-XBOXKRNL_IMPORT(0x22A) VOID XMASetOutputBufferReadOffset(PXMA_CONTEXT_DATA Context, DWORD Offset);
-
-/** Returns the output ring read offset in 256-byte blocks. */
-XBOXKRNL_IMPORT(0x22B) DWORD XMAGetOutputBufferReadOffset(PXMA_CONTEXT_DATA Context);
-
-/** Marks the output ring of an XMA decoder context valid. */
-XBOXKRNL_IMPORT(0x22C) VOID XMASetOutputBufferValid(PXMA_CONTEXT_DATA Context);
-
-/** Returns whether the output ring is valid. */
-XBOXKRNL_IMPORT(0x22D) BOOL XMAIsOutputBufferValid(PXMA_CONTEXT_DATA Context);
-
-/** Marks input buffer zero of an XMA decoder context valid. */
-XBOXKRNL_IMPORT(0x22E) VOID XMASetInputBuffer0Valid(PXMA_CONTEXT_DATA Context);
-
-/** Returns whether input buffer zero is valid. */
-XBOXKRNL_IMPORT(0x22F) BOOL XMAIsInputBuffer0Valid(PXMA_CONTEXT_DATA Context);
-
-/** Waits until the decoder is not working on Context. */
-XBOXKRNL_IMPORT(0x235) VOID XMABlockWhileInUse(PXMA_CONTEXT_DATA Context);
-
 XBOX360_EXTERN_C_END
 
 #endif

@@ -12,5 +12,7 @@
 #include <xbox360/xam/input.h>
 #include <xbox360/xam/notify.h>
 #include <xbox360/xam/system.h>
+/* The imports, generated from src/sdk/api/xam.toml. */
+#include <xbox360/xam/exports.h>
 
 #endif

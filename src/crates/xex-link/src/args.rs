@@ -11,11 +11,14 @@ use crate::resources::ResourceFile;
 pub const USAGE: &str = "\
 usage: xex-link <input.elf> <output.xex> [--manifest PATH] [--resource NAME=PATH]...
        xex-link link-script <output.x> [--manifest PATH]
+       xex-link imports <input.xex> [--expect LINE]...
 
-The first form converts a linked ELF into a XEX. The second writes the GNU ld
-script that places the sections of a module for the manifest: code at the load
-address plus one page (the first page holds the headers), each kind of section
-on its own pages.
+The first form converts a linked ELF into a XEX. The third prints the imports
+of a XEX, one `<library> <ordinal> function|variable` line each, and with
+--expect fails unless they are exactly the --expect lines. The second writes
+the GNU ld script that places the sections of a module for the manifest: code
+at the load address plus one page (the first page holds the headers), each
+kind of section on its own pages.
 
 options:
   --manifest PATH         TOML file of XEX metadata; every key is optional
@@ -59,6 +62,7 @@ manifest keys:
 pub enum Command {
     Link(Config),
     LinkScript { output: String, manifest: Manifest },
+    Imports { input: String, expect: Vec<String> },
 }
 
 pub struct Config {
@@ -72,6 +76,10 @@ impl Command {
     /// Parse the process arguments. `--help` prints usage and exits.
     pub fn from_args() -> Result<Self> {
         let mut args = std::env::args().skip(1).peekable();
+        if args.peek().is_some_and(|arg| arg == "imports") {
+            args.next();
+            return Self::imports(args);
+        }
         let script = args.peek().is_some_and(|arg| arg == "link-script");
         if script {
             args.next();
@@ -83,15 +91,11 @@ impl Command {
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--manifest" => {
-                    let path = args
-                        .next()
-                        .ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
+                    let path = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
                     manifest_path = Some(path);
                 }
                 "--resource" if !script => {
-                    let value = args
-                        .next()
-                        .ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
+                    let value = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
                     resources.push(ResourceFile::parse(&value)?);
                 }
                 "-h" | "--help" => {
@@ -108,8 +112,8 @@ impl Command {
         let manifest = match manifest_path {
             Some(path) => {
                 let text = io(&path, std::fs::read_to_string(&path))?;
-                let (manifest, warnings) = Manifest::parse(Path::new(&path), &text)
-                    .map_err(|e| XexLinkError::Manifest(e).into_report())?;
+                let (manifest, warnings) =
+                    Manifest::parse(Path::new(&path), &text).map_err(|e| XexLinkError::Manifest(e).into_report())?;
                 for warning in warnings {
                     eprintln!("xex-link: warning: manifest {path}: {warning}");
                 }
@@ -133,11 +137,25 @@ impl Command {
         let (Some(input), Some(output)) = (paths.next(), paths.next()) else {
             return Err(XexLinkError::MissingPaths.into_report());
         };
-        Ok(Self::Link(Config {
-            input,
-            output,
-            manifest,
-            resources,
-        }))
+        Ok(Self::Link(Config { input, output, manifest, resources }))
+    }
+
+    fn imports(mut args: impl Iterator<Item = String>) -> Result<Self> {
+        let mut input = None;
+        let mut expect = Vec::new();
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--expect" => {
+                    let line = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
+                    expect.push(line);
+                }
+                _ if arg.starts_with('-') || input.is_some() => {
+                    return Err(XexLinkError::UnexpectedArg(arg).into_report());
+                }
+                _ => input = Some(arg),
+            }
+        }
+        let input = input.ok_or_else(|| XexLinkError::MissingPaths.into_report())?;
+        Ok(Self::Imports { input, expect })
     }
 }

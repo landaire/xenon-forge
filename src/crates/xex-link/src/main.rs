@@ -13,6 +13,7 @@ mod exports;
 mod imports;
 mod layout;
 mod link;
+mod listing;
 mod manifest;
 mod pdata;
 mod pe;
@@ -26,14 +27,14 @@ use crate::args::USAGE;
 use crate::error::Result;
 use crate::error::io;
 use crate::link::link;
+use crate::listing::imports;
 use crate::script::link_script;
 
 fn run(command: Command) -> Result<()> {
     match command {
         Command::Link(config) => link(config),
-        Command::LinkScript { output, manifest } => {
-            io(&output, std::fs::write(&output, link_script(&manifest)))
-        }
+        Command::LinkScript { output, manifest } => io(&output, std::fs::write(&output, link_script(&manifest))),
+        Command::Imports { input, expect } => imports(&input, &expect),
     }
 }
 

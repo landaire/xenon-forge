@@ -1,0 +1,16 @@
+---
+source: src/crates/xbox360-sdkgen/src/tests.rs
+expression: "thunks::ppc64(&scanned, \"test\", None)"
+---
+/* test */
+#include "macros.inc"
+
+xbox360_thunk DbgPrint, 0x01000003
+xbox360_thunk EtxLog, 0x010002d0
+xbox360_thunk FooQuery, 0x01000010
+xbox360_noreturn KeBugCheck, 0x01000052, 0
+xbox360_thunk KeDelayExecutionThread, 0x0100001a
+xbox360_thunk MmSetAddressProtect, 0x010000c7
+xbox360_slot __imp_ExLoadedCommandLine, 0x000001ae
+xbox360_slot __imp_KeUnknownTable, 0x000002ce
+xbox360_slot __imp_XboxHardwareInfo, 0x00000156
