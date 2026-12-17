@@ -1,4 +1,4 @@
-load("//buck:sdkgen.bzl", "generated_check_test")
+load("//buck:sdkgen.bzl", "bindgen_run", "generated_check_test")
 
 # The API descriptions of the SDK's imports, which src/crates/xbox360-sdkgen
 # turns into the headers include/xbox360/xboxkrnl/exports.h and
@@ -64,8 +64,7 @@ command_alias(
     args = _ARGUMENTS,
 )
 
-command_alias(
+bindgen_run(
     name = "generate-ffi",
-    exe = "//src/tools/xbox360-bindgen:xbox360-bindgen",
-    args = _BINDGEN_ARGUMENTS,
+    bindgen_arguments = _BINDGEN_ARGUMENTS,
 )

@@ -104,7 +104,7 @@ The API descriptions in `src/sdk/api` are the source of truth. C and C++ titles 
 - The headers `src/sdk/include/xbox360/xboxkrnl/exports.h` and `xam/exports.h`, which the other headers include.
 - The thunk library `thunks/ppc32.S` and `ppc64.S`: one invocation per import of the macros in `thunks/macros.inc`, which define a function under each function import's own name and a slot `__imp_<name>` for each data import, each in its own section so that `--gc-sections` drops the imports a module does not call. This crate assembles it, and C titles link it.
 
-`src/tools/xbox360-bindgen` generates `src/ffi.rs` of this crate from the headers, through bindgen. It loads libclang at run time, from `LIBCLANG_PATH` or `llvm-config` on `PATH`.
+`src/tools/xbox360-bindgen` generates `src/ffi.rs` of this crate from the headers, through bindgen. Buck runs it with the pinned libclang of `//third-party/libclang` (`--libclang`); run directly, it finds libclang through `LIBCLANG_PATH` or `llvm-config` on `PATH`.
 
 Generation fails for a function whose arguments the ppc32 stub cannot move to the console's locations, such as variadic arguments after a 64-bit fixed argument, unless its description sets `ppc64_only = true`. Such a function has no ppc32 stub, a ppc32 C call to it does not compile (`XBOX360_PPC64_ONLY`), and its Rust declaration exists only for `target_arch = "powerpc64"`.
 

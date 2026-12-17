@@ -3,6 +3,21 @@
 load("@prelude//decls:toolchains_common.bzl", "toolchains_common")
 load("@prelude//python_bootstrap:python_bootstrap.bzl", "PythonBootstrapToolchainInfo")
 
+def _bindgen_command(ctx: AnalysisContext, check: bool) -> cmd_args:
+    return cmd_args(
+        ctx.attrs._bindgen[RunInfo],
+        "--check" if check else [],
+        "--libclang",
+        ctx.attrs._libclang[DefaultInfo].default_outputs[0],
+        ctx.attrs.bindgen_arguments,
+    )
+
+_BINDGEN_ATTRS = {
+    "bindgen_arguments": attrs.list(attrs.string()),
+    "_bindgen": attrs.exec_dep(default = "//src/tools/xbox360-bindgen:xbox360-bindgen", providers = [RunInfo]),
+    "_libclang": attrs.exec_dep(default = "//third-party/libclang:libclang"),
+}
+
 def _generated_check_test_impl(ctx: AnalysisContext) -> list[Provider]:
     command = cmd_args(
         ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
@@ -11,9 +26,7 @@ def _generated_check_test_impl(ctx: AnalysisContext) -> list[Provider]:
         "--check",
         ctx.attrs.sdkgen_arguments,
         "--",
-        ctx.attrs._bindgen[RunInfo],
-        "--check",
-        ctx.attrs.bindgen_arguments,
+        _bindgen_command(ctx, check = True),
         hidden = ctx.attrs.srcs,
     )
     return [
@@ -31,19 +44,27 @@ def _generated_check_test_impl(ctx: AnalysisContext) -> list[Provider]:
 # xbox360-bindgen with `--check` and `bindgen_arguments`, paths relative to
 # the project root, so that the test fails when a checked-in output differs
 # from what its API descriptions and headers give. `srcs` are the
-# descriptions, which the test reads. xbox360-bindgen loads libclang from
-# LIBCLANG_PATH or llvm-config on PATH.
+# descriptions, which the test reads. xbox360-bindgen loads the pinned
+# libclang of //third-party/libclang.
 generated_check_test = rule(
     impl = _generated_check_test_impl,
-    attrs = {
-        "bindgen_arguments": attrs.list(attrs.string()),
+    attrs = _BINDGEN_ATTRS | {
         "sdkgen_arguments": attrs.list(attrs.string()),
         "srcs": attrs.list(attrs.source(), default = []),
-        "_bindgen": attrs.exec_dep(default = "//src/tools/xbox360-bindgen:xbox360-bindgen", providers = [RunInfo]),
         "_python_bootstrap_toolchain": toolchains_common.python_bootstrap(),
         "_run_all": attrs.source(default = "xbox360//buck:run_all.py"),
         "_sdkgen": attrs.exec_dep(default = "//src/crates/xbox360-sdkgen:xbox360-sdkgen", providers = [RunInfo]),
     },
+)
+
+def _bindgen_run_impl(ctx: AnalysisContext) -> list[Provider]:
+    return [DefaultInfo(), RunInfo(args = _bindgen_command(ctx, check = False))]
+
+# `buck2 run` from the project root runs xbox360-bindgen with
+# `bindgen_arguments` and the pinned libclang of //third-party/libclang.
+bindgen_run = rule(
+    impl = _bindgen_run_impl,
+    attrs = _BINDGEN_ATTRS,
 )
 
 def _xex_imports_test_impl(ctx: AnalysisContext) -> list[Provider]:

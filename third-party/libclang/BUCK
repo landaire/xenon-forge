@@ -1,0 +1,46 @@
+# libclang for xbox360-bindgen, so that generating and checking
+# src/crates/xbox360-sys/src/ffi.rs needs no libclang on the host. The
+# archives are the wheels of the `libclang` package on PyPI (LLVM 18.1.1),
+# each holding the library in libclang-18.1.1.data/platlib/clang/native.
+
+# os -> cpu -> wheel file name and its SHA-256.
+_WHEELS = {
+    "linux": {
+        "arm64": ("libclang-18.1.1-py2.py3-none-manylinux2014_aarch64.whl", "54dda940a4a0491a9d1532bf071ea3ef26e6dbaf03b5000ed94dd7174e8f9592"),
+        "x86_64": ("libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl", "c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b"),
+    },
+    "macos": {
+        "arm64": ("libclang-18.1.1-py2.py3-none-macosx_11_0_arm64.whl", "83ce5045d101b669ac38e6da8e58765f12da2d3aafb3b9b98d88b286a60964d8"),
+        "x86_64": ("libclang-18.1.1-py2.py3-none-macosx_10_9_x86_64.whl", "6f14c3f194704e5d09769108f03185fce7acaf1d1ae4bbb2f30a72c2400cb7c5"),
+    },
+    "windows": {
+        "arm64": ("libclang-18.1.1-py2.py3-none-win_arm64.whl", "3f0e1f49f04d3cd198985fea0511576b0aee16f9ff0e0f0cad7f9c57ec3c20e8"),
+        "x86_64": ("libclang-18.1.1-py2.py3-none-win_amd64.whl", "4dd2d3b82fab35e2bf9ca717d7b63ac990a3519c7e312f19fa8e86dcc712f7fb"),
+    },
+}
+
+[
+    http_archive(
+        name = "libclang-{}-{}".format(os_name, cpu),
+        sha256 = sha256,
+        strip_prefix = "libclang-18.1.1.data/platlib/clang/native",
+        type = "zip",
+        urls = ["https://files.pythonhosted.org/packages/py2.py3/l/libclang/" + wheel],
+    )
+    for os_name, cpus in _WHEELS.items()
+    for cpu, (wheel, sha256) in cpus.items()
+]
+
+# The directory that holds libclang for the host that runs xbox360-bindgen;
+# depend on it with an exec dep.
+alias(
+    name = "libclang",
+    actual = select({
+        "prelude//os:" + os_name: select({
+            "prelude//cpu:" + cpu: ":libclang-{}-{}".format(os_name, cpu)
+            for cpu in cpus
+        })
+        for os_name, cpus in _WHEELS.items()
+    }),
+    visibility = ["PUBLIC"],
+)
