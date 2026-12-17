@@ -2606,6 +2606,11 @@ params = [
 [[export]]
 ordinal = 0x14C
 name = "_vscprintf"
+doc = """
+Returns the length of what Format and ArgList give, without the
+terminating null. ArgList is a console va_list, as for _vsnprintf."""
+returns = "INT"
+params = ["PCSZ Format", "PVOID ArgList"]
 
 [[export]]
 ordinal = 0x14D

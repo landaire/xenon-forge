@@ -2026,5 +2026,6 @@ xbox360_thunk _scwprintf, 0x0100013c
 xbox360_thunk _snprintf, 0x0100013a
 xbox360_thunk _snwprintf, 0x0100013d
 xbox360_thunk _swprintf, 0x0100013e
+xbox360_thunk _vscprintf, 0x0100014c
 xbox360_thunk _vsnprintf, 0x0100014d
 xbox360_thunk sprintf, 0x0100013b

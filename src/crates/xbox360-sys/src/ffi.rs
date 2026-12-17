@@ -519,7 +519,6 @@ pub const XBOXKRNL_ORDINAL_KeSetCurrentStackPointers: u32 = 155;
 pub const XBOXKRNL_ORDINAL_KeSetSocRegister: u32 = 164;
 pub const XBOXKRNL_ORDINAL_KeSetTimer: u32 = 166;
 pub const XBOXKRNL_ORDINAL_KeSweepDcacheRange: u32 = 170;
-pub const XBOXKRNL_ORDINAL__vscprintf: u32 = 332;
 pub const XBOXKRNL_ORDINAL_vsprintf: u32 = 334;
 pub const XBOXKRNL_ORDINAL__vscwprintf: u32 = 335;
 pub const XBOXKRNL_ORDINAL__vsnwprintf: u32 = 336;
@@ -10133,6 +10132,9 @@ unsafe extern "C" {
         InFunction: PBOOLEAN,
         EstablisherFrame: PULONG_PTR,
     ) -> ULONG_PTR;
+    /** Returns the length of what Format and ArgList give, without the
+ terminating null. ArgList is a console va_list, as for _vsnprintf.*/
+    pub fn _vscprintf(Format: PCSZ, ArgList: PVOID) -> INT;
     /** Formats into Buffer from a va_list. ArgList is a console va_list: 8-byte
  slots, 32-bit values in the low word.*/
     pub fn _vsnprintf(Buffer: PCHAR, Count: SIZE_T, Format: PCSZ, ArgList: PVOID) -> INT;

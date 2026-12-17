@@ -4470,5 +4470,6 @@ xbox360_stub _scwprintf, 0x0100013c
 xbox360_stub _snprintf, 0x0100013a
 xbox360_stub _snwprintf, 0x0100013d
 xbox360_stub _swprintf, 0x0100013e
+xbox360_stub _vscprintf, 0x0100014c
 xbox360_stub _vsnprintf, 0x0100014d
 xbox360_stub sprintf, 0x0100013b

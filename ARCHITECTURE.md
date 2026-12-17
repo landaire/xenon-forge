@@ -138,6 +138,12 @@ expects, runs the static constructors of `.init_array`, splits
 `main(argc, argv)`. `//src/sdk:crt-dll` defines `_start` for DLLs and system
 modules, which calls `DllMain(Module, Reason, Reserved)`.
 
+`//src/sdk:libc` is the C library of C and C++ modules, which the C rules
+add to every target: string and memory functions of its own, `malloc` over
+the kernel pool and `snprintf` over the kernel's `_vsnprintf`, which it
+calls once per conversion with the argument converted into a console
+va_list slot. Its functions are weak and each in its own section.
+
 ## Threading model
 
 `ExCreateThread(handle_out, stack_size, tid_out, xapi_startup, start, ctx,

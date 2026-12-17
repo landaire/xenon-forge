@@ -1,0 +1,54 @@
+load("//buck:sdkgen.bzl", "xex_imports_test")
+load("//buck:xex.bzl", "xbox360_c_title")
+
+# Titles that use the C library, for PPC32 and powerpc64 ILP32 code.
+_CODEGENS = [
+    ("", []),
+    ("-ppc64", ["//platforms:codegen[ppc64-ilp32]"]),
+]
+
+# The imports of the C runtime: XexExecutableModuleHandle.
+_CRT_IMPORTS = ["xboxkrnl.exe 0x01ae variable"]
+
+[
+    xbox360_c_title(
+        name = name + suffix,
+        srcs = [src],
+        deps = ["//src/sdk:crt"],
+        manifest = "xex.toml",
+        modifiers = modifiers,
+    )
+    for name, src in [
+        ("libc", "libc.c"),
+        ("strings", "strings.c"),
+    ]
+    for suffix, modifiers in _CODEGENS
+]
+
+# DbgPrint, then the pool and the formatter: ExAllocatePoolWithTag,
+# ExFreePool, ExQueryPoolBlockSize, _vscprintf and _vsnprintf.
+[
+    xex_imports_test(
+        name = "libc{}-imports-test".format(suffix),
+        xex = ":libc" + suffix,
+        expect = [
+            "xboxkrnl.exe 0x0003 function",
+            "xboxkrnl.exe 0x000a function",
+            "xboxkrnl.exe 0x000f function",
+            "xboxkrnl.exe 0x0013 function",
+            "xboxkrnl.exe 0x014c function",
+            "xboxkrnl.exe 0x014d function",
+        ] + _CRT_IMPORTS,
+    )
+    for suffix, _ in _CODEGENS
+]
+
+# The string functions import nothing.
+[
+    xex_imports_test(
+        name = "strings{}-imports-test".format(suffix),
+        xex = ":strings" + suffix,
+        expect = _CRT_IMPORTS,
+    )
+    for suffix, _ in _CODEGENS
+]

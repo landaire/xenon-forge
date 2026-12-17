@@ -331,11 +331,11 @@ Xbox360CLibraryInfo = provider(fields = {
     "objects": provider_field(list[Artifact]),
 })
 
-def _c_dependencies(deps: list[Dependency]) -> (list[Artifact], list[Artifact]):
-    """The include directories and objects of `deps`, each once."""
+def _c_dependencies(ctx: AnalysisContext) -> (list[Artifact], list[Artifact]):
+    """The include directories and objects of `deps` and then `libc`, each once."""
     includes = []
     objects = []
-    for dep in deps:
+    for dep in ctx.attrs.deps + ctx.attrs.libc:
         library = dep[Xbox360CLibraryInfo]
         includes.extend([include for include in library.includes if include not in includes])
         objects.extend([obj for obj in library.objects if obj not in objects])
@@ -349,8 +349,10 @@ def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], priv
         cmd_args(
             ctx.attrs._clang[RunInfo],
             "--target=" + ctx.attrs._clang[Xbox360ClangInfo].target_triple,
-            # No C library exists for the console. C++ compiles as hosted,
-            # where `main` is not mangled, so the C runtime can call it.
+            # clang assumes nothing of library functions, but still calls
+            # memcpy, memset and memmove for copies and initializers: the
+            # C library of src/sdk/libc defines them. C++ compiles as
+            # hosted, where `main` is not mangled, so the C runtime can call it.
             [] if is_cxx else "-ffreestanding",
             "-fno-builtin",
             # Optimization and debug information of the build mode. Debug
@@ -373,7 +375,7 @@ def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], priv
     return obj
 
 def _xbox360_c_library_impl(ctx: AnalysisContext) -> list[Provider]:
-    includes, dependency_objects = _c_dependencies(ctx.attrs.deps)
+    includes, dependency_objects = _c_dependencies(ctx)
     if ctx.attrs.headers:
         headers = {}
         for header in ctx.attrs.headers:
@@ -392,6 +394,10 @@ _C_ATTRS = {
     # After the flags of the build mode, so they can override them.
     "compiler_flags": attrs.list(attrs.string(), default = []),
     "cxx_compiler_flags": attrs.list(attrs.string(), default = []),
+    # The C library (src/sdk/libc): its headers come after those of `deps`
+    # and its objects link with them. Its functions are weak, so a module's
+    # own definitions replace them. [] leaves it out.
+    "libc": attrs.list(attrs.dep(providers = [Xbox360CLibraryInfo]), default = ["xbox360//src/sdk:libc"]),
     "srcs": attrs.list(attrs.source(), default = []),
     "_mode_flags": attrs.list(attrs.string(), default = xbox360_c_flags()),
     "_clang": attrs.toolchain_dep(
@@ -403,9 +409,10 @@ _C_ATTRS = {
 # Headers and C, C++ or assembly sources for C and C++ titles. `headers`
 # are included relative to `header_root`, a directory of the package.
 # `private_headers` are only for `srcs`, which include them from their own
-# directory. `deps` are other libraries, whose headers `srcs` include. The
-# objects of `srcs` and `deps` link into each title that depends on the
-# library; with --gc-sections, only the sections the title reaches stay.
+# directory. `deps` are other libraries, whose headers `srcs` include, and
+# `libc` the C library. The objects of `srcs` and `deps` link into each
+# title that depends on the library; with --gc-sections, only the sections
+# the title reaches stay.
 xbox360_c_library = rule(
     impl = _xbox360_c_library_impl,
     attrs = _C_ATTRS | {
@@ -417,7 +424,7 @@ xbox360_c_library = rule(
 )
 
 def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
-    includes, library_objects = _c_dependencies(ctx.attrs.deps)
+    includes, library_objects = _c_dependencies(ctx)
     objects = [_compile(ctx, src, includes) for src in ctx.attrs.srcs] + library_objects
     link_script = ctx.attrs.link_script or _generated_link_script(ctx, ctx.attrs.manifest)
 
@@ -452,15 +459,15 @@ def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
     ]
 
 # A XEX from C and C++ sources. The configured clang compiles them for
-# big-endian PowerPC without a C or C++ library, and its linker links the
-# objects with --gc-sections and the GNU ld script `link_script`, by
-# default the one xex-link derives from `manifest`. `compiler_flags` apply
-# to every source, `cxx_compiler_flags` only to C++ sources (.cc, .cpp,
-# .cxx); they follow the flags of the build mode. `deps` are
-# `xbox360_c_library` targets: a title lists `xbox360//src/sdk:crt`, which
-# defines `_start` and calls `main`, and brings the Xbox 360 headers and
-# import thunks; a DLL lists `xbox360//src/sdk:crt-dll`, which calls
-# `DllMain`.
+# big-endian PowerPC with the C library of src/sdk/libc (`libc`) and no C++
+# library, and its linker links the objects with --gc-sections and the GNU
+# ld script `link_script`, by default the one xex-link derives from
+# `manifest`. `compiler_flags` apply to every source, `cxx_compiler_flags`
+# only to C++ sources (.cc, .cpp, .cxx); they follow the flags of the build
+# mode. `deps` are `xbox360_c_library` targets: a title lists
+# `xbox360//src/sdk:crt`, which defines `_start` and calls `main`, and
+# brings the Xbox 360 headers and import thunks; a DLL lists
+# `xbox360//src/sdk:crt-dll`, which calls `DllMain`.
 xbox360_c_title = rule(
     impl = _xbox360_c_title_impl,
     attrs = _XEX_ATTRS | _C_ATTRS | {

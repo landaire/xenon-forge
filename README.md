@@ -88,6 +88,15 @@ xbox360_modifiers()
 
 C and C++ titles are `xbox360_c_title` targets with `//src/sdk:crt` in `deps` and `int main(int argc, char **argv)`; DLLs use `//src/sdk:crt-dll` and `DllMain`. `compiler_flags` add to the flags of the mode. Titles get the link script that xex-link derives from their `xex.toml` unless they set `link_script`. See [`src/examples/chello`](/src/examples/chello).
 
+Every `xbox360_c_title` and `xbox360_c_library` uses the C library [`//src/sdk:libc`](/src/sdk/libc) unless it sets `libc = []`. Sources still compile with `-ffreestanding -fno-builtin`; the calls clang emits for struct copies and initializers resolve to the library. It has:
+
+- `<string.h>`: `memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `strlen`, `strnlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strncat`, `strchr`, `strrchr`, `strstr`, `strspn`, `strcspn`, `strpbrk`, `strdup`, `strndup`.
+- `<stdlib.h>`: `malloc`, `calloc`, `realloc`, `free`, `abs`, `labs`, `llabs`, `strtol`, `strtoll`, `strtoul`, `strtoull`, `atoi`, `atol`, `atoll`, `qsort`, `bsearch`. No `errno` exists: out of range conversions give the limit of the type.
+- `<stdio.h>`: `snprintf` and `vsnprintf` with the C standard's return value and termination. The kernel's `_vsnprintf` formats each conversion: `d i o u x X` with `hh h l ll j z t`, `c s p`, `e E f g G` (also with `l` and `L`), `n` and `%%`. Other conversions, such as `%a` or wide characters, make the result -1. Exponents have three digits and `%p` prints eight uppercase hex digits, as the kernel formats them.
+- From clang: `<stddef.h>`, `<stdint.h>`, `<stdarg.h>`, `<stdbool.h>`, `<limits.h>`, `<float.h>`.
+
+`malloc` allocates with `ExAllocatePoolWithTag` (tag `'libc'`) from the pool of the calling thread's process: on a title thread the title pool, whose pages are the title's memory and which the kernel resets when the title ends; on a system thread the system pool. Blocks are 8-byte aligned. Each function is in its own section and weak: a title links only what it calls and imports only the kernel exports those need (`ExAllocatePoolWithTag`, `ExFreePool`, `ExQueryPoolBlockSize`, `_vsnprintf`, `_vscprintf`), and a definition of its own replaces the library's. Rust's `compiler_builtins` defines its mem functions weak as well, so C and Rust objects link together. See [`src/examples/libc`](/src/examples/libc); `buck2 test //src/sdk:libc-test` runs the library's tests on the host.
+
 C and C++ compile with the clang of the pinned LLVM, which Buck2 downloads on x86_64 Linux, arm64 macOS and x86_64 Windows; clang from `PATH` is not used. On other hosts, name a clang with the PowerPC target with the `ppc32_clang` argument of `xbox360_toolchains`.
 
 C titles of the ILP32 code generation (`?ppc64-ilp32`) can use `__try` and `__except` with `-fborland-extensions`: clang emits a function table entry per function, xex-link writes them sorted as the image's exception directory and `//src/sdk:crt` provides the language handler. A guarded block catches exceptions of the functions it calls, not of its own instructions. See [`src/examples/cseh`](/src/examples/cseh).

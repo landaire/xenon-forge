@@ -1560,8 +1560,11 @@ XBOXKRNL_IMPORT(0x14B) ULONG_PTR RtlVirtualUnwind(
     PBOOLEAN InFunction,
     PULONG_PTR EstablisherFrame);
 
-/* No established prototype. */
-#define XBOXKRNL_ORDINAL__vscprintf 0x14C
+/**
+ * Returns the length of what Format and ArgList give, without the
+ * terminating null. ArgList is a console va_list, as for _vsnprintf.
+ */
+XBOXKRNL_IMPORT(0x14C) INT _vscprintf(PCSZ Format, PVOID ArgList);
 
 /**
  * Formats into Buffer from a va_list. ArgList is a console va_list: 8-byte

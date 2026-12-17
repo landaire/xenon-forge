@@ -1,3 +1,4 @@
+load("//buck:c_host_test.bzl", "xbox360_c_host_test")
 load("//buck:xex.bzl", "xbox360_c_library")
 
 # The Xbox 360 headers and the import thunks that tools/xbox360-bindgen
@@ -13,8 +14,57 @@ xbox360_c_library(
         "//platforms:codegen[ppc64-ilp32]": ["//src/crates/xbox360-sys:ppc64.S"],
         "DEFAULT": ["//src/crates/xbox360-sys:ppc32.S"],
     }),
+    # The C library depends on the thunks.
+    libc = [],
     visibility = ["PUBLIC"],
 )
+
+# The C library of console C and C++ modules, which every
+# `xbox360_c_library` and `xbox360_c_title` uses by default (`libc`):
+# <string.h>, the allocation, conversion and sorting functions of
+# <stdlib.h>, and snprintf and vsnprintf of <stdio.h>, formatted by the
+# kernel. The compiler brings <stddef.h>, <stdint.h>, <stdarg.h>,
+# <stdbool.h>, <limits.h> and <float.h>. Each function is in its own
+# section and weak. Optimized in every build mode, without vector code.
+xbox360_c_library(
+    name = "libc",
+    srcs = glob(["libc/*.c"]),
+    compiler_flags = [
+        "-O2",
+        "-fno-vectorize",
+        "-fno-slp-vectorize",
+        "-ffunction-sections",
+        "-fdata-sections",
+    ],
+    header_root = "libc/include",
+    headers = glob(["libc/include/*.h"]),
+    libc = [],
+    private_headers = ["libc/libc.h"],
+    deps = [":xbox360"],
+    visibility = ["PUBLIC"],
+)
+
+# The C library's sources compiled for the host, with 64-bit and with
+# 32-bit words in its word-at-a-time loops.
+[
+    xbox360_c_host_test(
+        name = name,
+        srcs = glob(["libc/*.c", "libc/test/*.c"]),
+        compiler_flags = [
+            "-O2",
+            "-g",
+            "-ffreestanding",
+            "-fno-builtin",
+            "-DXBOX360_LIBC_HOST_TEST",
+        ] + flags,
+        headers = glob(["libc/*.h", "libc/include/*.h", "libc/test/*.h"]),
+        include_directories = ["libc/include"],
+    )
+    for name, flags in [
+        ("libc-test", []),
+        ("libc-test-word32", ["-DLIBC_TEST_WORD32"]),
+    ]
+]
 
 # The entry of a C or C++ title: `_start` calls
 # `int main(int argc, char **argv)` with the arguments of the command line.
