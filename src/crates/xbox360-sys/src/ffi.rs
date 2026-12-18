@@ -4896,6 +4896,83 @@ pub type LDR_DATA_TABLE_ENTRY = _LDR_DATA_TABLE_ENTRY;
 pub type PLDR_DATA_TABLE_ENTRY = *mut _LDR_DATA_TABLE_ENTRY;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SHA_STATE {
+    pub Count: ULONG,
+    pub State: [ULONG; 5usize],
+    pub Buffer: [UCHAR; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_SHA_STATE",
+    ][::core::mem::size_of::<_XECRYPT_SHA_STATE>() - 88usize];
+    [
+        "Alignment of _XECRYPT_SHA_STATE",
+    ][::core::mem::align_of::<_XECRYPT_SHA_STATE>() - 4usize];
+    [
+        "Offset of field: _XECRYPT_SHA_STATE::Count",
+    ][::core::mem::offset_of!(_XECRYPT_SHA_STATE, Count) - 0usize];
+    [
+        "Offset of field: _XECRYPT_SHA_STATE::State",
+    ][::core::mem::offset_of!(_XECRYPT_SHA_STATE, State) - 4usize];
+    [
+        "Offset of field: _XECRYPT_SHA_STATE::Buffer",
+    ][::core::mem::offset_of!(_XECRYPT_SHA_STATE, Buffer) - 24usize];
+};
+pub type XECRYPT_SHA_STATE = _XECRYPT_SHA_STATE;
+pub type PXECRYPT_SHA_STATE = *mut _XECRYPT_SHA_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_SHA256_STATE {
+    pub Count: ULONG,
+    pub State: [ULONG; 8usize],
+    pub Buffer: [UCHAR; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_SHA256_STATE",
+    ][::core::mem::size_of::<_XECRYPT_SHA256_STATE>() - 100usize];
+    [
+        "Alignment of _XECRYPT_SHA256_STATE",
+    ][::core::mem::align_of::<_XECRYPT_SHA256_STATE>() - 4usize];
+    [
+        "Offset of field: _XECRYPT_SHA256_STATE::Count",
+    ][::core::mem::offset_of!(_XECRYPT_SHA256_STATE, Count) - 0usize];
+    [
+        "Offset of field: _XECRYPT_SHA256_STATE::State",
+    ][::core::mem::offset_of!(_XECRYPT_SHA256_STATE, State) - 4usize];
+    [
+        "Offset of field: _XECRYPT_SHA256_STATE::Buffer",
+    ][::core::mem::offset_of!(_XECRYPT_SHA256_STATE, Buffer) - 36usize];
+};
+pub type XECRYPT_SHA256_STATE = _XECRYPT_SHA256_STATE;
+pub type PXECRYPT_SHA256_STATE = *mut _XECRYPT_SHA256_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_AES_STATE {
+    pub EncryptKeys: [[ULONG; 4usize]; 11usize],
+    pub DecryptKeys: [[ULONG; 4usize]; 11usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_AES_STATE",
+    ][::core::mem::size_of::<_XECRYPT_AES_STATE>() - 352usize];
+    [
+        "Alignment of _XECRYPT_AES_STATE",
+    ][::core::mem::align_of::<_XECRYPT_AES_STATE>() - 4usize];
+    [
+        "Offset of field: _XECRYPT_AES_STATE::EncryptKeys",
+    ][::core::mem::offset_of!(_XECRYPT_AES_STATE, EncryptKeys) - 0usize];
+    [
+        "Offset of field: _XECRYPT_AES_STATE::DecryptKeys",
+    ][::core::mem::offset_of!(_XECRYPT_AES_STATE, DecryptKeys) - 176usize];
+};
+pub type XECRYPT_AES_STATE = _XECRYPT_AES_STATE;
+pub type PXECRYPT_AES_STATE = *mut _XECRYPT_AES_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct _XECRYPT_DES_STATE {
     pub KeyTable: [ULONG; 32usize],
 }
@@ -4913,6 +4990,118 @@ const _: () = {
 };
 pub type XECRYPT_DES_STATE = _XECRYPT_DES_STATE;
 pub type PXECRYPT_DES_STATE = *mut _XECRYPT_DES_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_DES3_STATE {
+    pub DesState: [XECRYPT_DES_STATE; 3usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_DES3_STATE",
+    ][::core::mem::size_of::<_XECRYPT_DES3_STATE>() - 384usize];
+    [
+        "Alignment of _XECRYPT_DES3_STATE",
+    ][::core::mem::align_of::<_XECRYPT_DES3_STATE>() - 4usize];
+    [
+        "Offset of field: _XECRYPT_DES3_STATE::DesState",
+    ][::core::mem::offset_of!(_XECRYPT_DES3_STATE, DesState) - 0usize];
+};
+pub type XECRYPT_DES3_STATE = _XECRYPT_DES3_STATE;
+pub type PXECRYPT_DES3_STATE = *mut _XECRYPT_DES3_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RC4_STATE {
+    pub S: [UCHAR; 256usize],
+    pub i: UCHAR,
+    pub j: UCHAR,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_RC4_STATE",
+    ][::core::mem::size_of::<_XECRYPT_RC4_STATE>() - 258usize];
+    [
+        "Alignment of _XECRYPT_RC4_STATE",
+    ][::core::mem::align_of::<_XECRYPT_RC4_STATE>() - 1usize];
+    [
+        "Offset of field: _XECRYPT_RC4_STATE::S",
+    ][::core::mem::offset_of!(_XECRYPT_RC4_STATE, S) - 0usize];
+    [
+        "Offset of field: _XECRYPT_RC4_STATE::i",
+    ][::core::mem::offset_of!(_XECRYPT_RC4_STATE, i) - 256usize];
+    [
+        "Offset of field: _XECRYPT_RC4_STATE::j",
+    ][::core::mem::offset_of!(_XECRYPT_RC4_STATE, j) - 257usize];
+};
+pub type XECRYPT_RC4_STATE = _XECRYPT_RC4_STATE;
+pub type PXECRYPT_RC4_STATE = *mut _XECRYPT_RC4_STATE;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RSA {
+    pub Cqw: ULONG,
+    pub PublicExponent: ULONG,
+    pub Reserved: ULONGLONG,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of _XECRYPT_RSA"][::core::mem::size_of::<_XECRYPT_RSA>() - 16usize];
+    ["Alignment of _XECRYPT_RSA"][::core::mem::align_of::<_XECRYPT_RSA>() - 8usize];
+    [
+        "Offset of field: _XECRYPT_RSA::Cqw",
+    ][::core::mem::offset_of!(_XECRYPT_RSA, Cqw) - 0usize];
+    [
+        "Offset of field: _XECRYPT_RSA::PublicExponent",
+    ][::core::mem::offset_of!(_XECRYPT_RSA, PublicExponent) - 4usize];
+    [
+        "Offset of field: _XECRYPT_RSA::Reserved",
+    ][::core::mem::offset_of!(_XECRYPT_RSA, Reserved) - 8usize];
+};
+pub type XECRYPT_RSA = _XECRYPT_RSA;
+pub type PXECRYPT_RSA = *mut _XECRYPT_RSA;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct _XECRYPT_RSAPRV_1024 {
+    pub Rsa: XECRYPT_RSA,
+    pub Modulus: [ULONGLONG; 16usize],
+    pub P: [ULONGLONG; 8usize],
+    pub Q: [ULONGLONG; 8usize],
+    pub DP: [ULONGLONG; 8usize],
+    pub DQ: [ULONGLONG; 8usize],
+    pub CR: [ULONGLONG; 8usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    [
+        "Size of _XECRYPT_RSAPRV_1024",
+    ][::core::mem::size_of::<_XECRYPT_RSAPRV_1024>() - 464usize];
+    [
+        "Alignment of _XECRYPT_RSAPRV_1024",
+    ][::core::mem::align_of::<_XECRYPT_RSAPRV_1024>() - 8usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::Rsa",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, Rsa) - 0usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::Modulus",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, Modulus) - 16usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::P",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, P) - 144usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::Q",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, Q) - 208usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::DP",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, DP) - 272usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::DQ",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, DQ) - 336usize];
+    [
+        "Offset of field: _XECRYPT_RSAPRV_1024::CR",
+    ][::core::mem::offset_of!(_XECRYPT_RSAPRV_1024, CR) - 400usize];
+};
+pub type XECRYPT_RSAPRV_1024 = _XECRYPT_RSAPRV_1024;
+pub type PXECRYPT_RSAPRV_1024 = *mut _XECRYPT_RSAPRV_1024;
 pub const XeCryptAesGcmEncrypt: _XECRYPT_AESGCM_DIRECTION = 0;
 pub const XeCryptAesGcmDecrypt: _XECRYPT_AESGCM_DIRECTION = 1;
 pub type _XECRYPT_AESGCM_DIRECTION = core::ffi::c_uint;
@@ -7317,16 +7506,6 @@ pub struct _XECRYPT_AES_KEY_SCHEDULE {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_AES_STATE {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_DES3_STATE {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct _XECRYPT_DH_GROUP {
     _unused: [u8; 0],
 }
@@ -7347,32 +7526,12 @@ pub struct _XECRYPT_MD5_STATE {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_RC4_STATE {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_RSA {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct _XECRYPT_RSAPUB_2048 {
     _unused: [u8; 0],
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_SHA256_STATE {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct _XECRYPT_SHA512_STATE {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct _XECRYPT_SHA_STATE {
     _unused: [u8; 0],
 }
 #[repr(C)]

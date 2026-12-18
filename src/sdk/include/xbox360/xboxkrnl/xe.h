@@ -9,12 +9,83 @@
 
 XBOX360_EXTERN_C_START
 
+/* SHA-1 state of XeCryptShaInit, XeCryptShaUpdate and XeCryptShaFinal. */
+typedef struct _XECRYPT_SHA_STATE {
+    ULONG Count;
+    ULONG State[5];
+    UCHAR Buffer[64];
+} XECRYPT_SHA_STATE, *PXECRYPT_SHA_STATE;
+
+C_ASSERT(__builtin_offsetof(XECRYPT_SHA_STATE, State) == 4);
+C_ASSERT(__builtin_offsetof(XECRYPT_SHA_STATE, Buffer) == 24);
+C_ASSERT(sizeof(XECRYPT_SHA_STATE) == 0x58);
+
+/* SHA-256 state of XeCryptSha256Init, XeCryptSha256Update and XeCryptSha256Final. */
+typedef struct _XECRYPT_SHA256_STATE {
+    ULONG Count;
+    ULONG State[8];
+    UCHAR Buffer[64];
+} XECRYPT_SHA256_STATE, *PXECRYPT_SHA256_STATE;
+
+C_ASSERT(sizeof(XECRYPT_SHA256_STATE) == 0x64);
+
+/* AES-128 key schedule of XeCryptAesKey: 11 round keys each way. */
+typedef struct _XECRYPT_AES_STATE {
+    ULONG EncryptKeys[11][4];
+    ULONG DecryptKeys[11][4];
+} XECRYPT_AES_STATE, *PXECRYPT_AES_STATE;
+
+C_ASSERT(__builtin_offsetof(XECRYPT_AES_STATE, DecryptKeys) == 0xB0);
+C_ASSERT(sizeof(XECRYPT_AES_STATE) == 0x160);
+
 /* DES key schedule of XeCryptDesKey: 16 rounds of two words. */
 typedef struct _XECRYPT_DES_STATE {
     ULONG KeyTable[32];
 } XECRYPT_DES_STATE, *PXECRYPT_DES_STATE;
 
 C_ASSERT(sizeof(XECRYPT_DES_STATE) == 0x80);
+
+/* Triple-DES key schedules of XeCryptDes3Key. */
+typedef struct _XECRYPT_DES3_STATE {
+    XECRYPT_DES_STATE DesState[3];
+} XECRYPT_DES3_STATE, *PXECRYPT_DES3_STATE;
+
+C_ASSERT(sizeof(XECRYPT_DES3_STATE) == 0x180);
+
+/* RC4 permutation and indexes of XeCryptRc4Key. */
+typedef struct _XECRYPT_RC4_STATE {
+    UCHAR S[256];
+    UCHAR i;
+    UCHAR j;
+} XECRYPT_RC4_STATE, *PXECRYPT_RC4_STATE;
+
+C_ASSERT(__builtin_offsetof(XECRYPT_RC4_STATE, i) == 0x100);
+C_ASSERT(sizeof(XECRYPT_RC4_STATE) == 0x102);
+
+/*
+ * RSA key header. The modulus of Cqw quadwords follows; a private key then
+ * has p, q, dp, dq and q^-1 mod p of Cqw / 2 quadwords each.
+ */
+typedef struct _XECRYPT_RSA {
+    ULONG Cqw;
+    ULONG PublicExponent;
+    ULONGLONG Reserved;
+} XECRYPT_RSA, *PXECRYPT_RSA;
+
+C_ASSERT(sizeof(XECRYPT_RSA) == 0x10);
+
+/* A 1024-bit RSA private key. */
+typedef struct _XECRYPT_RSAPRV_1024 {
+    XECRYPT_RSA Rsa;
+    ULONGLONG Modulus[16];
+    ULONGLONG P[8];
+    ULONGLONG Q[8];
+    ULONGLONG DP[8];
+    ULONGLONG DQ[8];
+    ULONGLONG CR[8];
+} XECRYPT_RSAPRV_1024, *PXECRYPT_RSAPRV_1024;
+
+C_ASSERT(sizeof(XECRYPT_RSAPRV_1024) == 0x1D0);
 
 /* Direction of an AES-GCM operation (XeCryptAesGcmInitialize). */
 typedef enum _XECRYPT_AESGCM_DIRECTION {
