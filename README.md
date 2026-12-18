@@ -159,7 +159,17 @@ bin/buck2 build //games:launcher[vscode] --show-output
 
 #### Tests on the console
 
-An `xbox360_devkit_test` runs a title on your console as a `buck2 test`. It follows the title's debug output and passes on a line you name. It fails on a line that starts with one of the `failure_prefixes`, on an exception, or when the title ends first. Without `console_xbdm`, or when the console does not answer, the test is skipped, so `buck2 test //...` works on any machine.
+An `xbox360_devkit_test` runs a title on your console as a `buck2 test`. It follows the title's debug output and passes on a line you name. It fails on a line that starts with one of the `failure_prefixes`, on an exception, or when the title ends first.
+
+The tests run only when you ask for them, so that `buck2 test //...` neither builds their titles nor touches a console:
+
+```toml
+[xbox360]
+  console_xbdm = "console_name_or_ip"
+  run_devkit_tests = true
+```
+
+Without `run_devkit_tests`, every devkit test reports a skip without contacting the console. With it, a test is still skipped without `console_xbdm` or when the console does not answer.
 
 ```python
 xbox360_devkit_test(
@@ -171,6 +181,16 @@ xbox360_devkit_test(
 ```
 
 The console is a Buck2 [local resource](https://buck2.build/docs/rule_authors/local_resources/) (`xbox360//buck:devkit`) with one instance, so these tests take turns. Set `reboot = True` for a title that does not end by itself. The console then restarts into its default title after the test.
+
+Across Buck2 daemons and other programs, a test holds a host lock from the upload of its title until the console restarts: an exclusive lock (`flock` outside Windows) of the file `devkit_lock`, `/tmp/xbox360-devkit.lock` by default (`%LOCALAPPDATA%\xbox360-devkit.lock` on Windows). A script that uses the console can take the same lock with `flock /tmp/xbox360-devkit.lock <command>`. A test waits up to `devkit_lock_timeout` seconds (3600 by default) for it, and then fails with the lock's holder in its message:
+
+```toml
+[xbox360]
+  devkit_lock = "/tmp/devkit.lock"
+  devkit_lock_timeout = 600
+```
+
+Every `xbox360_devkit_test` has the label `devkit`, so a test selection can leave them out by the target attribute `labels`.
 
 ### PPC64 ILP32
 

@@ -940,12 +940,33 @@ def xbox360_title(
 # Local resource type of the development kit in `[xbox360] console_xbdm`.
 _DEVKIT_RESOURCE = "xbox360_devkit"
 
+# The label of the tests that use the kit, by which a selection of tests can
+# leave them out.
+_DEVKIT_LABEL = "devkit"
+
+# The settings of the tests on the kit, in `[xbox360]`. They run only with
+# `run_devkit_tests = true`, and each holds the host lock `devkit_lock` for
+# its whole run (run_title.py).
+_DEVKIT_ATTRS = {
+    "_devkit_lock": attrs.string(default = read_root_config("xbox360", "devkit_lock") or ""),
+    "_devkit_lock_timeout": attrs.int(default = int(read_root_config("xbox360", "devkit_lock_timeout") or "3600")),
+    "_run_devkit_tests": attrs.bool(
+        default = (read_root_config("xbox360", "run_devkit_tests") or "false").lower() in ["1", "true", "yes", "on"],
+    ),
+}
+
 def _xbox360_devkit_impl(ctx: AnalysisContext) -> list[Provider]:
     setup = cmd_args(
         ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
         ctx.attrs._run_title,
         "--probe",
+        "--lock-timeout",
+        str(ctx.attrs._devkit_lock_timeout),
     )
+    if ctx.attrs._run_devkit_tests:
+        setup.add("--run-tests")
+    if ctx.attrs._devkit_lock:
+        setup.add("--lock", ctx.attrs._devkit_lock)
     xbdm_tool_fallback = ctx.attrs._xbdm_tool_fallback.get(RunInfo)
     if xbdm_tool_fallback:
         setup.add("--fallback-xbdm-tool", xbdm_tool_fallback)
@@ -955,15 +976,26 @@ def _xbox360_devkit_impl(ctx: AnalysisContext) -> list[Provider]:
         setup.add("--host", ctx.attrs._console_xbdm)
     return [
         DefaultInfo(),
-        LocalResourceInfo(setup = setup, resource_env_vars = {"XBOX360_DEVKIT": "host"}),
+        LocalResourceInfo(
+            setup = setup,
+            resource_env_vars = {
+                "XBOX360_DEVKIT": "host",
+                "XBOX360_DEVKIT_LOCK": "lock",
+                "XBOX360_DEVKIT_LOCK_TIMEOUT": "lock_timeout",
+            },
+        ),
     ]
 
 # The kit as a pool of one resource, so that its tests run one at a time.
-# The resource's host is empty when no console is configured or the
-# configured one does not answer, and the tests then report a skip.
+# The resource's host is empty when `run_devkit_tests` is off, when no
+# console is configured or when the configured one does not answer, and the
+# tests then report a skip. Without `run_devkit_tests` the console is not
+# contacted. `XBOX360_DEVKIT_LOCK` names the host lock that a test holds
+# while it uses the kit, and `XBOX360_DEVKIT_LOCK_TIMEOUT` the seconds that
+# it waits for it.
 xbox360_devkit = rule(
     impl = _xbox360_devkit_impl,
-    attrs = {
+    attrs = _DEVKIT_ATTRS | {
         "_console_xbdm": _TOOL_ATTRS["_console_xbdm"],
         "_python_bootstrap_toolchain": _TOOL_ATTRS["_python_bootstrap_toolchain"],
         "_run_title": _TOOL_ATTRS["_run_title"],
@@ -1007,6 +1039,22 @@ def _parse_devkit_result(stdout: str, stderr: str, exit_code: int) -> list[dict[
 def _xbox360_devkit_test_impl(ctx: AnalysisContext) -> list[Provider]:
     xex = ctx.attrs.title[DefaultInfo].default_outputs[0]
     python = ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter
+    name = ctx.attrs.title.label.name
+    listing_command = [python, "-c", "print({})".format(repr(name))]
+    if not ctx.attrs._run_devkit_tests:
+        # Neither the title nor the kit: the test only reports its skip.
+        return [
+            DefaultInfo(default_output = xex),
+            InternalRunnerTestInfo(
+                type = "xbox360_devkit",
+                listing_command = listing_command,
+                command = [cmd_args(python, ctx.attrs._run_title, "--test", "--tests-off")],
+                labels = ctx.attrs.labels,
+                parse_test_listing = _parse_devkit_listing,
+                parse_test_result = _parse_devkit_result,
+            ),
+        ]
+
     test = cmd_args("--test", "--ready", ctx.attrs.ready, "--timeout", str(ctx.attrs.timeout))
     for prefix in ctx.attrs.failure_prefixes:
         test.add("--failure-prefix", prefix)
@@ -1014,14 +1062,13 @@ def _xbox360_devkit_test_impl(ctx: AnalysisContext) -> list[Provider]:
         test.add("--title-argument", argument)
     if ctx.attrs.reboot:
         test.add("--reboot")
-    name = ctx.attrs.title.label.name
     return [
         DefaultInfo(default_output = xex),
         InternalRunnerTestInfo(
             type = "xbox360_devkit",
-            listing_command = [python, "-c", "print({})".format(repr(name))],
+            listing_command = listing_command,
             command = [_run_title_command(ctx, xex, test = test)],
-            labels = ["devkit"],
+            labels = ctx.attrs.labels,
             local_resources = {_DEVKIT_RESOURCE: ctx.attrs._devkit.label},
             required_local_resources = [
                 RequiredTestLocalResource(_DEVKIT_RESOURCE, listing = False, execution = True),
@@ -1031,16 +1078,11 @@ def _xbox360_devkit_test_impl(ctx: AnalysisContext) -> list[Provider]:
         ),
     ]
 
-# Runs `title` on the development kit and follows its debug output. The test
-# passes on a line equal to `ready`, and fails on a line that starts with
-# one of `failure_prefixes`, on an exception, when the title ends first and
-# after `timeout` seconds. With `reboot` the console then restarts into its
-# default title, for titles that do not end by themselves. It is skipped
-# without a kit (`xbox360_devkit`).
-xbox360_devkit_test = rule(
+_xbox360_devkit_test = rule(
     impl = _xbox360_devkit_test_impl,
-    attrs = _TOOL_ATTRS | {
+    attrs = _TOOL_ATTRS | _DEVKIT_ATTRS | {
         "failure_prefixes": attrs.list(attrs.string(), default = []),
+        "labels": attrs.list(attrs.string(), default = []),
         "ready": attrs.string(),
         "reboot": attrs.bool(default = False),
         "timeout": attrs.int(default = 300),
@@ -1049,3 +1091,24 @@ xbox360_devkit_test = rule(
         "_devkit": attrs.dep(providers = [LocalResourceInfo], default = "xbox360//buck:devkit"),
     },
 )
+
+def xbox360_devkit_test(name: str, labels: list[str] = [], **kwargs):
+    """Runs `title` on the development kit and follows its debug output.
+
+    The test passes on a line equal to `ready`, and fails on a line that
+    starts with one of `failure_prefixes`, on an exception, when the title
+    ends first and after `timeout` seconds. With `reboot` the console then
+    restarts into its default title, for titles that do not end by
+    themselves.
+
+    It runs only with `[xbox360] run_devkit_tests = true`; otherwise it
+    reports a skip without building the title or contacting the console. It
+    is also skipped without a kit (`xbox360_devkit`). While it uploads, runs
+    and restarts the title it holds the host lock `[xbox360] devkit_lock`.
+    The target carries the `devkit` label.
+    """
+    _xbox360_devkit_test(
+        name = name,
+        labels = labels + ([] if _DEVKIT_LABEL in labels else [_DEVKIT_LABEL]),
+        **kwargs
+    )

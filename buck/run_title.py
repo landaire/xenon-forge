@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Deploy and launch an Xbox 360 title, or load a system module, through
 xeedee. `--test` runs a title as a devkit test and `--probe` writes the
-devkit resource pool (xex.bzl, `xbox360_devkit_test`)."""
+devkit resource pool (xex.bzl, `xbox360_devkit_test`). A devkit test holds
+the host lock of `[xbox360] devkit_lock` while it uses the kit."""
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
+import contextlib
 from dataclasses import dataclass
 import errno
 import json
@@ -19,6 +22,12 @@ import subprocess
 import sys
 import threading
 import time
+from typing import IO
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 # Seconds that `xeedee ping` may take before the console counts as absent.
 PING_SECONDS = 10
@@ -26,6 +35,92 @@ PING_SECONDS = 10
 RESTART_SECONDS = 120
 # Seconds that `xeedee pix-notify` may take to subscribe.
 SUBSCRIBE_SECONDS = 30
+# Seconds that a devkit test waits for the devkit lock without
+# `[xbox360] devkit_lock_timeout`.
+LOCK_SECONDS = 3600
+TESTS_OFF = (
+    "devkit tests are off; set run_devkit_tests = true in [xbox360] of .buckconfig.local"
+)
+
+
+def default_lock_path() -> str:
+    """The devkit lock without `[xbox360] devkit_lock`. It is fixed rather
+    than in the temporary directory, which differs between shells and Buck2
+    tests."""
+    if sys.platform == "win32":
+        directory = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        return os.path.join(directory, "xbox360-devkit.lock")
+    return "/tmp/xbox360-devkit.lock"
+
+
+class LockTimeout(Exception):
+    pass
+
+
+def try_lock(file: IO[str]) -> bool:
+    try:
+        if sys.platform == "win32":
+            file.seek(0)
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        if error.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+            return False
+        raise
+    return True
+
+
+def lock_holder(path: str) -> str:
+    """` by <pid> <holder>` as the holder wrote it, or nothing when the lock
+    file names none, as when a `flock` command holds it."""
+    try:
+        with open(path, encoding="utf-8") as file:
+            holder = file.read().strip()
+    except OSError:
+        return ""
+    return f" by {holder}" if holder else ""
+
+
+@contextlib.contextmanager
+def lock_attempt(path: str, holder: str, timeout: float | None) -> Iterator[bool]:
+    """Holds the devkit lock `path`, an exclusive `flock` on POSIX, as
+    `flock(1)` takes it. Waits for it up to `timeout` seconds and raises
+    LockTimeout after; with no timeout, yields False at once when another
+    process holds it."""
+    with open(path, "a+", encoding="utf-8") as file:
+        deadline = time.monotonic() + (timeout or 0)
+        waiting = False
+        while not try_lock(file):
+            if timeout is None:
+                yield False
+                return
+            if time.monotonic() >= deadline:
+                raise LockTimeout(
+                    f"the devkit lock {path} stayed held{lock_holder(path)} for "
+                    f"{timeout:g} seconds ([xbox360] devkit_lock_timeout)"
+                )
+            if not waiting:
+                print(
+                    f"run_title.py: waiting up to {timeout:g} seconds for the devkit lock {path}"
+                    f"{lock_holder(path)}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                waiting = True
+            time.sleep(1)
+        # "a+" writes at the end, which the truncation moves to the start.
+        file.truncate(0)
+        file.write(f"{os.getpid()} {holder}\n")
+        file.flush()
+        try:
+            yield True
+        finally:
+            file.truncate(0)
+            file.flush()
+            if sys.platform == "win32":
+                file.seek(0)
+                msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def project_root(start: Path) -> Path:
@@ -295,20 +390,29 @@ def debug(
 
 def probe(arguments: argparse.Namespace) -> int:
     """Writes the `xbox360_devkit` resource pool: the kit, with an empty
-    host when none is configured or it does not answer."""
+    host when devkit tests are off, when none is configured or when it does
+    not answer, and the devkit lock."""
     available = ""
     host = arguments.host
-    if not host:
+    lock = arguments.lock or default_lock_path()
+    if not arguments.run_tests:
+        print(f"run_title.py: {TESTS_OFF}", file=sys.stderr)
+    elif not host:
         print("run_title.py: no console_xbdm, devkit tests skip", file=sys.stderr)
     else:
         tool = resolve_tool(
             arguments.xbdm_tool, "xeedee", arguments.fallback_xbdm_tool, "xbdm_tool"
         )
-        if console_answers(tool, host):
+        # A held lock means another test uses the kit, which may be
+        # restarting; the tests wait for the lock.
+        with lock_attempt(lock, "probe", None) as locked:
+            answers = not locked or console_answers(tool, host)
+        if answers:
             available = host
         else:
             print(f"run_title.py: {host} does not answer, devkit tests skip", file=sys.stderr)
-    print(json.dumps({"resources": [{"host": available}]}), flush=True)
+    resource = {"host": available, "lock": lock, "lock_timeout": str(arguments.lock_timeout)}
+    print(json.dumps({"resources": [resource]}), flush=True)
     return 0
 
 
@@ -489,6 +593,10 @@ def parse_arguments() -> argparse.Namespace:
     mode.add_argument("--debug-server", action="store_true")
     mode.add_argument("--probe", action="store_true", help="write the devkit resource pool")
     mode.add_argument("--test", action="store_true", help="run the title as a devkit test")
+    parser.add_argument("--run-tests", action="store_true", help="xbox360.run_devkit_tests")
+    parser.add_argument("--tests-off", action="store_true", help="report the test as skipped")
+    parser.add_argument("--lock", help="the devkit lock from xbox360.devkit_lock")
+    parser.add_argument("--lock-timeout", type=float, default=LOCK_SECONDS)
     parser.add_argument("--kd-tool")
     parser.add_argument("--fallback-kd-tool")
     parser.add_argument("--kd-target")
@@ -510,11 +618,17 @@ def main() -> int:
     arguments = parse_arguments()
     if arguments.probe:
         return probe(arguments)
+    if arguments.test and arguments.tests_off:
+        # The test runner appends the case name, which is the only argument.
+        name = " ".join(map(str, filter(None, [arguments.xex, *arguments.title_arguments])))
+        print(f"RESULT SKIP {name}: {TESTS_OFF}", flush=True)
+        return 0
     if arguments.xex is None:
         raise SystemExit("run_title.py: no XEX given")
     if arguments.test:
         # The test runner appends the case name, so the title gets only
-        # `--title-argument` values. The kit comes from the local resource.
+        # `--title-argument` values. The kit and its lock come from the
+        # local resource.
         name = " ".join(arguments.title_arguments) or arguments.xex.stem
         host = os.environ.get("XBOX360_DEVKIT", "")
         if not host:
@@ -522,19 +636,25 @@ def main() -> int:
             return 0
         if arguments.ready is None:
             raise SystemExit("run_title.py: --test requires --ready")
-        outcome = run_test(
-            resolve_tool(
-                arguments.xbdm_tool, "xeedee", arguments.fallback_xbdm_tool, "xbdm_tool"
-            ),
-            host,
-            remote_directory(arguments.directory, arguments.xex),
-            arguments.xex,
-            arguments.title_argument,
-            arguments.ready,
-            arguments.failure_prefix,
-            arguments.timeout,
-            arguments.reboot,
-        )
+        lock = os.environ.get("XBOX360_DEVKIT_LOCK") or default_lock_path()
+        timeout = float(os.environ.get("XBOX360_DEVKIT_LOCK_TIMEOUT") or LOCK_SECONDS)
+        try:
+            with lock_attempt(lock, f"{name} in {project_root(Path.cwd())}", timeout):
+                outcome = run_test(
+                    resolve_tool(
+                        arguments.xbdm_tool, "xeedee", arguments.fallback_xbdm_tool, "xbdm_tool"
+                    ),
+                    host,
+                    remote_directory(arguments.directory, arguments.xex),
+                    arguments.xex,
+                    arguments.title_argument,
+                    arguments.ready,
+                    arguments.failure_prefix,
+                    arguments.timeout,
+                    arguments.reboot,
+                )
+        except LockTimeout as error:
+            outcome = Outcome("FAIL", str(error))
         message = f": {outcome.message}" if outcome.message else ""
         print(f"RESULT {outcome.status} {name}{message}", flush=True)
         return 0 if outcome.status == "PASS" else 1
