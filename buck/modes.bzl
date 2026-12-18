@@ -24,13 +24,16 @@ XBOX360_MODIFIER_ALIASES = {
     "release-no-symbols": "xbox360//platforms:mode[release-no-symbols]",
 }
 
-def xbox360_modifiers(aliases: dict[str, str] = {}):
+def xbox360_modifiers(aliases: dict[str, str | list[str]] = {}, extra_data: dict[str, typing.Any] = {}):
     """Sets the configuration constructor of the project with the modifier
-    aliases of this cell and `aliases`, which take precedence."""
+    aliases of this cell and `aliases`, which take precedence. An alias may
+    name a list of constraint values. `extra_data` reaches the prelude's
+    configuration constructor, e.g. `buckconfig_backed_modifiers`, the
+    target of a `buckconfig_backed_modifiers` rule."""
     native.set_cfg_constructor(
         stage0 = cfg_constructor_pre_constraint_analysis,
         stage1 = cfg_constructor_post_constraint_analysis,
         key = MODIFIER_METADATA_KEY,
         aliases = struct(**(XBOX360_MODIFIER_ALIASES | aliases)),
-        extra_data = struct(),
+        extra_data = struct(**extra_data),
     )
