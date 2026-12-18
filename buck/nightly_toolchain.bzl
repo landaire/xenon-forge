@@ -6,25 +6,25 @@ NIGHTLY_TOOLCHAIN = {
     "hosts": {
         "linux": {
             "x86_64": {
-                "sha256": "a8cc19a4da5a52eb6f7468d0eabbc8263ce893cc629b5727426beb3535be27b0",
+                "sha256": "3716d55db6bc0f6448470007d40b24464bd25532735b73f5ed47e13eac8d74f9",
                 "strip_prefix": "xbox360-toolchain-x86_64-unknown-linux-gnu",
-                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-562871de673a/xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz",
+                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-3d798e514151/xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz",
             },
         },
         "macos": {
             "arm64": {
-                "sha256": "04df67cfa46a90030b2f5d6525dacc0b0daa695ae29bdb46e95af78eb65382b0",
+                "sha256": "1effea1e2e68ac55dc108136da8b7ec0f84838c35cd79d19a18cd8e588f31ceb",
                 "strip_prefix": "xbox360-toolchain-aarch64-apple-darwin",
-                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-562871de673a/xbox360-toolchain-aarch64-apple-darwin.tar.xz",
+                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-3d798e514151/xbox360-toolchain-aarch64-apple-darwin.tar.xz",
             },
         },
         "windows": {
             "x86_64": {
-                "sha256": "8c778e58e6fb6097857864f8bf73f01b5fbbe1ac70d9e4016a269706fc37ba2b",
+                "sha256": "ce60a435c55f27eec5d4cb1f45cff4498237ec099cc497d5d52f01120e41de2a",
                 "strip_prefix": "xbox360-toolchain-x86_64-pc-windows-msvc",
-                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-562871de673a/xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz",
+                "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-3d798e514151/xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz",
             },
         },
     },
-    "source_commit": "9515d9b576c9faaebbd2550824a877764139e0e8",
+    "source_commit": "fe9c2f2413766849bd05080bb802e6e39b177df9",
 }
