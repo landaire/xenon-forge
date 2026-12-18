@@ -5860,7 +5860,7 @@ params = ["ULONG TitleId"]
 ordinal = 0x453
 name = "XamFamilyIsParentalValidationRequired"
 returns = "BOOL"
-params = ["struct _IMAGE_XEX_HEADER *XexHeader"]
+params = ["PXEX_HEADER XexHeader"]
 
 [[export]]
 ordinal = 0x454

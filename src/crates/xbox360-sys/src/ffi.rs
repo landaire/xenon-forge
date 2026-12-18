@@ -7052,11 +7052,6 @@ pub struct _HDCP_NOTIFICATION_REGISTRATION {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct _IMAGE_XEX_HEADER {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct _IO_COMPLETION_BASIC_INFORMATION {
     _unused: [u8; 0],
 }
@@ -10082,10 +10077,7 @@ unsafe extern "C" {
     /// Stores the low and high stack limits of the current thread.
     pub fn RtlGetStackLimits(StackLimit: PULONG_PTR, StackBase: PULONG_PTR);
     /// Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key.
-    pub fn RtlImageXexHeaderField(
-        XexHeader: *mut _IMAGE_XEX_HEADER,
-        Key: ULONG,
-    ) -> PVOID;
+    pub fn RtlImageXexHeaderField(XexHeader: PXEX_HEADER, Key: ULONG) -> PVOID;
     pub fn RtlInitAnsiString(DestinationString: PANSI_STRING, SourceString: PCSZ);
     pub fn RtlInitUnicodeString(
         DestinationString: PUNICODE_STRING,
@@ -10595,7 +10587,7 @@ unsafe extern "C" {
     ) -> NTSTATUS;
     pub fn XexLoadImageHeaders(
         ImageName: POBJECT_STRING,
-        XexHeader: *mut _IMAGE_XEX_HEADER,
+        XexHeader: PXEX_HEADER,
         Size: ULONG,
     ) -> NTSTATUS;
     /// Finds the loader entry of the module that contains an address. Returns the image base.
@@ -10616,10 +10608,7 @@ unsafe extern "C" {
         ExitStatus: NTSTATUS,
     ) -> !;
     pub fn XexUnloadTitleModules() -> NTSTATUS;
-    pub fn XexVerifyImageHeaders(
-        XexHeader: *mut _IMAGE_XEX_HEADER,
-        Size: ULONG,
-    ) -> NTSTATUS;
+    pub fn XexVerifyImageHeaders(XexHeader: PXEX_HEADER, Size: ULONG) -> NTSTATUS;
     pub fn __C_specific_handler(
         ExceptionRecord: PEXCEPTION_RECORD,
         EstablisherFrame: ULONG_PTR,
@@ -14906,9 +14895,7 @@ unsafe extern "C" {
     ) -> HANDLE;
     pub fn XamLoaderGetCurrentTitleD3DVersion() -> ULONG;
     pub fn XamFamilyAddParentalExemptionToList(TitleId: ULONG) -> HRESULT;
-    pub fn XamFamilyIsParentalValidationRequired(
-        XexHeader: *mut _IMAGE_XEX_HEADER,
-    ) -> BOOL;
+    pub fn XamFamilyIsParentalValidationRequired(XexHeader: PXEX_HEADER) -> BOOL;
     /// Duplicates a handle.
     pub fn DuplicateHandle(
         SourceProcessHandle: HANDLE,

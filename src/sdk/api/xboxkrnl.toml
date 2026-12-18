@@ -2356,7 +2356,7 @@ ordinal = 0x12B
 name = "RtlImageXexHeaderField"
 doc = "Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key."
 returns = "PVOID"
-params = ["struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Key"]
+params = ["PXEX_HEADER XexHeader", "ULONG Key"]
 
 [[export]]
 ordinal = 0x12C
@@ -3277,7 +3277,7 @@ params = [
 ordinal = 0x19B
 name = "XexLoadImageHeaders"
 returns = "NTSTATUS"
-params = ["POBJECT_STRING ImageName", "struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Size"]
+params = ["POBJECT_STRING ImageName", "PXEX_HEADER XexHeader", "ULONG Size"]
 
 [[export]]
 ordinal = 0x19C
@@ -3332,7 +3332,7 @@ params = []
 ordinal = 0x1A4
 name = "XexVerifyImageHeaders"
 returns = "NTSTATUS"
-params = ["struct _IMAGE_XEX_HEADER *XexHeader", "ULONG Size"]
+params = ["PXEX_HEADER XexHeader", "ULONG Size"]
 
 [[export]]
 ordinal = 0x1A5

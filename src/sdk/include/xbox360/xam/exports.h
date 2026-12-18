@@ -61,7 +61,6 @@ struct _CURL_OPEN_CACHE_ENTRY;
 struct _ContractManagerData;
 struct _FILETIME;
 struct _GUID;
-struct _IMAGE_XEX_HEADER;
 struct _NATAL_QUERY_STATUS;
 struct _NETWORKSTORAGE_GETTITLEPROPERTIES_RESULTS;
 struct _NUICAM_DEPTH_CALIBRATION;
@@ -3843,7 +3842,7 @@ XAM_IMPORT(0x44C) ULONG XamLoaderGetCurrentTitleD3DVersion(VOID);
 
 XAM_IMPORT(0x452) HRESULT XamFamilyAddParentalExemptionToList(ULONG TitleId);
 
-XAM_IMPORT(0x453) BOOL XamFamilyIsParentalValidationRequired(struct _IMAGE_XEX_HEADER *XexHeader);
+XAM_IMPORT(0x453) BOOL XamFamilyIsParentalValidationRequired(PXEX_HEADER XexHeader);
 
 /* No established prototype. */
 #define XAM_ORDINAL_XamOrdinal_1108 0x454

@@ -36,7 +36,6 @@ struct _HAL_HDDVD_ROM_REGISTRATION;
 struct _HAL_POWER_DOWN_REGISTRATION;
 struct _HARDWARE_SCALER_PARAMETERS;
 struct _HDCP_NOTIFICATION_REGISTRATION;
-struct _IMAGE_XEX_HEADER;
 struct _IO_COMPLETION_BASIC_INFORMATION;
 struct _KAPC;
 struct _KDEVICE_QUEUE;
@@ -1436,7 +1435,7 @@ XBOXKRNL_IMPORT(0x129) VOID RtlGetCallersAddress(PVOID *CallersAddress, PVOID *C
 XBOXKRNL_IMPORT(0x12A) VOID RtlGetStackLimits(PULONG_PTR StackLimit, PULONG_PTR StackBase);
 
 /** Returns the value or address of an optional header field of a XEX header. Key is an XEX_HEADER_* key. */
-XBOXKRNL_IMPORT(0x12B) PVOID RtlImageXexHeaderField(struct _IMAGE_XEX_HEADER *XexHeader, ULONG Key);
+XBOXKRNL_IMPORT(0x12B) PVOID RtlImageXexHeaderField(PXEX_HEADER XexHeader, ULONG Key);
 
 XBOXKRNL_IMPORT(0x12C) VOID RtlInitAnsiString(PANSI_STRING DestinationString, PCSZ SourceString);
 
@@ -2006,7 +2005,7 @@ XBOXKRNL_IMPORT(0x19A) NTSTATUS XexLoadImageFromMemory(
 
 XBOXKRNL_IMPORT(0x19B) NTSTATUS XexLoadImageHeaders(
     POBJECT_STRING ImageName,
-    struct _IMAGE_XEX_HEADER *XexHeader,
+    PXEX_HEADER XexHeader,
     ULONG Size);
 
 /** Finds the loader entry of the module that contains an address. Returns the image base. */
@@ -2034,9 +2033,7 @@ XBOXKRNL_IMPORT(0x1A2) DECLSPEC_NORETURN VOID XexUnloadImageAndExitThread(
 
 XBOXKRNL_IMPORT(0x1A3) NTSTATUS XexUnloadTitleModules(VOID);
 
-XBOXKRNL_IMPORT(0x1A4) NTSTATUS XexVerifyImageHeaders(
-    struct _IMAGE_XEX_HEADER *XexHeader,
-    ULONG Size);
+XBOXKRNL_IMPORT(0x1A4) NTSTATUS XexVerifyImageHeaders(PXEX_HEADER XexHeader, ULONG Size);
 
 XBOXKRNL_IMPORT(0x1A5) EXCEPTION_DISPOSITION __C_specific_handler(
     PEXCEPTION_RECORD ExceptionRecord,
