@@ -343,10 +343,20 @@ def _c_dependencies(ctx: AnalysisContext) -> (list[Artifact], list[Artifact]):
 
 def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], private_headers: list[Artifact] = []) -> Artifact:
     """Compiles a C, C++ or assembly source of a title or library."""
-    is_cxx = any([src.short_path.endswith(ext) for ext in _CXX_EXTENSIONS])
+    ext = src.extension.lower()
+    is_cxx = ext in _CXX_EXTENSIONS
+    is_asm = ext == ".s"
     obj = ctx.actions.declare_output("objects", src.short_path + ".o")
+    headers_tag = ctx.actions.artifact_tag()
+    raw_dep_file = ctx.actions.declare_output("objects", src.short_path + ".raw.d")
+    raw_dep_out = raw_dep_file.as_output()
+    dep_file = ctx.actions.declare_output("objects", src.short_path + ".d")
     ctx.actions.run(
         cmd_args(
+            ctx.attrs._dep_file_processor[RunInfo],
+            "makefile",
+            raw_dep_out,
+            headers_tag.tag_artifacts(dep_file.as_output()),
             ctx.attrs._clang[RunInfo],
             "--target=" + ctx.attrs._clang[Xbox360ClangInfo].target_triple,
             # clang assumes nothing of library functions, but still calls
@@ -358,31 +368,44 @@ def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], priv
             # Optimization and debug information of the build mode. Debug
             # information stays in the ELF that a debugger loads.
             ctx.attrs._mode_flags,
-            [cmd_args(include, format = "-I{}") for include in includes],
+            [headers_tag.tag_artifacts(cmd_args(include, format = "-I{}")) for include in includes],
             _CXX_FLAGS if is_cxx else [],
             ctx.attrs.compiler_flags,
             ctx.attrs.cxx_compiler_flags if is_cxx else [],
+            "-MMD",
+            "-MF",
+            raw_dep_out,
             "-c",
+            # Treat .s and .S identically so lowercase assembly still preprocesses on case-insensitive hosts.
+            ["-x", "assembler-with-cpp"] if is_asm else [],
             src,
             "-o",
             obj.as_output(),
             # Included from the directory of `src`.
-            hidden = private_headers,
+            headers_tag.tag_artifacts(cmd_args(hidden = private_headers)),
         ),
         category = "cc",
         identifier = src.short_path,
+        dep_files = {"headers": headers_tag},
     )
     return obj
 
 def _xbox360_c_library_impl(ctx: AnalysisContext) -> list[Provider]:
     includes, dependency_objects = _c_dependencies(ctx)
+    root = ctx.attrs.header_root.strip("/")
+    if root and not ctx.attrs.headers:
+        fail("header_root '{}' is set with no headers".format(ctx.attrs.header_root))
     if ctx.attrs.headers:
+        prefix = (root + "/") if root else ""
         headers = {}
         for header in ctx.attrs.headers:
             path = header.short_path
-            if not path.startswith(ctx.attrs.header_root + "/"):
-                fail("header {} is not under {}".format(path, ctx.attrs.header_root))
-            headers[path.removeprefix(ctx.attrs.header_root + "/")] = header
+            if prefix and not path.startswith(prefix):
+                fail("header {} is not under {}".format(path, root))
+            rel = path.removeprefix(prefix) if prefix else path
+            if rel in headers:
+                fail("duplicate header path {}".format(rel))
+            headers[rel] = header
         includes = [ctx.actions.symlinked_dir("include", headers)] + includes
     objects = [_compile(ctx, src, includes, ctx.attrs.private_headers) for src in ctx.attrs.srcs]
     return [
@@ -398,7 +421,12 @@ _C_ATTRS = {
     # and its objects link with them. Its functions are weak, so a module's
     # own definitions replace them. [] leaves it out.
     "libc": attrs.list(attrs.dep(providers = [Xbox360CLibraryInfo]), default = ["xbox360//src/sdk:libc"]),
+    "private_headers": attrs.list(attrs.source(), default = []),
     "srcs": attrs.list(attrs.source(), default = []),
+    "_dep_file_processor": attrs.exec_dep(
+        providers = [RunInfo],
+        default = "prelude//cxx/tools:dep_file_processor",
+    ),
     "_mode_flags": attrs.list(attrs.string(), default = xbox360_c_flags()),
     "_clang": attrs.toolchain_dep(
         providers = [RunInfo, Xbox360ClangInfo],
@@ -419,13 +447,12 @@ xbox360_c_library = rule(
         "deps": attrs.list(attrs.dep(providers = [Xbox360CLibraryInfo]), default = []),
         "header_root": attrs.string(default = ""),
         "headers": attrs.list(attrs.source(), default = []),
-        "private_headers": attrs.list(attrs.source(), default = []),
     },
 )
 
 def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
     includes, library_objects = _c_dependencies(ctx)
-    objects = [_compile(ctx, src, includes) for src in ctx.attrs.srcs] + library_objects
+    objects = [_compile(ctx, src, includes, ctx.attrs.private_headers) for src in ctx.attrs.srcs] + library_objects
     link_script = ctx.attrs.link_script or _generated_link_script(ctx, ctx.attrs.manifest)
 
     image = ctx.actions.declare_output("image")

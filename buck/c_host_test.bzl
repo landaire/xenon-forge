@@ -1,13 +1,27 @@
 """Host tests of C sources that also compile for the console."""
 
 def _xbox360_c_host_test_impl(ctx: AnalysisContext) -> list[Provider]:
-    tree = ctx.actions.symlinked_dir("srcs", {path.short_path: path for path in ctx.attrs.srcs + ctx.attrs.headers})
+    entries = {path.short_path: path for path in ctx.attrs.srcs + ctx.attrs.headers}
+    include_flags = []
+    for directory in ctx.attrs.include_directories:
+        normalized = directory.strip("/")
+        if normalized in ("", "."):
+            include_flags.append("")
+        else:
+            prefix = normalized + "/"
+            if not any([path.startswith(prefix) for path in entries]):
+                fail("include_directories entry '{}' matches no declared srcs or headers".format(directory))
+            include_flags.append(normalized)
+    tree = ctx.actions.symlinked_dir("srcs", entries)
     test = ctx.actions.declare_output(ctx.label.name)
     ctx.actions.run(
         cmd_args(
             ctx.attrs._clang[RunInfo],
             ctx.attrs._host_flags,
-            [cmd_args(tree, format = "-I{}/" + directory) for directory in ctx.attrs.include_directories],
+            [
+                cmd_args(tree, format = "-I{}/" + directory if directory else "-I{}")
+                for directory in include_flags
+            ],
             ctx.attrs.compiler_flags,
             [cmd_args(tree, format = "{}/" + src.short_path) for src in ctx.attrs.srcs],
             "-o",
