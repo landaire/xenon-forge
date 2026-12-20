@@ -1,16 +1,29 @@
 """Host tests of C sources that also compile for the console."""
 
+def _normalize_rel_dir(directory: str) -> str:
+    if directory.startswith("/"):
+        fail("include_directories entry '{}' must be package-relative".format(directory))
+    parts = []
+    for part in directory.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            fail("include_directories entry '{}' must not contain '..'".format(directory))
+        parts.append(part)
+    return "/".join(parts)
+
 def _xbox360_c_host_test_impl(ctx: AnalysisContext) -> list[Provider]:
     entries = {path.short_path: path for path in ctx.attrs.srcs + ctx.attrs.headers}
     include_flags = []
+    seen = {}
     for directory in ctx.attrs.include_directories:
-        normalized = directory.strip("/")
-        if normalized in ("", "."):
-            include_flags.append("")
-        else:
+        normalized = _normalize_rel_dir(directory)
+        if normalized:
             prefix = normalized + "/"
             if not any([path.startswith(prefix) for path in entries]):
                 fail("include_directories entry '{}' matches no declared srcs or headers".format(directory))
+        if normalized not in seen:
+            seen[normalized] = None
             include_flags.append(normalized)
     tree = ctx.actions.symlinked_dir("srcs", entries)
     test = ctx.actions.declare_output(ctx.label.name)

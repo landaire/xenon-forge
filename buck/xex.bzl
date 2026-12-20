@@ -341,16 +341,35 @@ def _c_dependencies(ctx: AnalysisContext) -> (list[Artifact], list[Artifact]):
         objects.extend([obj for obj in library.objects if obj not in objects])
     return includes, objects
 
-def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], private_headers: list[Artifact] = []) -> Artifact:
+def _normalize_rel_path(path: str, attr_name: str) -> str:
+    """Normalizes a package-relative path, rejecting absolute paths and '..' segments."""
+    if path.startswith("/"):
+        fail("{} '{}' must be package-relative".format(attr_name, path))
+    parts = []
+    for part in path.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            fail("{} '{}' must not contain '..'".format(attr_name, path))
+        parts.append(part)
+    return "/".join(parts)
+
+def _compile(
+        ctx: AnalysisContext,
+        index: int,
+        src: Artifact,
+        includes: list[Artifact],
+        private_headers: list[Artifact] = []) -> Artifact:
     """Compiles a C, C++ or assembly source of a title or library."""
     ext = src.extension.lower()
     is_cxx = ext in _CXX_EXTENSIONS
     is_asm = ext == ".s"
-    obj = ctx.actions.declare_output("objects", src.short_path + ".o")
+    key = "{}-{}".format(index, src.short_path)
+    obj = ctx.actions.declare_output("objects", key + ".o")
     headers_tag = ctx.actions.artifact_tag()
-    raw_dep_file = ctx.actions.declare_output("objects", src.short_path + ".raw.d")
+    raw_dep_file = ctx.actions.declare_output("objects", key + ".raw.d")
     raw_dep_out = raw_dep_file.as_output()
-    dep_file = ctx.actions.declare_output("objects", src.short_path + ".d")
+    dep_file = ctx.actions.declare_output("objects", key + ".d")
     ctx.actions.run(
         cmd_args(
             ctx.attrs._dep_file_processor[RunInfo],
@@ -385,16 +404,16 @@ def _compile(ctx: AnalysisContext, src: Artifact, includes: list[Artifact], priv
             headers_tag.tag_artifacts(cmd_args(hidden = private_headers)),
         ),
         category = "cc",
-        identifier = src.short_path,
+        identifier = key,
         dep_files = {"headers": headers_tag},
     )
     return obj
 
 def _xbox360_c_library_impl(ctx: AnalysisContext) -> list[Provider]:
     includes, dependency_objects = _c_dependencies(ctx)
-    root = ctx.attrs.header_root.strip("/")
-    if root and not ctx.attrs.headers:
+    if ctx.attrs.header_root and not ctx.attrs.headers:
         fail("header_root '{}' is set with no headers".format(ctx.attrs.header_root))
+    root = _normalize_rel_path(ctx.attrs.header_root, "header_root") if ctx.attrs.header_root else ""
     if ctx.attrs.headers:
         prefix = (root + "/") if root else ""
         headers = {}
@@ -407,7 +426,7 @@ def _xbox360_c_library_impl(ctx: AnalysisContext) -> list[Provider]:
                 fail("duplicate header path {}".format(rel))
             headers[rel] = header
         includes = [ctx.actions.symlinked_dir("include", headers)] + includes
-    objects = [_compile(ctx, src, includes, ctx.attrs.private_headers) for src in ctx.attrs.srcs]
+    objects = [_compile(ctx, index, src, includes, ctx.attrs.private_headers) for index, src in enumerate(ctx.attrs.srcs)]
     return [
         DefaultInfo(default_outputs = includes + objects),
         Xbox360CLibraryInfo(includes = includes, objects = objects + dependency_objects),
@@ -452,7 +471,7 @@ xbox360_c_library = rule(
 
 def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
     includes, library_objects = _c_dependencies(ctx)
-    objects = [_compile(ctx, src, includes, ctx.attrs.private_headers) for src in ctx.attrs.srcs] + library_objects
+    objects = [_compile(ctx, index, src, includes, ctx.attrs.private_headers) for index, src in enumerate(ctx.attrs.srcs)] + library_objects
     link_script = ctx.attrs.link_script or _generated_link_script(ctx, ctx.attrs.manifest)
 
     image = ctx.actions.declare_output("image")
