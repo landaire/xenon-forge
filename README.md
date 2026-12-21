@@ -34,7 +34,8 @@ If you are a `nix` user, you can use `nix develop` to set up all requirements au
 
 You will need, somewhere in your `$PATH` on Unix:
 
-- `c++` (a compiler such as `gcc` or `clang`)
+- x86_64 Linux: no compiler; the clang of the pinned PPC64 LLVM compiles host C and links host executables against the C library development files and the GCC runtime objects of the host (on Fedora the `glibc-devel` and `gcc` packages)
+- Other Linux hosts: `c++` (a compiler such as `gcc` or `clang`)
 - macOS: Xcode command-line tools and `c++`
 
 On Windows:

@@ -9,7 +9,7 @@ load("@prelude//toolchains:genrule.bzl", "system_genrule_toolchain")
 load("@prelude//toolchains:python.bzl", "remote_python_toolchain")
 load("@prelude//toolchains:remote_test_execution.bzl", "remote_test_execution_toolchain")
 load(":custom_toolchain.bzl", "bootstrap_dist", "prebuilt_toolchain_archive", "xbox360_clang")
-load(":cxx.bzl", "host_cxx_tools", "linker_override_toolchain", "rust_lld")
+load(":cxx.bzl", "host_cxx_tools", "linker_override_toolchain", "llvm_host_cxx_tools", "rust_lld")
 load(":flags.bzl", _mode_rustc_flags = "xbox360_rustc_flags")
 load(":nightly_toolchain.bzl", "DEFAULT_PPC64_TOOLCHAIN", "NIGHTLY_TOOLCHAIN")
 load(":python.bzl", "exec_python_bootstrap_toolchain")
@@ -237,13 +237,7 @@ def xbox360_toolchains(
         rustc_flags = select({
             # Custom target specifications are unstable.
             _XBOX360: ["-Zunstable-options"] + _mode_rustc_flags() + xbox360_rustc_flags,
-            # The host linker driver runs with `-fuse-ld=lld`. The Rust
-            # release ships that lld; the source-built compiler finds the
-            # one of its LLVM.
-            "DEFAULT": rustc_flags + _by_codegen([], select({
-                "DEFAULT": [],
-                "prelude//os:linux": ["-Clink-arg=-B$(location :llvm-ppc64)/bin"],
-            })),
+            "DEFAULT": rustc_flags,
         }),
         rustdoc_flags = rustdoc_flags,
         rustc_target_triple = select({
@@ -284,9 +278,21 @@ def xbox360_toolchains(
         visibility = ["PUBLIC"],
     )
 
-    # On Linux the linker driver can be GCC or Clang: the `-fuse-ld=lld`
-    # that the prelude adds resolves to the lld that rustc bundles, so no
-    # system lld is needed.
+    # On x86_64 Linux the clang of the PPC64 LLVM compiles host C and drives
+    # the host links with the ld.lld beside it (the prelude adds
+    # `-fuse-ld=lld`), so that no compiler or linker from PATH is needed.
+    # The executables link against the C library and the GCC runtime
+    # objects of the host, which clang finds as GCC would. The C driver
+    # links, so the C++ library, which nothing of this toolchain needs, need
+    # not be installed.
+    llvm_host_cxx_tools(
+        name = "linux-x86_64-cxx-tools",
+        llvm = ":llvm-ppc64",
+        target = "x86_64-unknown-linux-gnu",
+    )
+
+    # Other Linux hosts have no PPC64 LLVM: the linker driver can be GCC or
+    # Clang, and the `-fuse-ld=lld` resolves to the lld that rustc bundles.
     host_cxx_tools(
         name = "linux-cxx-tools",
         linker = "c++",
@@ -295,7 +301,10 @@ def xbox360_toolchains(
     cxx_tools_info_toolchain(
         name = "cxx-host",
         cxx_tools_info = select({
-            "prelude//os:linux": ":linux-cxx-tools",
+            "prelude//os:linux": select({
+                "DEFAULT": ":linux-cxx-tools",
+                "prelude//cpu:x86_64": ":linux-x86_64-cxx-tools",
+            }),
             "prelude//os:windows": windows_cxx_tools or "prelude//toolchains/msvc:msvc_tools",
             "DEFAULT": "prelude//toolchains/cxx/clang:path_clang_tools",
         }),

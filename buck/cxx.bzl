@@ -67,6 +67,40 @@ host_cxx_tools = rule(
     },
 )
 
+def _llvm_host_cxx_tools_impl(ctx: AnalysisContext) -> list[Provider]:
+    release = ctx.attrs.llvm[RustReleaseInfo]
+    target = "--target=" + ctx.attrs.target
+
+    def tool(name: str, *args) -> cmd_args:
+        return cmd_args(release_path(release, "bin/" + name + release.executable_suffix), *args)
+
+    return [
+        DefaultInfo(),
+        CxxToolsInfo(
+            compiler = tool("clang", target),
+            compiler_type = "clang",
+            cxx_compiler = tool("clang++", target),
+            asm_compiler = tool("clang", target),
+            asm_compiler_type = "clang",
+            rc_compiler = None,
+            cvtres_compiler = None,
+            archiver = tool("llvm-ar"),
+            archiver_type = "gnu",
+            linker = tool("clang", target),
+            linker_type = LinkerType("gnu"),
+        ),
+    ]
+
+# The clang, clang++, llvm-ar and clang linker driver of the LLVM
+# distribution `llvm` (a bootstrap_dist), producing code for `target`.
+llvm_host_cxx_tools = rule(
+    impl = _llvm_host_cxx_tools_impl,
+    attrs = {
+        "llvm": attrs.dep(providers = [RustReleaseInfo]),
+        "target": attrs.string(),
+    },
+)
+
 def _rust_lld_impl(ctx: AnalysisContext) -> list[Provider]:
     release = ctx.attrs.release[RustReleaseInfo]
     lld = release_path(release, "lib/rustlib/" + release.host_triple + "/bin/rust-lld" + release.executable_suffix)

@@ -76,13 +76,15 @@ missing_optional() {
 check_host_tools() {
     have git || missing_required git "required. Buck2 fetches external cells with git."
 
-    # Host executables: xex-link and xbox360-asm-rewrite.
-    case $(uname -s) in
-    Linux)
+    # Host executables: xex-link and xbox360-asm-rewrite. On x86_64 Linux the
+    # clang of the PPC64 LLVM links them.
+    case $(uname -s)-$(uname -m) in
+    Linux-x86_64) ;;
+    Linux-*)
         have c++ ||
             missing_required c++ "required to link host executables. Install GCC or Clang (for example g++ or gcc-c++)."
         ;;
-    Darwin)
+    Darwin-*)
         xcrun --find c++ >/dev/null 2>&1 ||
             missing_required "Xcode command line tools" "required to link host executables. Run xcode-select --install."
         ;;
