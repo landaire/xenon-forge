@@ -1,0 +1,43 @@
+#!/usr/bin/env dotslash
+
+{
+  "name": "xbox360-lld",
+  "platforms": {
+    "linux-x86_64": {
+      "digest": "d0715a04d948ec4a8a61f9c1081c92fa9befb7a4216e5a73247d22936fe96950",
+      "format": "tar.xz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-x86_64-unknown-linux-gnu/bin/lld",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-29ad2c6348dc/xbox360-toolchain-x86_64-unknown-linux-gnu.tar.xz"
+        }
+      ],
+      "size": 318427212
+    },
+    "macos-aarch64": {
+      "digest": "b0955103965fbd01905a272bea46ca7003cfa1a171f770ac804f659c0ce04c4b",
+      "format": "tar.xz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-aarch64-apple-darwin/bin/lld",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-29ad2c6348dc/xbox360-toolchain-aarch64-apple-darwin.tar.xz"
+        }
+      ],
+      "size": 245811352
+    },
+    "windows-x86_64": {
+      "digest": "65a62710d282c6202c264b021258820a8df3a6380e36e62ab239aff28678472f",
+      "format": "tar.gz",
+      "hash": "blake3",
+      "path": "xbox360-toolchain-x86_64-pc-windows-msvc/bin/lld.exe",
+      "providers": [
+        {
+          "url": "https://github.com/landaire/xenon-forge/releases/download/toolchain-nightly-29ad2c6348dc/xbox360-toolchain-x86_64-pc-windows-msvc.tar.gz"
+        }
+      ],
+      "size": 355014859
+    }
+  }
+}
