@@ -1,0 +1,23 @@
+load("//buck:expansion.bzl", "xbox360_expansion")
+
+# A kernel section alone: a counter that survives title changes.
+xbox360_expansion(
+    name = "counter",
+    expansion_id = 0x434E5452,
+    kernel_data_size = 16,
+    kernel_src = "counter.S",
+)
+
+# Both sections: the kernel section passes a call on to the hypervisor
+# section, which returns a word of the header of the hypervisor.
+_HV_VERSION_ID = 0x48565652
+
+xbox360_expansion(
+    name = "hv-version",
+    compiler_flags = ["-DEXPANSION_ID={}".format(_HV_VERSION_ID)],
+    expansion_id = _HV_VERSION_ID,
+    hv_src = "hv_version_hv.S",
+    kernel_src = "hv_version_kernel.S",
+    maximum_build = 17490,
+    minimum_build = 17489,
+)
