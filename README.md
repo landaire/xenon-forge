@@ -65,16 +65,11 @@ bin/buck2.cmd build //src/examples/hello:hello --show-output
 
 ### Build modes and code generation
 
-Builds are in `dev` mode by default: C and C++ compile with `-O0 -g` and console Rust with `-Copt-level=0`. `release` optimizes (`-O2`, `-Copt-level=z`) and keeps debug information in the ELF; `release-no-symbols` drops it. The standard library crates are optimized in every mode. Select a mode with a mode file, which needs no setup:
+Builds are in `dev` mode by default: C and C++ compile with `-O0 -g` and console Rust with `-Copt-level=0`. `release` optimizes (`-O2`, `-Copt-level=z`) and keeps debug information in the ELF; `release-no-symbols` drops it. The standard library crates are optimized in every mode. Add the mode to the target, and `ppc64-ilp32` for the PPC64-ILP32 code generation:
 
 ```
-bin/buck2 build @xbox360//mode/release //src/examples/hello:hello
-```
-
-or with a modifier, which also selects the PPC64-ILP32 code generation (`-m ppc64-ilp32`):
-
-```
-bin/buck2 build -m release -m ppc64-ilp32 //src/examples/hello:hello
+bin/buck2 build '//src/examples/hello:hello?release'
+bin/buck2 build '//src/examples/hello:hello?release+ppc64-ilp32'
 ```
 
 A project that uses this repository as a cell enables the modifiers in its root `PACKAGE` file:
@@ -85,11 +80,78 @@ load("@xbox360//buck:modes.bzl", "xbox360_modifiers")
 xbox360_modifiers()
 ```
 
+### Titles, DLLs and system modules
+
+There is a rule for each kind of XEX, all from `buck/xex.bzl`:
+
+| Rule | What it builds | Where it runs | Default address |
+| --- | --- | --- | --- |
+| `xbox360_title` | A game or application | Its own process | `0x82000000` |
+| `xbox360_title_dll` | A DLL that a title loads | The process of the title | `0x88000000` |
+| `xbox360_system_module` | A module that stays loaded when a title ends | The system process | `0x91c00000` |
+
+All three are the same file format. The `module_flags` in the XEX decide which one it is; the rule sets them. A target with `crate_root` is a Rust crate, and one without is C, C++ and assembly.
+
+```starlark
+xbox360_title_dll(
+    name = "plugin",
+    srcs = ["plugin.c"],
+)
+```
+
+`manifest` names the module's `xex.toml`, which sets [the other metadata](#xex-link). Two modules that are loaded at the same time need different load addresses.
+
+#### Relocatable modules
+
+The console always loads a module at the address in its XEX, and refuses it when something else is there. With `relocatable = True`, a DLL or system module also carries the list of what depends on its address, and `xex_rebase` moves it without the source:
+
+```starlark
+xex_rebase(
+    name = "plugin-moved",
+    load_address = 0x89000000,
+    xex = ":plugin",
+)
+```
+
+The console ignores the list. A loader of your own can use it to pick the address when it loads the module; [`xex-relocations`](/src/crates/xex-relocations) describes the format. The new address must have the same page size. See [`src/examples/cdll`](/src/examples/cdll).
+
+#### The Xbox 360 SDK
+
+`compiler = "xdk"` builds a C or C++ module with the compiler, headers and libraries of an Xbox 360 SDK that you have installed, on Windows or with [Wine](https://www.winehq.org/). Name it in `.buckconfig.local`:
+
+```ini
+[xbox360]
+  xdk_root = /path/to/XDK
+```
+
+The first build prints a second line to add, which pins the files of that SDK. `wine` and `wineprefix` name another Wine and prefix than the default ones. Without `xdk_root`, `buck2 build //...` skips these targets. See [`src/examples/xdk`](/src/examples/xdk).
+
+- `xdk_libraries` lists the libraries to link, `["xapilib.lib", "xboxkrnl.lib"]` by default.
+- `relocatable` works here too. The SDK linker keeps the relocations unless it runs with `/FIXED`, but ImageXex drops them, so the build reads them from the linker's file, the `[pe]` subtarget.
+- Not supported: `deps`, `resources`, and the `[debug]` and `[vscode]` subtargets.
+
+### Kernel and hypervisor expansions
+
+An expansion is a small signed package that a running console adds to its kernel, its hypervisor or both. `xbox360_expansion` builds one from an assembly source for each part:
+
+```starlark
+load("@xbox360//buck:expansion.bzl", "xbox360_expansion")
+
+xbox360_expansion(
+    name = "counter",
+    expansion_id = 0x434E5452,
+    kernel_src = "kernel.S",
+    kernel_data_size = 16,
+)
+```
+
+A title installs it with `ExExpansionInstall` and calls it with `ExExpansionCall`. It stays until the console restarts, and at most four fit. The package is signed with the development key, which **no console accepts as it comes**: a retail console and a development kit both need a hypervisor that is patched, or replaced, to accept it. See [`src/examples/expansion`](/src/examples/expansion).
+
 ### C and C++
 
-C and C++ titles are `xbox360_c_title` targets with `//src/sdk:crt` in `deps` and `int main(int argc, char **argv)`; DLLs use `//src/sdk:crt-dll` and `DllMain`. `compiler_flags` add to the flags of the mode. Titles get the link script that xex-link derives from their `xex.toml` unless they set `link_script`. See [`src/examples/chello`](/src/examples/chello).
+C and C++ titles define `int main(int argc, char **argv)`, and DLLs and system modules define `BOOL DllMain(HANDLE, DWORD, PVOID)`. The C runtime that calls it comes with the rule; `crt = []` leaves it out. `compiler_flags` add to the flags of the mode. Modules get the link script that xex-link derives from their `xex.toml` unless they set `link_script`. See [`src/examples/chello`](/src/examples/chello).
 
-Every `xbox360_c_title` and `xbox360_c_library` uses the C library [`//src/sdk:libc`](/src/sdk/libc) unless it sets `libc = []`. Sources still compile with `-ffreestanding -fno-builtin`; the calls clang emits for struct copies and initializers resolve to the library. It has:
+Every C and C++ module and `xbox360_c_library` uses the C library [`//src/sdk:libc`](/src/sdk/libc) unless it sets `libc = []`. Sources still compile with `-ffreestanding -fno-builtin`; the calls clang emits for struct copies and initializers resolve to the library. It has:
 
 - `<string.h>`: `memcpy`, `memmove`, `memset`, `memcmp`, `memchr`, `strlen`, `strnlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `strcat`, `strncat`, `strchr`, `strrchr`, `strstr`, `strspn`, `strcspn`, `strpbrk`, `strdup`, `strndup`.
 - `<stdlib.h>`: `malloc`, `calloc`, `realloc`, `free`, `abs`, `labs`, `llabs`, `strtol`, `strtoll`, `strtoul`, `strtoull`, `atoi`, `atol`, `atoll`, `qsort`, `bsearch`. No `errno` exists: out of range conversions give the limit of the type.
@@ -141,7 +203,7 @@ bin/buck2 run //src/examples/hello:hello -- first "second argument"
 bin/buck2 run //src/examples/stdhello:stdhello[debug]
 ```
 
-A module without the `TITLE` module flag, such as a system module, is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments or the `[debug]` flavor. XBDM holds one such module, until the console restarts: running it again does not start it again, and running another fails.
+A system module is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments or the `[debug]` flavor. XBDM holds one such module, until the console restarts: running it again does not start it again, and running another fails.
 
 If running the `[debug] flavor:
 
@@ -195,10 +257,10 @@ Every `xbox360_devkit_test` has the label `devkit`, so a test selection can leav
 
 ### PPC64 ILP32
 
-Use `-m ppc64-ilp32` to select the custom Rust and LLVM toolchain:
+Add `?ppc64-ilp32` to a target to select the custom Rust and LLVM toolchain:
 
 ```shell
-bin/buck2 build -m ppc64-ilp32 //src/examples/hello:hello --show-output
+bin/buck2 build '//src/examples/hello:hello?ppc64-ilp32' --show-output
 ```
 
 Buck2 downloads a checksum-pinned prebuilt toolchain on Linux x86_64, macOS arm64, and Windows x86_64. Set `xbox360.ppc64_toolchain = source` in `.buckconfig.local` to build it from source instead.
@@ -209,7 +271,7 @@ Buck2 downloads a checksum-pinned prebuilt toolchain on Linux x86_64, macOS arm6
 - [`xbox360-asm-rewrite`](/src/crates/xbox360-asm-rewrite) contains multiple features, but is mostly used for rewriting some suboptimal assembly patterns LLVM emits (such as using common functions for saving/restoring GPRs)
 - [rust-std-xbox360](/toolchain/rust-std-xbox360) enlightens the Rust stdlib to be Xenon-aware
 - [/src/crates/xbox360*](/src/crates) provides Xbox 360 SDK support to Rust. Currently at this time includes GPU, video, XAM, and direct system `extern` APIs for invoking threads, networking, etc. without `stdlib`.
-- [/src/sdk](/src/sdk) is the C SDK: headers for the kernel and XAM imports, the thunk library that C, C++ and Rust link to call them, and a small C runtime. A C or C++ title adds `//src/sdk:crt` to its `deps`, includes `<xbox360/xboxkrnl.h>` and defines `int main(int argc, char **argv)`. A DLL or system module adds `//src/sdk:crt-dll` and defines `BOOL DllMain(HANDLE, DWORD, PVOID)`. The Rust bindings are generated from the same headers.
+- [/src/sdk](/src/sdk) is the C SDK: headers for the kernel and XAM imports, the thunk library that C, C++ and Rust link to call them, and a small C runtime. The Rust bindings are generated from the same headers.
 - [LLVM fork](https://github.com/llvm/llvm-project/compare/main...landaire-contrib:llvm-project:xbox360-abi-upstream-complete) (see below)[#llvm-fork].
 
 External tools (hash-pinned downloads) include:
@@ -236,21 +298,21 @@ xex-link input.elf output.xex \
   --resource FONT=<artifact path>
 ```
 
-`xex-link link-script link.x --manifest xex.toml` writes the GNU ld script that the ELF is linked with: code one page above `load_address` (the first page holds the headers), and code, read-only data, data and zero-initialized data each on their own pages (4 KB with `SMALL_PAGES`, otherwise 64 KB). The title rules use it unless a target sets `link_script`, as [`src/examples/stdhello`](/src/examples/stdhello) does.
+`--kind title-dll` or `--kind system-module` makes a module of that kind; the build rules pass it. `xex-link link-script link.x --manifest xex.toml` writes the GNU ld script that the ELF is linked with: code one page above `load_address` (the first page holds the headers), and code, read-only data, data and zero-initialized data each on their own pages (4 KB with `SMALL_PAGES`, otherwise 64 KB). The title rules use it unless a target sets `link_script`, as [`src/examples/stdhello`](/src/examples/stdhello) does.
 
 As part of our build integration, xex-link reads a manifest (`xex.toml` in the project's directory) which contains attributes that will make their way into the XEX header:
 
 ```toml
 title_id = 0x00000000       # integer
 media_id = 0x00000000       # integer
-load_address = 0x82000000   # image base the ELF was linked at
+load_address = 0x82000000   # image base the ELF was linked at; default from the kind
 # page_size = 0x10000       # 0x1000 (SMALL_PAGES) or 0x10000; default from load_address
 version = "0.0.0.0"         # title and export table version: a.b.c.d or "0xHEX"
 base_version = "0.0.0.0"    # minimum loader version, same format
 image_flags = []            # ImageFlags names or "0xHEX"
-module_flags = ["TITLE"]    # ModuleFlags names or "0xHEX"
+module_flags = ["TITLE"]    # ModuleFlags names or "0xHEX"; default from the kind, with which it must agree
 compress = false            # LZX-compress the image (Normal, 64 KB window)
-tls_slots = 64              # TLS_INFO slots, 0 omits the header; default 64 with TITLE, none otherwise
+tls_slots = 64              # TLS_INFO slots, 0 omits the header; default 64 for a title, none otherwise
 # bounding_path = '\Device\Harddisk0\Partition1\DEVKIT\FlashEx\xbdm.xex'
 # encrypt = "devkit"        # encrypt with the "devkit" or "retail" master key
 
@@ -269,7 +331,7 @@ Exports are declared in C with `XBOX360_EXPORT(ordinal, function)` and in Rust w
 
 The load address must match the image base the ELF was linked at and must be a multiple of the page size. The loader ties the page size to the load address: images load only in 0x80000000-0x9FFFFFFF, with 64 KB pages in 0x80000000-0x8FFFFFFF (titles, at 0x82000000 by default) and 4 KB pages in 0x90000000-0x9FFFFFFF, where the console's system modules are. A development kit refused other combinations with "Load address violation" (0xC000007B). Without `page_size` or `SMALL_PAGES` in `image_flags`, xex-link takes the page size from the load address and sets `SMALL_PAGES` for 4 KB pages. A page size set either way is kept; xex-link warns when the loader is known to refuse it, or when the load address is outside 0x80000000-0x9FFFFFFF. Pick a system module address no other module uses: on a development kit, xbdm.xex is at 0x91F00000.
 
-xex-link also handles embedding of data in the XEX, but this does not get declared in the `xex.toml` since the build system must be aware of the dependencies. Instead, the `xbox360_title` declares the `resources`:
+xex-link also handles embedding of data in the XEX, but this does not get declared in the `xex.toml` since the build system must be aware of the dependencies. Instead, the target declares the `resources`:
 
 ```starlark
 resources = {
