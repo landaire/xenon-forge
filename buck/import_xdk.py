@@ -15,7 +15,6 @@ each, sorted by path. A missing or different digest fails with the right one.
 
 import argparse
 import hashlib
-import os
 import re
 import shutil
 import sys

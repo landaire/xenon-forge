@@ -10,18 +10,19 @@ xbox360_title(
 )
 
 # The DLL at the default address of title DLLs, and linked again at another
-# one.
+# one, where nothing is left for xex-link to move.
 [
     xbox360_title_dll(
         name = name,
         srcs = ["module.cpp"],
         compiler = "xdk",
+        linker_flags = linker_flags,
         manifest = manifest,
         relocatable = True,
     )
-    for name, manifest in [
-        ("xdkdll", None),
-        ("xdkdll-moved", "xex-moved.toml"),
+    for name, linker_flags, manifest in [
+        ("xdkdll", [], None),
+        ("xdkdll-moved", ["/BASE:0x89000000"], "xex-moved.toml"),
     ]
 ]
 
@@ -39,7 +40,7 @@ xex_rebase(
 )
 
 # The relocations of the SDK linker are complete: moving the file gives what
-# a build for that address gives.
+# a link gives.
 identical_files_test(
     name = "xdkdll-rebase-test",
     actual = ":xdkdll-rebased",

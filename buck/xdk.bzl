@@ -112,6 +112,7 @@ def xdk_module(
         srcs: list[Artifact],
         headers: list[Artifact],
         compiler_flags: list,
+        linker_flags: list[str],
         libraries: list[str],
         dll: bool) -> (Artifact, Artifact):
     """Compiles and links `srcs`. Returns the PE file of the linker, with its
@@ -160,6 +161,7 @@ def xdk_module(
             "/XEX:NO",
             ["/DLL"] if dll else [],
             cmd_args(xdk.directory, format = "/LIBPATH:{}/lib/xbox"),
+            linker_flags,
             objects,
             libraries,
         ),

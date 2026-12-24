@@ -556,6 +556,7 @@ def _xdk_module_impl(ctx: AnalysisContext) -> list[Provider]:
         srcs = ctx.attrs.srcs,
         headers = ctx.attrs.private_headers,
         compiler_flags = ctx.attrs._mode_flags + ctx.attrs.compiler_flags,
+        linker_flags = ctx.attrs.linker_flags,
         libraries = ctx.attrs.xdk_libraries,
         dll = ctx.attrs.kind != "title",
     )
@@ -575,6 +576,8 @@ _xdk_module = rule(
     cfg = xbox360_core_transition,
     attrs = _XEX_ATTRS | XDK_ATTRS | {
         "compiler_flags": attrs.list(attrs.string(), default = []),
+        # Options of link.exe.
+        "linker_flags": attrs.list(attrs.string(), default = []),
         "private_headers": attrs.list(attrs.source(), default = []),
         "srcs": attrs.list(attrs.source()),
         # Import and static libraries of lib/xbox.
@@ -1075,8 +1078,8 @@ def _module(
 
     `compiler = "xdk"` compiles C and C++ with the installed Xbox 360 SDK
     (xdk.bzl) and its own headers and C runtime. It takes `srcs`,
-    `private_headers`, `compiler_flags` and `xdk_libraries`, the libraries of
-    the SDK to link.
+    `private_headers`, `compiler_flags`, `linker_flags` and `xdk_libraries`,
+    the libraries of the SDK to link.
     """
     if relocatable and kind == "title":
         fail("{}: a title cannot be relocatable, because it starts before anything else can take its address".format(name))
