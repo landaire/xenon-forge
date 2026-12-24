@@ -1,4 +1,16 @@
-"""Xbox 360 titles: a Rust, C or C++ executable converted to a XEX by xex-link.
+"""Xbox 360 modules: Rust, C or C++ linked into a XEX by xex-link.
+
+A title, a title DLL and a system module are the same file format. Its module
+flags decide which one it is, and so where the loader puts it. There is a rule
+for each:
+
+- `xbox360_title`: a game or application.
+- `xbox360_title_dll`: a DLL that a title loads into its process.
+- `xbox360_system_module`: a module in the system process, which stays loaded
+  when a title ends.
+
+They take the same attributes (`_module`). With `crate_root` a module is a Rust
+crate, otherwise C, C++ and assembly.
 
 `xex_core`, `xex_std` and `xex_std_system` convert the image of any
 executable rule.
@@ -18,8 +30,8 @@ LTO leaves out (compiler_builtins). The link mirrors the one rustc runs;
 the build fails if the mirror, applied to the object rustc linked, does
 not give rustc's image.
 
-`xbox360_c_title` compiles C and C++ sources with clang and converts the
-image.
+C and C++ compile with clang, or with the compiler of an installed Xbox 360 SDK
+(xdk.bzl).
 
 Every rule fails the build if the image holds a reservation that the
 kernel loader reports as unprotected.
@@ -31,6 +43,9 @@ external debugger, and `[vscode]` emits a ready-to-open VS Code workspace.
 `[elf]` is the image with symbols and debug information, which xex-link
 leaves out of the XEX. `[gdb]` and `[lldb]` are command files that load it
 into a debugger.
+
+With `relocatable`, the XEX also holds the fields that change with its load
+address, and `xex_rebase` moves it to another address without its sources.
 
 `xbox360_devkit_test` runs a title on the development kit as a test, and
 `xbox360_devkit` is the local resource that hands the kit to one such test
@@ -46,6 +61,7 @@ load("@prelude//rust:rust_toolchain.bzl", "RustToolchainInfo")
 load(":custom_toolchain.bzl", "Xbox360ClangInfo")
 load(":flags.bzl", "xbox360_c_flags")
 load(":platforms.bzl", "xbox360_core_transition", "xbox360_std_system_transition", "xbox360_std_transition")
+load(":xdk.bzl", "XDK_ATTRS", "XDK_COMPATIBLE_WITH", "xdk_c_flags", "xdk_module")
 
 Xbox360ExecutableInfo = provider(fields = {
     # The LTO code generation unit as assembly.
@@ -140,8 +156,8 @@ XexResourcesInfo = provider(fields = {
 def _xex_resources_impl(ctx: AnalysisContext) -> list[Provider]:
     return [DefaultInfo(other_outputs = ctx.attrs.files.values()), XexResourcesInfo(files = ctx.attrs.files)]
 
-# Resources for the `resources` of the XEX rules and `xbox360_title`: a map
-# of resource names to files or targets.
+# Resources for the `resources` of the XEX rules: a map of resource names to
+# files or targets.
 xex_resources = rule(
     impl = _xex_resources_impl,
     attrs = {"files": attrs.dict(attrs.string(), attrs.source())},
@@ -168,17 +184,22 @@ def _check_reservations(ctx: AnalysisContext, image: Artifact) -> Artifact:
     )
     return reservations
 
-def _xex_link(ctx: AnalysisContext, image: Artifact, checks: list[Artifact]) -> Artifact:
+def _xex_link(ctx: AnalysisContext, image: Artifact, checks: list[Artifact], xdk_pe: Artifact | None = None) -> Artifact:
     xex = ctx.actions.declare_output(ctx.attrs.out or ctx.label.name + ".xex")
     cmd = cmd_args(
         ctx.attrs._xex_link[RunInfo],
+        ["--xdk-pe", xdk_pe] if xdk_pe else [],
         image,
         xex.as_output(),
+        "--kind",
+        ctx.attrs.kind,
         # The XEX exists only if the checks pass.
         hidden = checks,
     )
     if ctx.attrs.manifest:
         cmd.add("--manifest", ctx.attrs.manifest)
+    if ctx.attrs.relocatable:
+        cmd.add("--relocatable")
     if ctx.attrs.resources:
         for name, src in ctx.attrs.resources[XexResourcesInfo].files.items():
             cmd.add("--resource", cmd_args(name, "=", src, delimiter = ""))
@@ -188,7 +209,7 @@ def _xex_link(ctx: AnalysisContext, image: Artifact, checks: list[Artifact]) -> 
 def _generated_link_script(ctx: AnalysisContext, manifest: Artifact | None) -> Artifact:
     """The GNU ld script that xex-link derives from `manifest`."""
     script = ctx.actions.declare_output("link.x")
-    cmd = cmd_args(ctx.attrs._xex_link[RunInfo], "link-script", script.as_output())
+    cmd = cmd_args(ctx.attrs._xex_link[RunInfo], "link-script", script.as_output(), "--kind", ctx.attrs.kind)
     if manifest:
         cmd.add("--manifest", manifest)
     ctx.actions.run(cmd, category = "link_script")
@@ -197,11 +218,15 @@ def _generated_link_script(ctx: AnalysisContext, manifest: Artifact | None) -> A
 def _xex_link_script_impl(ctx: AnalysisContext) -> list[Provider]:
     return [DefaultInfo(default_output = _generated_link_script(ctx, ctx.attrs.manifest))]
 
+# What a module is, as xex-link names it.
+_KIND = attrs.enum(["title", "title-dll", "system-module"], default = "title")
+
 # The GNU ld script of a module for its xex-link manifest: code one page
 # above the load address and each kind of section on its own pages.
 xex_link_script = rule(
     impl = _xex_link_script_impl,
     attrs = {
+        "kind": _KIND,
         "manifest": attrs.option(attrs.source(), default = None),
         "_xex_link": attrs.exec_dep(providers = [RunInfo], default = "xbox360//src/crates/xex-link:xex-link"),
     },
@@ -292,10 +317,15 @@ def _xex_impl(ctx: AnalysisContext) -> list[Provider]:
     ]
 
 _XEX_ATTRS = {
+    "kind": _KIND,
     # See xex-link's documentation for the format; without one, xex-link's
     # defaults apply.
     "manifest": attrs.option(attrs.source(), default = None),
     "out": attrs.option(attrs.string(), default = None),
+    # Writes the fields that change with the load address into the XEX, for
+    # `xex_rebase` and for loaders that move modules. The ELF must be linked
+    # with --emit-relocs.
+    "relocatable": attrs.bool(default = False),
     # An `xex_resources` target: the files that the image embeds by
     # resource name.
     "resources": attrs.option(attrs.dep(providers = [XexResourcesInfo]), default = None),
@@ -335,7 +365,7 @@ def _c_dependencies(ctx: AnalysisContext) -> (list[Artifact], list[Artifact]):
     """The include directories and objects of `deps` and then `libc`, each once."""
     includes = []
     objects = []
-    for dep in ctx.attrs.deps + ctx.attrs.libc:
+    for dep in ctx.attrs.deps + getattr(ctx.attrs, "crt", []) + ctx.attrs.libc:
         library = dep[Xbox360CLibraryInfo]
         includes.extend([include for include in library.includes if include not in includes])
         objects.extend([obj for obj in library.objects if obj not in objects])
@@ -469,7 +499,7 @@ xbox360_c_library = rule(
     },
 )
 
-def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
+def _c_module_impl(ctx: AnalysisContext) -> list[Provider]:
     includes, library_objects = _c_dependencies(ctx)
     objects = [_compile(ctx, index, src, includes, ctx.attrs.private_headers) for index, src in enumerate(ctx.attrs.srcs)] + library_objects
     link_script = ctx.attrs.link_script or _generated_link_script(ctx, ctx.attrs.manifest)
@@ -486,6 +516,7 @@ def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
             # .init_array shares the data segment.
             "-z",
             "norelro",
+            ["--emit-relocs"] if ctx.attrs.relocatable else [],
             cmd_args(link_script, format = "-T{}"),
             "--no-rosegment",
             "-o",
@@ -508,17 +539,47 @@ def _xbox360_c_title_impl(ctx: AnalysisContext) -> list[Provider]:
 # big-endian PowerPC with the C library of src/sdk/libc (`libc`) and no C++
 # library, and its linker links the objects with --gc-sections and the GNU
 # ld script `link_script`, by default the one xex-link derives from
-# `manifest`. `compiler_flags` apply to every source, `cxx_compiler_flags`
-# only to C++ sources (.cc, .cpp, .cxx); they follow the flags of the build
-# mode. `deps` are `xbox360_c_library` targets: a title lists
-# `xbox360//src/sdk:crt`, which defines `_start` and calls `main`, and
-# brings the Xbox 360 headers and import thunks; a DLL lists
-# `xbox360//src/sdk:crt-dll`, which calls `DllMain`.
-xbox360_c_title = rule(
-    impl = _xbox360_c_title_impl,
+# `manifest`. The rule configures itself for the console.
+_c_module = rule(
+    impl = _c_module_impl,
+    cfg = xbox360_core_transition,
     attrs = _XEX_ATTRS | _C_ATTRS | {
+        "crt": attrs.list(attrs.dep(providers = [Xbox360CLibraryInfo]), default = []),
         "deps": attrs.list(attrs.dep(providers = [Xbox360CLibraryInfo]), default = []),
         "link_script": attrs.option(attrs.source(), default = None),
+    },
+)
+
+def _xdk_module_impl(ctx: AnalysisContext) -> list[Provider]:
+    pe, imagexex = xdk_module(
+        ctx,
+        srcs = ctx.attrs.srcs,
+        headers = ctx.attrs.private_headers,
+        compiler_flags = ctx.attrs._mode_flags + ctx.attrs.compiler_flags,
+        libraries = ctx.attrs.xdk_libraries,
+        dll = ctx.attrs.kind != "title",
+    )
+    xex = _xex_link(ctx, imagexex, [], xdk_pe = pe)
+    return [
+        DefaultInfo(default_output = xex, sub_targets = {
+            "pe": [DefaultInfo(default_output = pe)],
+        }),
+        RunInfo(args = _run_title_command(ctx, xex)),
+    ]
+
+# A XEX from C and C++ sources by the compiler and linker of the installed
+# Xbox 360 SDK. xex-link gives it the kind and the metadata of `manifest`.
+# `[pe]` is the file that the SDK linker wrote.
+_xdk_module = rule(
+    impl = _xdk_module_impl,
+    cfg = xbox360_core_transition,
+    attrs = _XEX_ATTRS | XDK_ATTRS | {
+        "compiler_flags": attrs.list(attrs.string(), default = []),
+        "private_headers": attrs.list(attrs.source(), default = []),
+        "srcs": attrs.list(attrs.source()),
+        # Import and static libraries of lib/xbox.
+        "xdk_libraries": attrs.list(attrs.string(), default = ["xapilib.lib", "xboxkrnl.lib"]),
+        "_mode_flags": attrs.list(attrs.string(), default = xdk_c_flags()),
     },
 )
 
@@ -645,6 +706,7 @@ _EXECUTABLE_ATTRS = {
     "edition": attrs.string(),
     "env": attrs.dict(attrs.string(), attrs.string(), default = {}),
     "features": attrs.list(attrs.string(), default = []),
+    "kind": _KIND,
     "labels": attrs.list(attrs.string(), default = []),
     # The manifest from which xex-link generates the GNU ld script.
     "manifest": attrs.option(attrs.source(), default = None),
@@ -738,7 +800,13 @@ def _assemble(ctx: AnalysisContext, assembly: Artifact) -> Artifact:
     )
     return obj
 
-def _link(ctx: AnalysisContext, executable: Xbox360ExecutableInfo, obj: Artifact, name: str, strip: bool) -> Artifact:
+def _link(
+        ctx: AnalysisContext,
+        executable: Xbox360ExecutableInfo,
+        obj: Artifact,
+        name: str,
+        strip: bool,
+        emit_relocs: bool = False) -> Artifact:
     image = ctx.actions.declare_output(name)
 
     # The command rustc runs to link the executable, with `obj` as its code
@@ -759,6 +827,7 @@ def _link(ctx: AnalysisContext, executable: Xbox360ExecutableInfo, obj: Artifact
             image.as_output(),
             "--gc-sections",
             ["--strip-all"] if strip else [],
+            ["--emit-relocs"] if emit_relocs else [],
             cmd_args(executable.link_script, format = "-T{}"),
             "--no-rosegment",
         ),
@@ -818,7 +887,7 @@ def _xex_from_assembly_impl(ctx: AnalysisContext) -> list[Provider]:
 
     # xex-link copies only the loaded sections, so the image with symbols
     # and debug information is also the debugger's ELF.
-    image = _link(ctx, executable, obj, "image", strip = False)
+    image = _link(ctx, executable, obj, "image", strip = False, emit_relocs = ctx.attrs.relocatable)
 
     if ctx.attrs.rewrite:
         disassembly = ctx.actions.declare_output("disassembly")
@@ -870,7 +939,7 @@ xex_from_assembly = rule(
     },
 )
 
-# The rules of each standard library choice of `xbox360_title`.
+# The rules of each standard library choice of a Rust module.
 _EXECUTABLE_RULES = {
     "core": xbox360_executable_core,
     "std": xbox360_executable_std,
@@ -883,53 +952,39 @@ _XEX_RULES = {
     "std-system": xex_std_system,
 }
 
-def xbox360_title(
+def _rust_module(
         name: str,
+        kind: str,
+        manifest: str | None,
+        relocatable: bool,
+        resources: str | None,
         link_script: str | None = None,
-        manifest: str | None = None,
-        resources: dict[str, str] | str | None = None,
         rust_project: str | None = None,
-        std: bool | str = False,
+        std: bool = False,
         rewrite: bool = False,
         rustc_flags: list[str] = [],
         visibility: list[str] = [],
         **kwargs):
-    """Builds `name.xex` from a Rust executable.
+    """`_module` for a crate.
 
-    `manifest` is the xex-link manifest with the title's XEX metadata.
-    `link_script` is the GNU ld script that places the sections; by default
-    xex-link derives it from the manifest. `resources`
-    maps resource names (1 to 8 bytes) to the files, or targets, that the
-    image embeds under them, or names an `xex_resources` target.
     `rust_project` names the Cargo manifest used by the `[vscode]` subtarget
-    for Rust Analyzer. `std = True` selects the standard library; otherwise
-    the crate is `no_std` and may use core and alloc. `std = "system"`
-    selects the standard library of system modules: its threads start in the
-    system process, which keeps them when the title exits, and its sockets
-    open as the system rather than as the title. Other arguments are those
-    of `rust_binary`.
+    for Rust Analyzer. `std = True` selects the standard library, that of
+    system modules for a system module: its threads start in the system
+    process, which keeps them when the title exits, and its sockets open as
+    the system rather than as the title. Otherwise the crate is `no_std` and
+    may use core and alloc. Other arguments are those of `rust_binary`.
 
     With `rewrite`, the executable is an `xbox360_executable_*` target,
     which takes the `srcs`, `crate_root`, `edition`, `deps`, `features` and
     `env` of `rust_binary`, and `xex_from_assembly` replaces its
     callee-saved register saves and restores with shared helper routines.
     """
-    sysroots = {False: "core", True: "std", "system": "std-system"}
-    if std not in sysroots:
-        fail("{}: std must be False, True or \"system\", not {}".format(name, repr(std)))
-    sysroot = sysroots[std]
-
+    sysroot = "core" if not std else "std-system" if kind == "system-module" else "std"
     crate = kwargs.pop("crate", name.replace("-", "_"))
 
-    # Applies to every rule of the title, so that a title limited to one
+    # Applies to every rule of the module, so that a module limited to one
     # code generation (such as VMX128 code on PPC64) is skipped elsewhere.
     compatible_with = kwargs.pop("target_compatible_with", [])
-    if type(resources) == type({}):
-        xex_resources(
-            name = name + "-resources",
-            files = resources,
-        )
-        resources = ":{}-resources".format(name)
     if link_script:
         native.export_file(
             name = name + "-link-script",
@@ -938,6 +993,7 @@ def xbox360_title(
     else:
         xex_link_script(
             name = name + "-link-script",
+            kind = kind,
             manifest = manifest,
         )
     if rewrite:
@@ -952,7 +1008,9 @@ def xbox360_title(
         xex_from_assembly(
             name = name,
             executable = ":{}-executable".format(name),
+            kind = kind,
             manifest = manifest,
+            relocatable = relocatable,
             resources = resources,
             rust_project = rust_project,
             target_compatible_with = compatible_with,
@@ -969,19 +1027,183 @@ def xbox360_title(
         rustc_flags = [
             "-Clink-arg=-T$(location :{}-link-script)".format(name),
             "-Clink-arg=--no-rosegment",
-        ] + rustc_flags,
+        ] + (["-Clink-arg=--emit-relocs"] if relocatable else []) + rustc_flags,
         target_compatible_with = ["xbox360//platforms:target[xbox]"] + compatible_with,
         **kwargs
     )
     _XEX_RULES[sysroot](
         name = name,
         elf = ":{}-elf".format(name),
+        kind = kind,
         manifest = manifest,
+        relocatable = relocatable,
         rust_project = rust_project,
         resources = resources,
         target_compatible_with = compatible_with,
         visibility = visibility,
     )
+
+def _module(
+        name: str,
+        kind: str,
+        srcs: list[str],
+        compiler: str = "llvm",
+        crate_root: str | None = None,
+        crt: list[str] | None = None,
+        manifest: str | None = None,
+        relocatable: bool = False,
+        resources: dict[str, str] | str | None = None,
+        **kwargs):
+    """Builds `name.xex`, a module of `kind`.
+
+    `manifest` is the xex-link manifest with the module's XEX metadata; every
+    key has a default for the kind of the module. `resources` maps resource
+    names (1 to 8 bytes) to the files, or targets, that the image embeds under
+    them, or names an `xex_resources` target. `link_script` is the GNU ld
+    script that places the sections; by default xex-link derives it from the
+    manifest. `relocatable` lists the fields that change with the load address
+    in the XEX, so that `xex_rebase` can move it without another link.
+
+    With `crate_root` the module is a Rust crate (`_rust_module`). Otherwise
+    `srcs` are C, C++ and assembly. `compiler_flags` apply to every source,
+    `cxx_compiler_flags` only to C++ sources (.cc, .cpp, .cxx), after the
+    flags of the build mode. `deps` are `xbox360_c_library` targets. `crt` is
+    the C runtime, which brings the Xbox 360 headers and import thunks: by
+    default `xbox360//src/sdk:crt`, which calls `main`, for a title and
+    `xbox360//src/sdk:crt-dll`, which calls `DllMain`, for the others. With
+    `crt = []` the sources define `_start`.
+
+    `compiler = "xdk"` compiles C and C++ with the installed Xbox 360 SDK
+    (xdk.bzl) and its own headers and C runtime. It takes `srcs`,
+    `private_headers`, `compiler_flags` and `xdk_libraries`, the libraries of
+    the SDK to link.
+    """
+    if relocatable and kind == "title":
+        fail("{}: a title cannot be relocatable, because it starts before anything else can take its address".format(name))
+    if compiler not in ("llvm", "xdk"):
+        fail("{}: compiler must be \"llvm\" or \"xdk\", not {}".format(name, repr(compiler)))
+    if compiler == "xdk" and crate_root:
+        fail("{}: compiler = \"xdk\" compiles C and C++; remove it or crate_root".format(name))
+    if type(resources) == type({}):
+        xex_resources(
+            name = name + "-resources",
+            files = resources,
+        )
+        resources = ":{}-resources".format(name)
+
+    if crate_root:
+        if crt != None:
+            fail("{}: crt is the C runtime; a Rust module has none".format(name))
+        _rust_module(
+            name = name,
+            crate_root = crate_root,
+            kind = kind,
+            manifest = manifest,
+            relocatable = relocatable,
+            resources = resources,
+            srcs = srcs,
+            **kwargs
+        )
+    elif compiler == "xdk":
+        for attribute in ["cxx_compiler_flags", "deps", "libc", "link_script"]:
+            if attribute in kwargs:
+                fail("{}: {} is not supported with compiler = \"xdk\"".format(name, attribute))
+        if resources:
+            fail("{}: resources are not supported with compiler = \"xdk\"".format(name))
+        if crt != None:
+            fail("{}: the C runtime of compiler = \"xdk\" is that of the SDK; remove crt".format(name))
+        _xdk_module(
+            name = name,
+            kind = kind,
+            manifest = manifest,
+            relocatable = relocatable,
+            srcs = srcs,
+            target_compatible_with = XDK_COMPATIBLE_WITH + kwargs.pop("target_compatible_with", []),
+            **kwargs
+        )
+    else:
+        if crt == None:
+            crt = ["xbox360//src/sdk:crt" if kind == "title" else "xbox360//src/sdk:crt-dll"]
+        _c_module(
+            name = name,
+            crt = crt,
+            kind = kind,
+            manifest = manifest,
+            relocatable = relocatable,
+            resources = resources,
+            srcs = srcs,
+            **kwargs
+        )
+
+def xbox360_title(name: str, srcs: list[str], **kwargs):
+    """A game or application. The attributes are those of `_module`."""
+    _module(name = name, kind = "title", srcs = srcs, **kwargs)
+
+def xbox360_title_dll(name: str, srcs: list[str], **kwargs):
+    """A DLL that a title loads into its process with `XexLoadImage`. The
+    attributes are those of `_module`."""
+    _module(name = name, kind = "title-dll", srcs = srcs, **kwargs)
+
+def xbox360_system_module(name: str, srcs: list[str], **kwargs):
+    """A module in the system process, which stays loaded when a title ends.
+    The attributes are those of `_module`."""
+    _module(name = name, kind = "system-module", srcs = srcs, **kwargs)
+
+def _xex_rebase_impl(ctx: AnalysisContext) -> list[Provider]:
+    xex = ctx.actions.declare_output(ctx.attrs.out or ctx.label.name + ".xex")
+    ctx.actions.run(
+        cmd_args(
+            ctx.attrs._xex_relocations[RunInfo],
+            "rebase",
+            ctx.attrs.xex[DefaultInfo].default_outputs[0],
+            "--load-address",
+            "0x%x" % ctx.attrs.load_address,
+            "--output",
+            xex.as_output(),
+        ),
+        category = "xex_rebase",
+    )
+    return [DefaultInfo(default_output = xex)]
+
+# The XEX `xex`, built with `relocatable`, moved to `load_address` and signed
+# again with the development key: the file that a link at that address gives.
+xex_rebase = rule(
+    impl = _xex_rebase_impl,
+    attrs = {
+        "load_address": attrs.int(),
+        "out": attrs.option(attrs.string(), default = None),
+        "xex": attrs.dep(),
+        "_xex_relocations": attrs.exec_dep(
+            providers = [RunInfo],
+            default = "xbox360//src/crates/xex-relocations:xex-relocations",
+        ),
+    },
+)
+
+def _identical_files_test_impl(ctx: AnalysisContext) -> list[Provider]:
+    return [
+        DefaultInfo(),
+        ExternalRunnerTestInfo(
+            type = "custom",
+            command = [
+                ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
+                ctx.attrs._compare_files,
+                ctx.attrs.expected,
+                ctx.attrs.actual,
+            ],
+        ),
+    ]
+
+# Passes when the files `expected` and `actual` hold the same bytes.
+identical_files_test = rule(
+    impl = _identical_files_test_impl,
+    attrs = {
+        "actual": attrs.source(),
+        "expected": attrs.source(),
+        "_compare_files": attrs.source(default = "xbox360//buck:compare_files.py"),
+        "_python_bootstrap_toolchain": _TOOL_ATTRS["_python_bootstrap_toolchain"],
+    },
+)
 
 # Local resource type of the development kit in `[xbox360] console_xbdm`.
 _DEVKIT_RESOURCE = "xbox360_devkit"

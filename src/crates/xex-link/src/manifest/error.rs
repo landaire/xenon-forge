@@ -2,6 +2,9 @@ use std::num::ParseIntError;
 use std::path::PathBuf;
 
 use thiserror::Error;
+use xex2::opt::ModuleFlags;
+
+use crate::kind::ModuleKind;
 
 #[derive(Debug, Error)]
 #[error("manifest {}: {kind}", path.display())]
@@ -18,6 +21,15 @@ pub enum ManifestErrorKind {
     InvalidVersion { key: ManifestKey, value: String, location: Location, reason: VersionError },
     #[error("{location}: invalid {key} entry {name:?}; expected a flag name or 0xHEX")]
     InvalidFlag { key: ManifestKey, name: String, location: Location },
+    #[error(
+        "{}module_flags = [{}] makes {}, but the rule {} makes {kind}; remove module_flags or use {}",
+        location_prefix(.location),
+        flag_list(.given),
+        flags_kind(.given),
+        .kind.rule(),
+        flags_kind(.given).rule()
+    )]
+    ContradictsKind { location: Option<Location>, given: ModuleFlags, kind: ModuleKind },
     #[error(
         "{location}: unknown export module {name:?}; expected xboxkrnl.exe, xam.xex, or xbdm.xex, or set library_id = 0xHEX instead for another module"
     )]
@@ -115,6 +127,19 @@ impl std::fmt::Display for ManifestKey {
             Self::ImageFlags => "image_flags",
             Self::ModuleFlags => "module_flags",
         })
+    }
+}
+
+fn flag_list(flags: &ModuleFlags) -> String {
+    flags.iter_names().map(|(name, _)| format!("{name:?}")).collect::<Vec<_>>().join(", ")
+}
+
+/// The kind of a module with `flags`, some of [`ModuleKind::FLAGS`].
+fn flags_kind(flags: &ModuleFlags) -> ModuleKind {
+    match (flags.contains(ModuleFlags::TITLE), flags.contains(ModuleFlags::DLL)) {
+        (true, true) => ModuleKind::TitleDll,
+        (true, false) => ModuleKind::Title,
+        (false, _) => ModuleKind::SystemModule,
     }
 }
 

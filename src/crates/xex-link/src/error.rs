@@ -2,6 +2,7 @@ use rootcause::IntoReport;
 use thiserror::Error;
 
 use crate::manifest::ManifestError;
+use crate::relocations::ElfRelocationError;
 
 pub type Report = rootcause::Report<XexLinkError>;
 pub type Result<T, E = Report> = std::result::Result<T, E>;
@@ -68,6 +69,18 @@ pub enum XexLinkError {
     OverlappingFunctions { first: u32, second: u32 },
     #[error("building the XEX failed: {0}")]
     Xex(String),
+    #[error(transparent)]
+    ElfRelocation(ElfRelocationError),
+    #[error("the module cannot be moved: {0}")]
+    Relocation(xex_relocations::RelocationError),
+    #[error("--resource is not supported for modules of the Xbox 360 SDK")]
+    XdkResources,
+    #[error("a module of the Xbox 360 SDK gets its export table from ImageXex; remove [exports] from the manifest")]
+    XdkExports,
+    #[error("the XEX of the Xbox 360 SDK has no entry point")]
+    NoEntryPoint,
+    #[error("--kind is title, title-dll or system-module, got {0:?}")]
+    BadKind(String),
     #[error(transparent)]
     Manifest(#[from] ManifestError),
     #[error("missing value for {0}")]

@@ -1,11 +1,31 @@
-load("//buck:xex.bzl", "xbox360_c_title")
+load("//buck:xex.bzl", "identical_files_test", "xbox360_system_module", "xex_rebase")
 
-xbox360_c_title(
-    name = "cdll",
-    srcs = [
-        "dll.c",
-        "export.cpp",
-    ],
-    deps = ["//src/sdk:crt-dll"],
-    manifest = "xex.toml",
+# The module at the address of xex.toml, and linked again at another one.
+[
+    xbox360_system_module(
+        name = name,
+        srcs = [
+            "dll.c",
+            "export.cpp",
+        ],
+        manifest = manifest,
+        relocatable = True,
+    )
+    for name, manifest in [
+        ("cdll", "xex.toml"),
+        ("cdll-moved", "xex-moved.toml"),
+    ]
+]
+
+xex_rebase(
+    name = "cdll-rebased",
+    load_address = 0x91d00000,
+    xex = ":cdll",
+)
+
+# The relocations are complete: moving the file gives what a link gives.
+identical_files_test(
+    name = "cdll-rebase-test",
+    actual = ":cdll-rebased",
+    expected = ":cdll-moved",
 )

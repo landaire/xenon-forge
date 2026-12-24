@@ -1,5 +1,5 @@
 load("//buck:sdkgen.bzl", "xex_imports_test")
-load("//buck:xex.bzl", "xbox360_c_title")
+load("//buck:xex.bzl", "xbox360_title")
 
 # Titles that use the C library, for PPC32 and powerpc64 ILP32 code.
 _CODEGENS = [
@@ -11,10 +11,9 @@ _CODEGENS = [
 _CRT_IMPORTS = ["xboxkrnl.exe 0x01ae variable"]
 
 [
-    xbox360_c_title(
+    xbox360_title(
         name = name + suffix,
         srcs = [src],
-        deps = ["//src/sdk:crt"],
         manifest = "xex.toml",
         modifiers = modifiers,
     )

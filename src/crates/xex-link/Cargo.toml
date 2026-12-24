@@ -13,4 +13,5 @@ toml = { version = "1.1", default-features = false, features = ["std", "serde", 
 thiserror = "2.0"
 rootcause = "0.12"
 xex2 = { version = "0.6", git = "https://github.com/landaire/acceleration", rev = "4111c2f7b42421665e821b2ae06074187414733e" }
+xex-relocations = { version = "0.1", path = "../xex-relocations" }
 xenon_types = { version = "0.6", git = "https://github.com/landaire/acceleration", rev = "4111c2f7b42421665e821b2ae06074187414733e" }

@@ -1,0 +1,11 @@
+[package]
+name = "xex-relocations"
+version = "0.1.0"
+edition = "2024"
+description = "Make Xbox 360 XEX files relocatable and move them to other load addresses"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+thiserror = "2.0"
+xecrypt = { version = "0.6", git = "https://github.com/landaire/acceleration", rev = "4111c2f7b42421665e821b2ae06074187414733e" }
+xex2 = { version = "0.6", git = "https://github.com/landaire/acceleration", rev = "4111c2f7b42421665e821b2ae06074187414733e" }

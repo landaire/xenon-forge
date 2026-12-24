@@ -5,31 +5,42 @@ use rootcause::IntoReport;
 use crate::error::Result;
 use crate::error::XexLinkError;
 use crate::error::io;
+use crate::kind::ModuleKind;
 use crate::manifest::Manifest;
 use crate::resources::ResourceFile;
 
 pub const USAGE: &str = "\
-usage: xex-link <input.elf> <output.xex> [--manifest PATH] [--resource NAME=PATH]...
-       xex-link link-script <output.x> [--manifest PATH]
+usage: xex-link <input.elf> <output.xex> [--kind KIND] [--manifest PATH] [--resource NAME=PATH]... [--relocatable]
+       xex-link --xdk-pe <input.exe> <input.xex> <output.xex> [--kind KIND] [--manifest PATH] [--relocatable]
+       xex-link link-script <output.x> [--kind KIND] [--manifest PATH]
        xex-link imports <input.xex> [--expect LINE]...
 
-The first form converts a linked ELF into a XEX. The third prints the imports
+The first form converts a linked ELF into a XEX. The second does so for a PE
+file that the linker of the Xbox 360 SDK wrote, without /FIXED, and the XEX
+that ImageXex made from it, which holds its imports as the loader reads them.
+`link-script` writes the GNU ld script that places the sections of a module for
+the manifest: code at the load address plus one page (the first page holds the
+headers), each kind of section on its own pages. `imports` prints the imports
 of a XEX, one `<library> <ordinal> function|variable` line each, and with
---expect fails unless they are exactly the --expect lines. The second writes
-the GNU ld script that places the sections of a module for the manifest: code
-at the load address plus one page (the first page holds the headers), each
-kind of section on its own pages.
+--expect fails unless they are exactly the --expect lines.
 
 options:
+  --kind KIND             title (default), title-dll or system-module: sets the
+                          module flags and the defaults of the manifest
   --manifest PATH         TOML file of XEX metadata; every key is optional
   --resource NAME=PATH    embed the file as the resource NAME (1 to 8 bytes,
                           case-sensitive), which XexGetModuleSection returns;
                           repeatable
+  --relocatable           list the fields that change with the load address in
+                          the XEX, so that it can move without another link; an
+                          ELF must be linked with --emit-relocs
 
 manifest keys:
   title_id = INT          title id (default 0x00000000)
   media_id = INT          media id (default 0x00000000)
-  load_address = INT      image base the ELF was linked at (default 0x82000000)
+  load_address = INT      image base the ELF was linked at (default 0x82000000
+                          for a title, 0x88000000 for a title DLL, 0x91C00000
+                          for a system module)
   page_size = INT         0x1000 (sets SMALL_PAGES) or 0x10000; default from the
                           load address: 0x10000 below 0x90000000, 0x1000 from
                           0x90000000 to 0x9FFFFFFF
@@ -37,7 +48,8 @@ manifest keys:
                           a.b.c.d or \"0xHEX\" (default \"0.0.0.0\")
   base_version = \"VER\"    minimum loader version, same format (default \"0.0.0.0\")
   image_flags = [\"FLAG\"]  ImageFlags names or \"0xHEX\" (default [])
-  module_flags = [\"FLAG\"] ModuleFlags names or \"0xHEX\" (default [\"TITLE\"])
+  module_flags = [\"FLAG\"] ModuleFlags names or \"0xHEX\" to add to those of the
+                          kind (default [])
   bounding_path = \"PATH\"  device path the loaded file must resolve to
   compress = BOOL         LZX-compress the image (Normal, 64 KB window; default false)
   encrypt = \"TARGET\"      encrypt payload with the \"devkit\" or \"retail\" master key
@@ -65,11 +77,23 @@ pub enum Command {
     Imports { input: String, expect: Vec<String> },
 }
 
+/// The linked module.
+pub enum Input {
+    Elf(String),
+    /// A PE file of the SDK linker, and the XEX that ImageXex made from it.
+    Xdk {
+        pe: String,
+        xex: String,
+    },
+}
+
 pub struct Config {
-    pub input: String,
+    pub input: Input,
     pub output: String,
     pub manifest: Manifest,
     pub resources: Vec<ResourceFile>,
+    /// List the fields that change with the load address in the XEX.
+    pub relocatable: bool,
 }
 
 impl Command {
@@ -88,6 +112,9 @@ impl Command {
         let mut paths = Vec::new();
         let mut manifest_path = None;
         let mut resources = Vec::new();
+        let mut kind = ModuleKind::Title;
+        let mut relocatable = false;
+        let mut xdk_pe = None;
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--manifest" => {
@@ -97,6 +124,15 @@ impl Command {
                 "--resource" if !script => {
                     let value = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
                     resources.push(ResourceFile::parse(&value)?);
+                }
+                "--kind" => {
+                    let name = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
+                    kind = ModuleKind::from_name(&name).ok_or_else(|| XexLinkError::BadKind(name).into_report())?;
+                }
+                "--relocatable" if !script => relocatable = true,
+                "--xdk-pe" if !script => {
+                    let path = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
+                    xdk_pe = Some(path);
                 }
                 "-h" | "--help" => {
                     println!("{USAGE}");
@@ -112,14 +148,14 @@ impl Command {
         let manifest = match manifest_path {
             Some(path) => {
                 let text = io(&path, std::fs::read_to_string(&path))?;
-                let (manifest, warnings) =
-                    Manifest::parse(Path::new(&path), &text).map_err(|e| XexLinkError::Manifest(e).into_report())?;
+                let (manifest, warnings) = Manifest::parse(Path::new(&path), &text, kind)
+                    .map_err(|e| XexLinkError::Manifest(e).into_report())?;
                 for warning in warnings {
                     eprintln!("xex-link: warning: manifest {path}: {warning}");
                 }
                 manifest
             }
-            None => Manifest::default(),
+            None => Manifest::new(kind),
         };
 
         let expected = if script { 1 } else { 2 };
@@ -137,7 +173,11 @@ impl Command {
         let (Some(input), Some(output)) = (paths.next(), paths.next()) else {
             return Err(XexLinkError::MissingPaths.into_report());
         };
-        Ok(Self::Link(Config { input, output, manifest, resources }))
+        let input = match xdk_pe {
+            Some(pe) => Input::Xdk { pe, xex: input },
+            None => Input::Elf(input),
+        };
+        Ok(Self::Link(Config { input, output, manifest, resources, relocatable }))
     }
 
     fn imports(mut args: impl Iterator<Item = String>) -> Result<Self> {

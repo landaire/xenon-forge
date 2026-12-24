@@ -1,8 +1,7 @@
-load("//buck:xex.bzl", "xbox360_c_title")
+load("//buck:xex.bzl", "xbox360_title")
 
-xbox360_c_title(
+xbox360_title(
     name = "chello",
     srcs = ["hello.c"],
-    deps = ["//src/sdk:crt"],
     manifest = "xex.toml",
 )

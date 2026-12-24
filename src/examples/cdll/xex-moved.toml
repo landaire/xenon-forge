@@ -1,0 +1,7 @@
+# xex.toml at another address, for the test that compares a moved module with a
+# linked one.
+load_address = 0x91d00000
+version = "1.0.0.0"
+
+[exports]
+min_version = "1.0.0.0"

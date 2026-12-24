@@ -1,0 +1,2 @@
+# Another address, for the test that compares a moved module with a linked one.
+load_address = 0x89000000

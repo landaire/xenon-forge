@@ -18,6 +18,7 @@ use xex2::opt::ModuleFlags;
 
 use crate::imports::ExportingModule;
 use crate::imports::LIBRARIES;
+use crate::kind::ModuleKind;
 use crate::layout::LARGE_PAGE;
 use crate::layout::SMALL_PAGE;
 use crate::layout::image_page_size;
@@ -29,14 +30,13 @@ use crate::manifest::error::VersionError;
 pub use self::error::ManifestError;
 pub use self::error::ManifestWarning;
 
-pub const DEFAULT_LOAD_ADDRESS: VirtualAddress = VirtualAddress(0x8200_0000);
 pub const DEFAULT_IMPORT_VERSION: Version = Version { major: 2, minor: 0, build: 21173, revision: 0 };
 pub const DEFAULT_IMPORT_MIN_VERSION: Version = Version { major: 2, minor: 0, build: 1861, revision: 0 };
 /// TLS slots of a title without `tls_slots`, the XDK default. Without a
 /// TLS_INFO header the kernel gives a title no slots, and std aborts.
 pub const DEFAULT_TITLE_TLS_SLOTS: u32 = 64;
 
-/// XEX metadata. `Default` is the metadata used without a manifest.
+/// XEX metadata.
 #[derive(Debug, PartialEq)]
 pub struct Manifest {
     pub title_id: TitleId,
@@ -95,31 +95,34 @@ impl ExportLibrary {
     }
 }
 
-impl Default for Manifest {
-    fn default() -> Self {
+impl Manifest {
+    /// The metadata of a module of `kind` without a manifest.
+    pub fn new(kind: ModuleKind) -> Self {
         Self {
             title_id: TitleId(0),
             media_id: MediaId(0),
-            load_address: DEFAULT_LOAD_ADDRESS,
+            load_address: kind.load_address(),
             version: Version::from(0u32),
             base_version: Version::from(0u32),
-            image_flags: ImageFlags::empty(),
-            module_flags: ModuleFlags::TITLE,
+            image_flags: match image_page_size(kind.load_address().0) {
+                Some(SMALL_PAGE) => ImageFlags::SMALL_PAGES,
+                _ => ImageFlags::empty(),
+            },
+            module_flags: kind.module_flags(),
             bounding_path: None,
             compress: false,
             encryption_target: None,
             imports: ImportVersions { version: DEFAULT_IMPORT_VERSION, min_version: DEFAULT_IMPORT_MIN_VERSION },
             exports: None,
-            tls_slots: Some(DEFAULT_TITLE_TLS_SLOTS),
+            // A DLL uses the slots of its title.
+            tls_slots: (kind == ModuleKind::Title).then_some(DEFAULT_TITLE_TLS_SLOTS),
         }
     }
-}
 
-impl Manifest {
-    /// Parse and validate manifest `text`; `path` is recorded in errors.
-    /// Settings the loader is known to refuse are kept and reported as
-    /// warnings.
-    pub fn parse(path: &Path, text: &str) -> Result<(Self, Vec<ManifestWarning>), ManifestError> {
+    /// Parse and validate the manifest `text` of a module of `kind`; `path` is
+    /// recorded in errors. Settings the loader is known to refuse are kept and
+    /// reported as warnings.
+    pub fn parse(path: &Path, text: &str, kind: ModuleKind) -> Result<(Self, Vec<ManifestWarning>), ManifestError> {
         let fail = |kind| ManifestError { path: path.to_path_buf(), kind };
 
         let raw: RawManifest = toml::from_str(text).map_err(|error| {
@@ -129,7 +132,7 @@ impl Manifest {
             })
         })?;
 
-        raw.resolve(text).map_err(fail)
+        raw.resolve(text, kind).map_err(fail)
     }
 }
 
@@ -154,18 +157,19 @@ struct RawManifest {
 
 impl RawManifest {
     // Absent keys take the values used without a manifest.
-    fn resolve(self, text: &str) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
-        let defaults = Manifest::default();
+    fn resolve(self, text: &str, kind: ModuleKind) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
+        let defaults = Manifest::new(kind);
         let mut warnings = Vec::new();
 
         let image_flags_location =
             self.image_flags.as_ref().and_then(|names| names.first()).map(|name| Location::at(text, name.span().start));
         let mut image_flags: ImageFlags = match self.image_flags {
             Some(names) => flags(text, ManifestKey::ImageFlags, names)?,
-            None => defaults.image_flags,
+            // Follows the page size, which the load address decides.
+            None => ImageFlags::empty(),
         };
         let module_flags = match self.module_flags {
-            Some(names) => flags(text, ManifestKey::ModuleFlags, names)?,
+            Some(names) => module_flags(text, names, kind)?,
             None => defaults.module_flags,
         };
 
@@ -255,12 +259,11 @@ impl RawManifest {
             }),
             imports,
             exports,
-            // Absent: titles get the default and other modules no header.
             // Zero: no header, which gives the same zero slots.
             tls_slots: match self.tls_slots {
                 Some(0) => None,
                 Some(slots) => Some(slots),
-                None => module_flags.contains(ModuleFlags::TITLE).then_some(DEFAULT_TITLE_TLS_SLOTS),
+                None => defaults.tls_slots,
             },
         };
         Ok((manifest, warnings))
@@ -361,6 +364,20 @@ fn parse_version(value: &str) -> Result<Version, VersionError> {
     Ok(Version { major, minor, build, revision })
 }
 
+/// The module flags `names` of a module of `kind`, which may add flags but not
+/// make the module another kind.
+fn module_flags(text: &str, names: Vec<Spanned<String>>, kind: ModuleKind) -> Result<ModuleFlags, ManifestErrorKind> {
+    let location = names.first().map(|name| Location::at(text, name.span().start));
+    let given: ModuleFlags = flags(text, ManifestKey::ModuleFlags, names)?;
+
+    let kind_flags = given.intersection(ModuleKind::FLAGS);
+    if !kind_flags.is_empty() && kind_flags != kind.module_flags() {
+        return Err(ManifestErrorKind::ContradictsKind { location, given: kind_flags, kind });
+    }
+
+    Ok(given | kind.module_flags())
+}
+
 /// Union of flag names or packed `0xHEX` values.
 fn flags<F>(text: &str, key: ManifestKey, names: Vec<Spanned<String>>) -> Result<F, ManifestErrorKind>
 where
@@ -388,12 +405,38 @@ mod tests {
     }
 
     fn parse_with_warnings(text: &str) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
-        Manifest::parse(Path::new("xex.toml"), text).map_err(|error| error.kind)
+        Manifest::parse(Path::new("xex.toml"), text, ModuleKind::Title).map_err(|error| error.kind)
+    }
+
+    fn parse_kind(text: &str, kind: ModuleKind) -> Result<Manifest, ManifestErrorKind> {
+        Manifest::parse(Path::new("xex.toml"), text, kind).map(|(manifest, _)| manifest).map_err(|error| error.kind)
     }
 
     #[test]
-    fn empty_manifest_is_the_default_metadata() {
-        assert_eq!(parse("").unwrap(), Manifest::default());
+    fn an_empty_manifest_changes_no_default() {
+        for kind in [ModuleKind::Title, ModuleKind::TitleDll, ModuleKind::SystemModule] {
+            assert_eq!(parse_kind("", kind).unwrap(), Manifest::new(kind));
+        }
+    }
+
+    #[test]
+    fn module_flags_add_to_the_kind_and_cannot_change_it() {
+        let system = parse_kind("module_flags = [\"EXPORTS_TO_TITLE\"]", ModuleKind::SystemModule).unwrap();
+        assert_eq!(system.module_flags, ModuleFlags::DLL | ModuleFlags::EXPORTS_TO_TITLE);
+
+        let error = parse_kind("module_flags = [\"DLL\"]", ModuleKind::TitleDll).unwrap_err();
+        assert_eq!(
+            error,
+            ManifestErrorKind::ContradictsKind {
+                location: Some(Location { line: 1, column: 17 }),
+                given: ModuleFlags::DLL,
+                kind: ModuleKind::TitleDll,
+            }
+        );
+        assert_eq!(
+            error.to_string(),
+            "line 1, column 17: module_flags = [\"DLL\"] makes a system module, but the rule xbox360_title_dll makes a title DLL; remove module_flags or use xbox360_system_module"
+        );
     }
 
     #[test]
@@ -406,7 +449,7 @@ load_address = 0x91F00000
 version = "2.0.21256.0"
 base_version = "0x20000000"
 image_flags = ["SMALL_PAGES", "0x40000000"]
-module_flags = ["TITLE", "DLL"]
+module_flags = ["TITLE", "EXPORTS_TO_TITLE"]
 bounding_path = '\Device\Harddisk0\Partition1\DEVKIT\FlashEx\xbdm.xex'
 compress = true
 encrypt = "retail"
@@ -430,7 +473,7 @@ min_version = "2.0.1861.0"
                 version: Version { major: 2, minor: 0, build: 21256, revision: 0 },
                 base_version: Version { major: 2, minor: 0, build: 0, revision: 0 },
                 image_flags: ImageFlags::SMALL_PAGES | ImageFlags::from_bits_retain(0x4000_0000),
-                module_flags: ModuleFlags::TITLE | ModuleFlags::DLL,
+                module_flags: ModuleFlags::TITLE | ModuleFlags::EXPORTS_TO_TITLE,
                 bounding_path: Some(
                     BoundingPath::new(r"\Device\Harddisk0\Partition1\DEVKIT\FlashEx\xbdm.xex").unwrap()
                 ),
@@ -452,8 +495,8 @@ min_version = "2.0.1861.0"
     #[test]
     fn tls_slots_default_to_64_for_titles_only() {
         assert_eq!(parse("").unwrap().tls_slots, Some(DEFAULT_TITLE_TLS_SLOTS));
-        assert_eq!(parse("module_flags = [\"DLL\"]").unwrap().tls_slots, None);
-        assert_eq!(parse("module_flags = [\"DLL\"]\ntls_slots = 8").unwrap().tls_slots, Some(8));
+        assert_eq!(parse_kind("", ModuleKind::TitleDll).unwrap().tls_slots, None);
+        assert_eq!(parse_kind("tls_slots = 8", ModuleKind::SystemModule).unwrap().tls_slots, Some(8));
         assert_eq!(parse("tls_slots = 0").unwrap().tls_slots, None);
     }
 

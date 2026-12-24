@@ -1,12 +1,11 @@
 load("//buck:sdkgen.bzl", "xex_imports_test")
-load("//buck:xex.bzl", "xbox360_c_title")
+load("//buck:xex.bzl", "xbox360_title")
 
 # The title unencrypted, and encrypted with the retail key.
 [
-    xbox360_c_title(
+    xbox360_title(
         name = name,
         srcs = ["imports.c"],
-        deps = ["//src/sdk:crt"],
         manifest = manifest,
     )
     for name, manifest in [

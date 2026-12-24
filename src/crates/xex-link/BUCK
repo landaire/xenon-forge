@@ -7,6 +7,7 @@ rust_binary(
     crate_root = "src/main.rs",
     edition = "2024",
     deps = [
+        "//src/crates/xex-relocations:xex_relocations",
         "//third-party/rust:bitflags",
         "//third-party/rust:byteorder",
         "//third-party/rust:object",
@@ -33,6 +34,7 @@ rust_test(
     crate_root = "src/main.rs",
     edition = "2024",
     deps = [
+        "//src/crates/xex-relocations:xex_relocations",
         "//third-party/rust:bitflags",
         "//third-party/rust:byteorder",
         "//third-party/rust:object",

@@ -1637,6 +1637,17 @@ dependencies = [
  "thiserror",
  "toml",
  "xenon_types",
+ "xex-relocations",
+ "xex2",
+]
+
+[[package]]
+name = "xex-relocations"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "thiserror",
+ "xecrypt",
  "xex2",
 ]
 

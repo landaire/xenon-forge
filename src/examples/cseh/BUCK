@@ -1,13 +1,12 @@
-load("//buck:xex.bzl", "xbox360_c_title", "xbox360_devkit_test")
+load("//buck:xex.bzl", "xbox360_devkit_test", "xbox360_title")
 
 # Structured exception handling in a C title. It needs the ILP32 code
 # generation, which emits the function table:
 # buck2 build '//src/examples/cseh:cseh?ppc64-ilp32'
-xbox360_c_title(
+xbox360_title(
     name = "cseh",
     srcs = ["seh.c"],
     compiler_flags = ["-fborland-extensions"],
-    deps = ["//src/sdk:crt"],
     manifest = "xex.toml",
     target_compatible_with = ["//platforms:codegen[ppc64-ilp32]"],
 )

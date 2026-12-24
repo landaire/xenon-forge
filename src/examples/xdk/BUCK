@@ -1,0 +1,48 @@
+load("//buck:xdk.bzl", "XDK_COMPATIBLE_WITH")
+load("//buck:xex.bzl", "identical_files_test", "xbox360_system_module", "xbox360_title", "xbox360_title_dll", "xex_rebase")
+
+# These need an installed Xbox 360 SDK, `xdk_root` in `[xbox360]` of
+# .buckconfig.local, and are skipped without one.
+xbox360_title(
+    name = "xdkhello",
+    srcs = ["hello.cpp"],
+    compiler = "xdk",
+)
+
+# The DLL at the default address of title DLLs, and linked again at another
+# one.
+[
+    xbox360_title_dll(
+        name = name,
+        srcs = ["module.cpp"],
+        compiler = "xdk",
+        manifest = manifest,
+        relocatable = True,
+    )
+    for name, manifest in [
+        ("xdkdll", None),
+        ("xdkdll-moved", "xex-moved.toml"),
+    ]
+]
+
+xbox360_system_module(
+    name = "xdkmodule",
+    srcs = ["module.cpp"],
+    compiler = "xdk",
+)
+
+xex_rebase(
+    name = "xdkdll-rebased",
+    load_address = 0x89000000,
+    target_compatible_with = XDK_COMPATIBLE_WITH,
+    xex = ":xdkdll",
+)
+
+# The relocations of the SDK linker are complete: moving the file gives what
+# a build for that address gives.
+identical_files_test(
+    name = "xdkdll-rebase-test",
+    actual = ":xdkdll-rebased",
+    expected = ":xdkdll-moved",
+    target_compatible_with = XDK_COMPATIBLE_WITH,
+)

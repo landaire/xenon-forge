@@ -1,0 +1,44 @@
+load("@prelude//rust/buildscript:buildscript_platform.bzl", "transition_alias")
+
+_LIBRARY = dict(
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xex_relocations",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = [
+        "//third-party/rust:thiserror",
+        "//third-party/rust:xecrypt",
+        "//third-party/rust:xex2",
+    ],
+)
+
+rust_library(
+    name = "xex_relocations",
+    visibility = ["PUBLIC"],
+    **_LIBRARY
+)
+
+rust_test(
+    name = "xex_relocations-test",
+    **_LIBRARY
+)
+
+rust_binary(
+    name = "xex-relocations-impl",
+    srcs = ["src/main.rs"],
+    crate = "xex_relocations_cli",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    deps = [
+        ":xex_relocations",
+        "//third-party/rust:clap",
+        "//third-party/rust:thiserror",
+    ],
+)
+
+transition_alias(
+    name = "xex-relocations",
+    actual = ":xex-relocations-impl",
+    incoming_transition = "//platforms:host-tool-build-transition",
+    visibility = ["PUBLIC"],
+)

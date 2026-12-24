@@ -20,7 +20,7 @@ xbox360_c_library(
 )
 
 # The C library of console C and C++ modules, which every
-# `xbox360_c_library` and `xbox360_c_title` uses by default (`libc`):
+# `xbox360_c_library` and module uses by default (`libc`):
 # <string.h>, the allocation, conversion and sorting functions of
 # <stdlib.h>, and snprintf and vsnprintf of <stdio.h>, formatted by the
 # kernel. The compiler brings <stddef.h>, <stdint.h>, <stdarg.h>,

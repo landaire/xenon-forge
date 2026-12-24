@@ -21,6 +21,11 @@ use crate::pe;
 pub const IMPORT_LIBRARY_SECTION: &str = ".ximportlibs";
 pub const VARIABLE_LIBRARY_SECTION: &str = ".xvarlibs";
 
+// Records that the loader replaces: the import thunks and the data import
+// slots.
+pub const THUNK_SECTION: &str = ".xthunks";
+pub const VARIABLE_SECTION: &str = ".xvars";
+
 // Magic word ("XILB") at the start of every custom library descriptor.
 const IMPORT_LIBRARY_MAGIC: u32 = 0x5849_4c42;
 const IMPORT_LIBRARY_HEADER_SIZE: usize = 20;
@@ -211,8 +216,6 @@ pub fn collect_variable_libraries(elf: &object::File) -> Result<BTreeMap<u32, u3
 /// Scan `.xthunks` and every `.xthunks.*` section and return every import
 /// thunk with its VA, library, and ordinal.
 pub fn collect_thunks(elf: &object::File, custom_libraries: &BTreeMap<u32, CustomImportLibrary>) -> Result<Vec<Thunk>> {
-    const THUNK_SECTION: &str = ".xthunks";
-
     let mut thunks = Vec::new();
     for sec in elf.sections() {
         let Some((base, data)) = record_section(&sec, THUNK_SECTION, THUNK_SIZE)? else {
@@ -257,8 +260,6 @@ pub fn collect_variables(
     custom_libraries: &BTreeMap<u32, CustomImportLibrary>,
     variable_libraries: &BTreeMap<u32, u32>,
 ) -> Result<Vec<Variable>> {
-    const VARIABLE_SECTION: &str = ".xvars";
-
     let mut variables = Vec::new();
     for sec in elf.sections() {
         let Some((base, data)) = record_section(&sec, VARIABLE_SECTION, VARIABLE_SIZE)? else {

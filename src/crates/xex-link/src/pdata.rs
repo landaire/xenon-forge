@@ -13,12 +13,13 @@ use crate::error::Result;
 use crate::error::XexLinkError;
 use crate::pe;
 
-const ENTRY_LEN: usize = 8;
+pub const SECTION: &str = ".pdata";
+pub const ENTRY_LEN: usize = 8;
 
 /// The RVA and size of the exception directory: the `.pdata` section of
 /// `sections` with its entries sorted by address. `None` without one.
 pub fn exception_directory(sections: &mut [pe::Section]) -> Result<Option<pe::DataDirectory>> {
-    let mut tables = sections.iter_mut().filter(|section| section.name.starts_with(b".pdata"));
+    let mut tables = sections.iter_mut().filter(|section| section.name.starts_with(SECTION.as_bytes()));
     let Some(table) = tables.next() else {
         return Ok(None);
     };
@@ -29,7 +30,7 @@ pub fn exception_directory(sections: &mut [pe::Section]) -> Result<Option<pe::Da
     let len = table.data.len();
     if len % ENTRY_LEN != 0 || len as u32 != table.virtual_size {
         return Err(XexLinkError::PartialRecord {
-            name: ".pdata".to_string(),
+            name: SECTION.to_string(),
             size: table.virtual_size as usize,
             record_size: ENTRY_LEN,
         }
