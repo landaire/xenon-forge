@@ -658,8 +658,8 @@ dependencies = [
 
 [[package]]
 name = "lzxc"
-version = "0.2.0"
-source = "git+https://github.com/landaire/acceleration?rev=138ce7e193eba93cf6158b620dc3ae662dc7b6a5#138ce7e193eba93cf6158b620dc3ae662dc7b6a5"
+version = "0.2.1"
+source = "git+https://github.com/landaire/acceleration?rev=4111c2f7b42421665e821b2ae06074187414733e#4111c2f7b42421665e821b2ae06074187414733e"
 
 [[package]]
 name = "memchr"
@@ -1584,8 +1584,8 @@ dependencies = [
 
 [[package]]
 name = "xecrypt"
-version = "0.4.0"
-source = "git+https://github.com/landaire/acceleration?rev=138ce7e193eba93cf6158b620dc3ae662dc7b6a5#138ce7e193eba93cf6158b620dc3ae662dc7b6a5"
+version = "0.6.0"
+source = "git+https://github.com/landaire/acceleration?rev=4111c2f7b42421665e821b2ae06074187414733e#4111c2f7b42421665e821b2ae06074187414733e"
 dependencies = [
  "aes",
  "bitflags",
@@ -1610,16 +1610,16 @@ dependencies = [
 
 [[package]]
 name = "xenon_lzx"
-version = "0.4.0"
-source = "git+https://github.com/landaire/acceleration?rev=138ce7e193eba93cf6158b620dc3ae662dc7b6a5#138ce7e193eba93cf6158b620dc3ae662dc7b6a5"
+version = "0.6.0"
+source = "git+https://github.com/landaire/acceleration?rev=4111c2f7b42421665e821b2ae06074187414733e#4111c2f7b42421665e821b2ae06074187414733e"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "xenon_types"
-version = "0.4.0"
-source = "git+https://github.com/landaire/acceleration?rev=138ce7e193eba93cf6158b620dc3ae662dc7b6a5#138ce7e193eba93cf6158b620dc3ae662dc7b6a5"
+version = "0.6.0"
+source = "git+https://github.com/landaire/acceleration?rev=4111c2f7b42421665e821b2ae06074187414733e#4111c2f7b42421665e821b2ae06074187414733e"
 dependencies = [
  "bitflags",
  "serde",
@@ -1642,8 +1642,8 @@ dependencies = [
 
 [[package]]
 name = "xex2"
-version = "0.4.0"
-source = "git+https://github.com/landaire/acceleration?rev=138ce7e193eba93cf6158b620dc3ae662dc7b6a5#138ce7e193eba93cf6158b620dc3ae662dc7b6a5"
+version = "0.6.0"
+source = "git+https://github.com/landaire/acceleration?rev=4111c2f7b42421665e821b2ae06074187414733e#4111c2f7b42421665e821b2ae06074187414733e"
 dependencies = [
  "bitflags",
  "byteorder",

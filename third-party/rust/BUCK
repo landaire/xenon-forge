@@ -4,9 +4,9 @@ load("@prelude//rust:cargo_buildscript.bzl", "buildscript_run")
 load("@prelude//rust:cargo_package.bzl", "cargo")
 
 git_fetch(
-    name = "acceleration-8ba3d40de82802a6.git",
+    name = "acceleration-cadb000787685c6f.git",
     repo = "https://github.com/landaire/acceleration",
-    rev = "138ce7e193eba93cf6158b620dc3ae662dc7b6a5",
+    rev = "4111c2f7b42421665e821b2ae06074187414733e",
     visibility = [],
 )
 
@@ -3330,14 +3330,14 @@ cargo.rust_library(
 
 cargo.rust_library(
     name = "lzxc-0.2",
-    srcs = [":acceleration-8ba3d40de82802a6.git"],
+    srcs = [":acceleration-cadb000787685c6f.git"],
     crate = "lzxc",
-    crate_root = "acceleration-8ba3d40de82802a6/crates/lzxc/src/lib.rs",
+    crate_root = "acceleration-cadb000787685c6f/crates/lzxc/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "lzxc",
         "CARGO_CRATE_NAME": "lzxc",
-        "CARGO_MANIFEST_DIR": "acceleration-8ba3d40de82802a6/crates/lzxc",
+        "CARGO_MANIFEST_DIR": "acceleration-cadb000787685c6f/crates/lzxc",
         "CARGO_PKG_AUTHORS": "Lander Brandt",
         "CARGO_PKG_DESCRIPTION": "LZX compression encoder. Produces streams decodable by the `lzxd` crate.",
         "CARGO_PKG_HOMEPAGE": "",
@@ -3345,10 +3345,10 @@ cargo.rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/landaire/acceleration",
         "CARGO_PKG_RUST_VERSION": "",
-        "CARGO_PKG_VERSION": "0.2.0",
+        "CARGO_PKG_VERSION": "0.2.1",
         "CARGO_PKG_VERSION_MAJOR": "0",
         "CARGO_PKG_VERSION_MINOR": "2",
-        "CARGO_PKG_VERSION_PATCH": "0",
+        "CARGO_PKG_VERSION_PATCH": "1",
         "CARGO_PKG_VERSION_PRE": "",
     },
     visibility = [],
@@ -7241,15 +7241,15 @@ cargo.rust_library(
 )
 
 cargo.rust_library(
-    name = "xecrypt-0.4",
-    srcs = [":acceleration-8ba3d40de82802a6.git"],
+    name = "xecrypt-0.6",
+    srcs = [":acceleration-cadb000787685c6f.git"],
     crate = "xecrypt",
-    crate_root = "acceleration-8ba3d40de82802a6/crates/xecrypt/src/lib.rs",
+    crate_root = "acceleration-cadb000787685c6f/crates/xecrypt/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "xecrypt",
         "CARGO_CRATE_NAME": "xecrypt",
-        "CARGO_MANIFEST_DIR": "acceleration-8ba3d40de82802a6/crates/xecrypt",
+        "CARGO_MANIFEST_DIR": "acceleration-cadb000787685c6f/crates/xecrypt",
         "CARGO_PKG_AUTHORS": "Lander Brandt <landerbrandt@gmail.com>",
         "CARGO_PKG_DESCRIPTION": "Xbox 360 cryptographic primitives (AES, SHA-1, RSA signature verification)",
         "CARGO_PKG_HOMEPAGE": "",
@@ -7257,9 +7257,9 @@ cargo.rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/landaire/acceleration",
         "CARGO_PKG_RUST_VERSION": "",
-        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION": "0.6.0",
         "CARGO_PKG_VERSION_MAJOR": "0",
-        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_MINOR": "6",
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
@@ -7272,20 +7272,20 @@ cargo.rust_library(
         ":rsa-0.9",
         ":sha1-0.11",
         ":thiserror-2",
-        ":xenon_types-0.4",
+        ":xenon_types-0.6",
     ],
 )
 
 cargo.rust_library(
-    name = "xenon_lzx-0.4",
-    srcs = [":acceleration-8ba3d40de82802a6.git"],
+    name = "xenon_lzx-0.6",
+    srcs = [":acceleration-cadb000787685c6f.git"],
     crate = "xenon_lzx",
-    crate_root = "acceleration-8ba3d40de82802a6/crates/xenon_lzx/src/lib.rs",
+    crate_root = "acceleration-cadb000787685c6f/crates/xenon_lzx/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "xenon_lzx",
         "CARGO_CRATE_NAME": "xenon_lzx",
-        "CARGO_MANIFEST_DIR": "acceleration-8ba3d40de82802a6/crates/xenon_lzx",
+        "CARGO_MANIFEST_DIR": "acceleration-cadb000787685c6f/crates/xenon_lzx",
         "CARGO_PKG_AUTHORS": "Lander Brandt <landerbrandt@gmail.com>",
         "CARGO_PKG_DESCRIPTION": "LZX decoder with the frame, reference-window and E8 behavior of the Xbox 360 kernel's LDI decompressor",
         "CARGO_PKG_HOMEPAGE": "",
@@ -7293,9 +7293,9 @@ cargo.rust_library(
         "CARGO_PKG_README": "",
         "CARGO_PKG_REPOSITORY": "https://github.com/landaire/acceleration",
         "CARGO_PKG_RUST_VERSION": "",
-        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION": "0.6.0",
         "CARGO_PKG_VERSION_MAJOR": "0",
-        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_MINOR": "6",
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
@@ -7305,20 +7305,20 @@ cargo.rust_library(
 
 alias(
     name = "xenon_types",
-    actual = ":xenon_types-0.4",
+    actual = ":xenon_types-0.6",
     visibility = ["PUBLIC"],
 )
 
 cargo.rust_library(
-    name = "xenon_types-0.4",
-    srcs = [":acceleration-8ba3d40de82802a6.git"],
+    name = "xenon_types-0.6",
+    srcs = [":acceleration-cadb000787685c6f.git"],
     crate = "xenon_types",
-    crate_root = "acceleration-8ba3d40de82802a6/crates/xenon_types/src/lib.rs",
+    crate_root = "acceleration-cadb000787685c6f/crates/xenon_types/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "xenon_types",
         "CARGO_CRATE_NAME": "xenon_types",
-        "CARGO_MANIFEST_DIR": "acceleration-8ba3d40de82802a6/crates/xenon_types",
+        "CARGO_MANIFEST_DIR": "acceleration-cadb000787685c6f/crates/xenon_types",
         "CARGO_PKG_AUTHORS": "Lander Brandt <landerbrandt@gmail.com>",
         "CARGO_PKG_DESCRIPTION": "Common types for Xbox 360 (Xenon) file formats and protocols",
         "CARGO_PKG_HOMEPAGE": "",
@@ -7326,9 +7326,9 @@ cargo.rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/landaire/acceleration",
         "CARGO_PKG_RUST_VERSION": "",
-        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION": "0.6.0",
         "CARGO_PKG_VERSION_MAJOR": "0",
-        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_MINOR": "6",
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
@@ -7341,20 +7341,20 @@ cargo.rust_library(
 
 alias(
     name = "xex2",
-    actual = ":xex2-0.4",
+    actual = ":xex2-0.6",
     visibility = ["PUBLIC"],
 )
 
 cargo.rust_library(
-    name = "xex2-0.4",
-    srcs = [":acceleration-8ba3d40de82802a6.git"],
+    name = "xex2-0.6",
+    srcs = [":acceleration-cadb000787685c6f.git"],
     crate = "xex2",
-    crate_root = "acceleration-8ba3d40de82802a6/crates/xex2/src/lib.rs",
+    crate_root = "acceleration-cadb000787685c6f/crates/xex2/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "xex2",
         "CARGO_CRATE_NAME": "xex2",
-        "CARGO_MANIFEST_DIR": "acceleration-8ba3d40de82802a6/crates/xex2",
+        "CARGO_MANIFEST_DIR": "acceleration-cadb000787685c6f/crates/xex2",
         "CARGO_PKG_AUTHORS": "Lander Brandt <landerbrandt@gmail.com>",
         "CARGO_PKG_DESCRIPTION": "Parser, extractor, and rebuilder for Xbox 360 XEX2 executables",
         "CARGO_PKG_HOMEPAGE": "",
@@ -7362,9 +7362,9 @@ cargo.rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/landaire/acceleration",
         "CARGO_PKG_RUST_VERSION": "",
-        "CARGO_PKG_VERSION": "0.4.0",
+        "CARGO_PKG_VERSION": "0.6.0",
         "CARGO_PKG_VERSION_MAJOR": "0",
-        "CARGO_PKG_VERSION_MINOR": "4",
+        "CARGO_PKG_VERSION_MINOR": "6",
         "CARGO_PKG_VERSION_PATCH": "0",
         "CARGO_PKG_VERSION_PRE": "",
     },
@@ -7377,9 +7377,9 @@ cargo.rust_library(
         ":rootcause-0.12",
         ":sha-1-0.10",
         ":thiserror-2",
-        ":xecrypt-0.4",
-        ":xenon_lzx-0.4",
-        ":xenon_types-0.4",
+        ":xecrypt-0.6",
+        ":xenon_lzx-0.6",
+        ":xenon_types-0.6",
     ],
 )
 

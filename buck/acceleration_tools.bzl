@@ -3,14 +3,15 @@ checks by SHA-256 (https://github.com/landaire/acceleration/releases).
 
 The archive is selected by the os and cpu of the execution platform, so reach
 the tools through `attrs.exec_dep`. A host that the release has no archive for
-gets targets without RunInfo.
+gets targets without RunInfo. The pin is a nightly release, whose tag also
+names its archives (a versioned release `X.Y.Z` has the tag `vX.Y.Z`).
 """
 
 load("@prelude//http_archive:http_archive.bzl", "http_archive_impl")
 load("@prelude//rules.bzl", "clone_rule")
 
-ACCELERATION_RELEASE = "0.6.0"
-_RELEASE_URL = "https://github.com/landaire/acceleration/releases/download/v{}/".format(ACCELERATION_RELEASE)
+ACCELERATION_RELEASE = "nightly-2026-12-23-4111c2f7b424"
+_RELEASE_URL = "https://github.com/landaire/acceleration/releases/download/{}/".format(ACCELERATION_RELEASE)
 
 _TOOLS = [
     "acceleration",
@@ -26,7 +27,7 @@ _HOSTS = {
     "linux": {
         "x86_64": struct(
             archive = "acceleration-{}-x86_64-unknown-linux-gnu.tar.gz".format(ACCELERATION_RELEASE),
-            sha256 = "0e3cc7dfa5e60feebf0469f2bb460176a845d149a0adf54868b857c94c4df517",
+            sha256 = "fc0548ad53c4c5b33ef4922b0ae62a4cf5b08121aad95f3d62738008539d0b28",
             strip_prefix = "acceleration",
             type = "tar.gz",
         ),
@@ -34,7 +35,7 @@ _HOSTS = {
     "macos": {
         "arm64": struct(
             archive = "acceleration-{}-aarch64-apple-darwin.tar.gz".format(ACCELERATION_RELEASE),
-            sha256 = "6f4db62d292e469e409dc4bb5891ca5809c8b0511ab6698584d3f06a4750842a",
+            sha256 = "ee6ba44da969dffdf6e3e733aecdca9b63247547eb4c5f534ed4a196e96010d0",
             strip_prefix = "acceleration",
             type = "tar.gz",
         ),
@@ -42,7 +43,7 @@ _HOSTS = {
     "windows": {
         "x86_64": struct(
             archive = "acceleration-{}-x86_64-pc-windows-msvc.zip".format(ACCELERATION_RELEASE),
-            sha256 = "c83e30defd1e8edfc840d2029813fe98e7a8aff4c6e7c1bd4f4c8def0e97c661",
+            sha256 = "f60253056de5b1d7e9d9ea98d50198be94e6296cb3ec322ce96cefdebd130e31",
             strip_prefix = "acceleration",
             type = "zip",
         ),
