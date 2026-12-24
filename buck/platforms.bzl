@@ -19,16 +19,24 @@ def _host_execution_platform_impl(ctx: AnalysisContext) -> list[Provider]:
             ),
             executor_config = CommandExecutorConfig(
                 local_enabled = True,
+                # Also with a cache: remote execution would prepare every
+                # action for the remote side, which takes the daemon far more
+                # memory.
                 remote_enabled = False,
+                remote_cache_enabled = ctx.attrs.action_cache,
+                allow_cache_uploads = ctx.attrs.action_cache,
                 use_windows_path_separators = ctx.attrs.use_windows_path_separators,
             ),
         ),
     ]
 
-# The detected host execution platform with `constraint_values` added.
+# The detected host execution platform with `constraint_values` added. With
+# `action_cache`, it shares results through the action cache of
+# `[buck2_re_client]`.
 host_execution_platform = rule(
     impl = _host_execution_platform_impl,
     attrs = {
+        "action_cache": attrs.bool(default = False),
         "constraint_values": attrs.list(attrs.dep(providers = [ConstraintValueInfo])),
         "cpu_configuration": attrs.dep(providers = [ConfigurationInfo]),
         "os_configuration": attrs.dep(providers = [ConfigurationInfo]),

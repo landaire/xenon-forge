@@ -1,7 +1,7 @@
 """Code generation settings for Xbox 360 code, by build mode.
 
-The mode is the `xbox360//platforms:mode` constraint, which the mode files
-(`@xbox360//mode/release`) set. dev compiles without optimizations; the
+The mode is the `xbox360//platforms:mode` constraint, which the modifiers of
+modes.bzl set. dev compiles without optimizations; the
 release modes optimize. Debug information stays in the ELF that a debugger
 loads; xex-link copies only loaded sections into the XEX.
 """

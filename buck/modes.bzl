@@ -7,10 +7,9 @@ PACKAGE file:
 
     xbox360_modifiers()
 
-Then `buck2 build -m release //title` builds in release mode, and `-m ppc64-ilp32`
-with the PPC64 ILP32 code generation. Without a modifier the mode is
-`xbox360.mode` of the root buckconfig, which the mode files set
-(`buck2 build @xbox360//mode/release`), and dev without it.
+Then `buck2 build '//title:title?release'` builds in release mode, and
+`'//title:title?release+ppc64-ilp32'` also with the PPC64 ILP32 code
+generation. Without a modifier the mode is dev and the code generation PPC32.
 """
 
 load("@prelude//cfg/modifier:cfg_constructor.bzl", "cfg_constructor_post_constraint_analysis", "cfg_constructor_pre_constraint_analysis")

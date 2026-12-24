@@ -32,12 +32,10 @@ config_setting(
     visibility = ["PUBLIC"],
 )
 
-# The build mode: `-m release` (buck/modes.bzl), or by default
-# `xbox360.mode` of the root project's buckconfig, which the mode files
-# set: `buck2 build @xbox360//mode/release`.
+# The build mode: `buck2 build '//title:title?release'` (buck/modes.bzl).
 constraint(
     name = "mode",
-    default = read_root_config("xbox360", "mode", "dev"),
+    default = "dev",
     values = [
         "dev",
         "release",
@@ -82,7 +80,7 @@ constraint_value(
 
 # For building targets directly, for example
 # `buck2 build xbox360//sysroot:std --target-platforms xbox360//platforms:xbox360-std`.
-# Titles do not need them; xbox360_title applies the same constraints.
+# Modules do not need them; their rules apply the same constraints.
 platform(
     name = "xbox360-core",
     constraint_values = [
@@ -189,6 +187,33 @@ execution_platforms(
     platforms = [
         "prelude//platforms:default",
         ":host-ppc64",
+        "rustc_bootstrap//platforms:execution",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+[
+    host_execution_platform(
+        name = name,
+        action_cache = True,
+        constraint_values = constraint_values,
+        cpu_configuration = host_configuration.cpu,
+        os_configuration = host_configuration.os,
+        use_windows_path_separators = host_info().os.is_windows,
+    )
+    for name, constraint_values in [
+        ("host-cached", []),
+        ("host-ppc64-cached", [":codegen[ppc64-ilp32]"]),
+    ]
+]
+
+# `:execution` with an action cache: actions run on the host, after a look
+# into the cache that `[buck2_re_client]` names, and their results go there.
+execution_platforms(
+    name = "execution-cached",
+    platforms = [
+        ":host-cached",
+        ":host-ppc64-cached",
         "rustc_bootstrap//platforms:execution",
     ],
     visibility = ["PUBLIC"],
