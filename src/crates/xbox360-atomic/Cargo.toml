@@ -1,6 +1,6 @@
 [package]
 name = "xbox360-atomic"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Interrupt-protected atomics for the Xbox 360 kernel loader"
@@ -14,7 +14,7 @@ exclude = ["BUCK"]
 path = "src/lib.rs"
 
 [dependencies]
-xbox360-sys = { path = "../xbox360-sys", version = "0.2.0" }
+xbox360-sys = { path = "../xbox360-sys", version = "0.3.0" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(xbox360_docs)', 'cfg(target_os, values("xbox360"))'] }

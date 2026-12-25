@@ -1,6 +1,6 @@
 [package]
 name = "xbox360-thread"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Kernel threads of the Xbox 360"
@@ -14,10 +14,10 @@ exclude = ["BUCK"]
 path = "src/lib.rs"
 
 [dependencies]
-xbox360-sys = { path = "../xbox360-sys", version = "0.2.0" }
-xbox360-status = { path = "../xbox360-status", version = "0.2.0" }
-xbox360-sync = { path = "../xbox360-sync", version = "0.2.0" }
-xbox360-time = { path = "../xbox360-time", version = "0.2.0" }
+xbox360-sys = { path = "../xbox360-sys", version = "0.3.0" }
+xbox360-status = { path = "../xbox360-status", version = "0.3.0" }
+xbox360-sync = { path = "../xbox360-sync", version = "0.3.0" }
+xbox360-time = { path = "../xbox360-time", version = "0.3.0" }
 
 [features]
 # Boxed closures for `Builder::spawn`. The program must provide a global
