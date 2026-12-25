@@ -149,18 +149,25 @@ def remote_parts(path: str) -> tuple[str, list[str]]:
     return drive, parts
 
 
-# Module flag of a title in the XEX2 header.
+# Module flags in the XEX2 header. A title has the first alone, a DLL of a
+# title both and a system module the second alone.
 XEX_MODULE_TITLE = 0x1
+XEX_MODULE_DLL = 0x8
 # XBDM `dbgextld name=NAME` loads DEVKIT:\DMEXT\NAME into the system process.
 EXTENSION_DIRECTORY = r"DEVKIT:\DMEXT"
 
 
 def is_title(xex: Path) -> bool:
+    """Whether `xex` is a title rather than a system module. Fails for a DLL of
+    a title, which runs only in one."""
     with xex.open("rb") as file:
         header = file.read(8)
     if len(header) < 8 or header[:4] != b"XEX2":
         raise ValueError(f"{xex} is not a XEX2 image")
-    return int.from_bytes(header[4:8], "big") & XEX_MODULE_TITLE != 0
+    flags = int.from_bytes(header[4:8], "big")
+    if flags & XEX_MODULE_TITLE and flags & XEX_MODULE_DLL:
+        raise SystemExit(f"run_title.py: {xex.name} is a DLL; run the title that loads it")
+    return flags & XEX_MODULE_TITLE != 0
 
 
 def load_module(tool: str, host: str, xex: Path) -> None:

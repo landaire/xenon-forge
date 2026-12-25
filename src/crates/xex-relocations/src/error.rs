@@ -22,8 +22,14 @@ pub enum RelocationError {
     NotRelocatable,
     #[error("load addresses {from:#010x} and {to:#010x} are not both multiples of 64 KB")]
     UnalignedMove { from: u32, to: u32 },
+    #[error("the headers of the XEX are malformed: {what}")]
+    MalformedXex { what: &'static str },
     #[error("the import libraries of the XEX are malformed")]
     MalformedImports,
+    #[error("the module imports more from one other module than the 4 KB that the hypervisor hashes at once")]
+    ImportsTooLarge,
+    #[error("the resource table of the XEX is malformed")]
+    MalformedResources,
     #[error(
         "the headers with the relocations take {len:#x} bytes, more than the 0x10000 that the loader reads; build with optimizations or split the module"
     )]

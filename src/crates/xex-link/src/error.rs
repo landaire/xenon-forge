@@ -79,8 +79,12 @@ pub enum XexLinkError {
     XdkExports,
     #[error("the XEX of the Xbox 360 SDK has no entry point")]
     NoEntryPoint,
+    #[error("the {what} of the Xbox 360 SDK's XEX, at {address:#010x}, is outside its image")]
+    XdkAddress { what: &'static str, address: u32 },
     #[error("--kind is title, title-dll or system-module, got {0:?}")]
     BadKind(String),
+    #[error("--relocatable is for DLLs and system modules: nothing else is loaded when a title starts")]
+    RelocatableTitle,
     #[error(transparent)]
     Manifest(#[from] ManifestError),
     #[error("missing value for {0}")]

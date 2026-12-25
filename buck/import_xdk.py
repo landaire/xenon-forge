@@ -16,7 +16,6 @@ each, sorted by path. A missing or different digest fails with the right one.
 import argparse
 import hashlib
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -40,27 +39,31 @@ def is_variant(name, names):
     return any(stem.endswith(suffix) and stem.removesuffix(suffix) + ".lib" in names for suffix in VARIANT_SUFFIXES)
 
 
+def find_directory(root, directory):
+    """The path of `directory`, in lower case, below `root`, whose names may
+    have capitals."""
+    for name in directory.split("/"):
+        root = next((path for path in root.iterdir() if path.name.lower() == name), root / name)
+    return root
+
+
 def sdk_files(root):
     """The files to copy, by their paths in lower case, as the names in an SDK
     differ in case between releases."""
     files = {}
 
-    def add(directory, path):
-        files[(directory + "/" + path.relative_to(root / directory).as_posix()).lower()] = path
+    def add(directory, wanted, recursive=False):
+        path = find_directory(root, directory)
+        found = {file for file in (path.rglob("*") if recursive else path.iterdir()) if file.is_file()}
+        names = {file.name.lower() for file in found}
+        for file in found:
+            if wanted(file.name.lower(), names):
+                files[f"{directory}/{file.relative_to(path).as_posix().lower()}"] = file
 
-    for path in (root / TOOL_DIRECTORY).iterdir():
-        if TOOLS.fullmatch(path.name):
-            add(TOOL_DIRECTORY, path)
-    for path in (root / MESSAGE_DIRECTORY).iterdir():
-        if path.is_file():
-            add(MESSAGE_DIRECTORY, path)
-    for path in (root / HEADER_DIRECTORY).rglob("*"):
-        if path.is_file():
-            add(HEADER_DIRECTORY, path)
-    libraries = {path.name.lower(): path for path in (root / LIBRARY_DIRECTORY).iterdir() if path.is_file()}
-    for name, path in libraries.items():
-        if name.endswith(".lib") and not is_variant(name, libraries):
-            add(LIBRARY_DIRECTORY, path)
+    add(TOOL_DIRECTORY, lambda name, _: TOOLS.fullmatch(name))
+    add(MESSAGE_DIRECTORY, lambda name, _: True)
+    add(HEADER_DIRECTORY, lambda name, _: True, recursive=True)
+    add(LIBRARY_DIRECTORY, lambda name, names: name.endswith(".lib") and not is_variant(name, names))
     return files
 
 
@@ -75,13 +78,27 @@ def copy(source, destination):
     return digest.hexdigest()
 
 
-def main():
+def output_problem(root, output):
+    """Why the copy of `root` cannot go to `output`, or None. The script removes
+    nothing, and writes only into a directory that is new or empty and apart
+    from the SDK."""
+    root, output = root.resolve(), output.resolve()
+    if output == root or root in output.parents or output in root.parents:
+        return f"the output {output} overlaps the SDK in {root}"
+    if output.exists() and not (output.is_dir() and not any(output.iterdir())):
+        return f"the output {output} exists and is not an empty directory"
+    return None
+
+
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sha256")
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
-    options = parser.parse_args()
+    options = parser.parse_args(arguments)
 
+    if problem := output_problem(options.root, options.output):
+        return problem
     try:
         files = sdk_files(options.root)
     except OSError as error:
@@ -90,7 +107,6 @@ def main():
     if missing:
         return f"[xbox360] xdk_root is {options.root}, which has no {', '.join(missing)}"
 
-    shutil.rmtree(options.output, ignore_errors=True)
     listing = "".join(f"{copy(files[path], options.output / path)}  {path}\n" for path in sorted(files))
     digest = hashlib.sha256(listing.encode()).hexdigest()
     if digest == options.sha256:

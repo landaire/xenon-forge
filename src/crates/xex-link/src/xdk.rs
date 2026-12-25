@@ -11,6 +11,7 @@ use xenon_types::VirtualAddress;
 use xex_relocations::RelocationError;
 use xex_relocations::apply;
 use xex_relocations::image_relocations;
+use xex_relocations::import_libraries;
 use xex_relocations::pe_relocations;
 use xex2::Xex2;
 use xex2::imports::ImportLibrary;
@@ -21,6 +22,8 @@ use crate::error::Result;
 use crate::error::XexLinkError;
 use crate::link::Module;
 use crate::manifest::Manifest;
+
+const INSTRUCTION_LEN: u32 = 4;
 
 /// The module in `xex`, which ImageXex made from `pe`, at the load address of
 /// `manifest`.
@@ -39,11 +42,23 @@ pub fn xdk_module(xex: &[u8], pe: &[u8], manifest: &Manifest, relocatable: bool)
     let delta = to.wrapping_sub(from);
     apply(&mut image, &relocations, (delta >> 16) as u16).map_err(relocation)?;
 
-    // Zero is no address.
-    let moved = |address: u32| (address != 0).then_some(VirtualAddress(address.wrapping_add(delta)));
-    let entry = parsed.header.entry_point().and_then(moved).ok_or_else(|| XexLinkError::NoEntryPoint.into_report())?;
-    let imports = parsed.header.import_table().map(|table| table.libraries).unwrap_or_default();
-    let imports = imports
+    // Moves the address of `len` bytes. Zero is no address.
+    let moved = |what, address: u32, len: u32| {
+        if address == 0 {
+            return Ok(None);
+        }
+        let end = address.checked_sub(from).and_then(|offset| offset.checked_add(len));
+        if end.is_none_or(|end| end as usize > image.len()) {
+            return Err(XexLinkError::XdkAddress { what, address }.into_report());
+        }
+        Ok(Some(VirtualAddress(address.wrapping_add(delta))))
+    };
+    let entry = parsed.header.entry_point().unwrap_or(0);
+    let entry =
+        moved("entry point", entry, INSTRUCTION_LEN)?.ok_or_else(|| XexLinkError::NoEntryPoint.into_report())?;
+    // `pe_relocations` found every record in the image.
+    let imports = import_libraries(&parsed)
+        .map_err(relocation)?
         .into_iter()
         .map(|library| ImportLibrary {
             records: library.records.iter().map(|record| record.wrapping_add(delta)).collect(),
@@ -57,16 +72,16 @@ pub fn xdk_module(xex: &[u8], pe: &[u8], manifest: &Manifest, relocatable: bool)
         raw_data_size: 0,
     });
 
+    let export_table = moved("export table", image_info.export_table_address, 0)?;
+    let raw_data = moved("thread-local data", tls_data.raw_data_address, tls_data.raw_data_size)?;
+
     Ok(Module {
         image,
         entry,
         imports,
-        export_table: moved(image_info.export_table_address),
+        export_table,
         resources: Vec::new(),
-        tls_data: TlsInfo {
-            raw_data_address: moved(tls_data.raw_data_address).map_or(0, |address| address.0),
-            ..tls_data
-        },
+        tls_data: TlsInfo { raw_data_address: raw_data.map_or(0, |address| address.0), ..tls_data },
         relocations: relocatable.then_some(linked),
     })
 }

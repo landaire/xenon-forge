@@ -30,8 +30,18 @@ _ROOT = read_root_config("xbox360", "xdk_root") or None
 # prints its name.
 _IS_SET = "xbox360.xdk_root-is-set-in-.buckconfig.local"
 
-# `target_compatible_with` of targets that need the SDK.
+# `target_compatible_with` of targets that need the SDK. A module with
+# `compiler = "xdk"` has it. A target that depends on such a module needs it
+# too: Buck2 fails, rather than skips, a target with an incompatible dependency.
 XDK_COMPATIBLE_WITH = [] if _ROOT else ["{}:{}".format(_PACKAGE, _IS_SET)]
+
+# Arguments of `ctx.actions.run` for every action whose output has something of
+# the SDK in it. Wine and its prefix are no inputs that Buck2 knows, and the
+# SDK is not ours to share: neither a remote host nor a shared cache gets it.
+XDK_ACTION = {
+    "allow_cache_upload": False,
+    "local_only": True,
+}
 
 XDK_ATTRS = {
     "_xdk": attrs.exec_dep(providers = [XdkInfo], default = _PACKAGE + ":xdk"),
@@ -49,8 +59,7 @@ def _xdk_impl(ctx: AnalysisContext) -> list[Provider]:
             directory.as_output(),
         ),
         category = "import_xdk",
-        # The SDK is on this host.
-        local_only = True,
+        **XDK_ACTION
     )
     return [
         DefaultInfo(default_output = directory),
@@ -80,8 +89,38 @@ _xdk = rule(
     },
 )
 
+def _scripts_test_impl(ctx: AnalysisContext) -> list[Provider]:
+    # Copies, because Python looks for modules beside the file that a
+    # symbolic link names.
+    scripts = ctx.actions.copied_dir("scripts", {src.short_path: src for src in ctx.attrs.srcs + [ctx.attrs.test]})
+    return [
+        DefaultInfo(default_output = scripts),
+        ExternalRunnerTestInfo(
+            type = "custom",
+            command = [
+                ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
+                cmd_args(scripts.project(ctx.attrs.test.short_path), hidden = scripts),
+            ],
+        ),
+    ]
+
+_scripts_test = rule(
+    impl = _scripts_test_impl,
+    attrs = {
+        "srcs": attrs.list(attrs.source()),
+        "test": attrs.source(),
+        "_python_bootstrap_toolchain": toolchains_common.python_bootstrap(),
+    },
+)
+
 def xdk(name: str):
-    """The SDK of the settings, and the constraint for targets that need it."""
+    """The SDK of the settings, the constraint for targets that need it, and
+    the test of the scripts, which needs none."""
+    _scripts_test(
+        name = name + "-scripts-test",
+        srcs = ["import_xdk.py", "run_xdk.py"],
+        test = "xdk_scripts_test.py",
+    )
     native.constraint_setting(name = _IS_SET + "-setting")
     native.constraint_value(
         name = _IS_SET,
@@ -94,8 +133,9 @@ def xdk(name: str):
         sha256 = read_root_config("xbox360", "xdk_root_sha256") or None,
         target_compatible_with = XDK_COMPATIBLE_WITH,
         visibility = ["PUBLIC"],
-        wine = read_root_config("xbox360", "wine") or None,
-        wineprefix = read_root_config("xbox360", "wineprefix") or None,
+        # Windows runs the tools itself.
+        wine = None if host_info().os.is_windows else read_root_config("xbox360", "wine") or None,
+        wineprefix = None if host_info().os.is_windows else read_root_config("xbox360", "wineprefix") or None,
     )
 
 def xdk_c_flags():
@@ -119,10 +159,11 @@ def xdk_module(
     base relocations, and the XEX that ImageXex makes of it, which has the
     default address and metadata of ImageXex."""
     xdk = ctx.attrs._xdk[XdkInfo]
-    include = cmd_args(xdk.directory, format = "/I{}/include/xbox")
+    include = cmd_args(xdk.directory.project("include/xbox"), format = "/I{}")
     objects = []
     for index, src in enumerate(srcs):
-        obj = ctx.actions.declare_output("objects", "{}-{}.obj".format(index, src.short_path))
+        name = "{}-{}".format(index, src.short_path)
+        obj = ctx.actions.declare_output("objects", name + ".obj")
         ctx.actions.run(
             cmd_args(
                 xdk.runner,
@@ -140,7 +181,8 @@ def xdk_module(
                 hidden = headers,
             ),
             category = "xdk_compile",
-            identifier = src.short_path,
+            identifier = name,
+            **XDK_ACTION
         )
         objects.append(obj)
 
@@ -160,11 +202,12 @@ def xdk_module(
             # A PE file; ImageXex runs on its own.
             "/XEX:NO",
             ["/DLL"] if dll else [],
-            cmd_args(xdk.directory, format = "/LIBPATH:{}/lib/xbox"),
+            cmd_args(xdk.directory.project("lib/xbox"), format = "/LIBPATH:{}"),
             linker_flags,
             objects,
             libraries,
         ),
         category = "xdk_link",
+        **XDK_ACTION
     )
     return pe, xex

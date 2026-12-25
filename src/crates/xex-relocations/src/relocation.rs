@@ -56,7 +56,7 @@ impl Relocation {
 pub(crate) fn sort(relocations: &mut [Relocation]) -> Result<()> {
     relocations.sort_unstable();
 
-    match relocations.windows(2).find(|pair| pair[0].offset + 2 > pair[1].offset) {
+    match relocations.windows(2).find(|pair| pair[1].offset - pair[0].offset < 2) {
         Some(pair) => Err(RelocationError::Overlap { first: pair[0].offset, second: pair[1].offset }),
         None => Ok(()),
     }

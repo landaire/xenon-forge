@@ -158,6 +158,10 @@ impl Command {
             None => Manifest::new(kind),
         };
 
+        if relocatable && kind == ModuleKind::Title {
+            return Err(XexLinkError::RelocatableTitle.into_report());
+        }
+
         let expected = if script { 1 } else { 2 };
         if let Some(extra) = paths.get(expected) {
             return Err(XexLinkError::UnexpectedArg(extra.clone()).into_report());

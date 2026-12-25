@@ -23,9 +23,20 @@ MODULE = "module"
 
 def environment(wineprefix):
     # The tools read further options and paths from these variables, and Wine
-    # opens windows on a display.
-    unused = {"INCLUDE", "LIB", "LIBPATH", "CL", "_CL_", "LINK", "_LINK_", "DISPLAY", "WAYLAND_DISPLAY"}
-    variables = {name: value for name, value in os.environ.items() if name.upper() not in unused}
+    # opens windows on a display. The variables of Wine would change what it
+    # runs and where, unseen by Buck2.
+    unused = {
+        *("CL", "_CL_", "LINK", "_LINK_"),
+        *("INCLUDE", "EXTERNAL_INCLUDE", "LIB", "LIBPATH", "XEDK"),
+        # Another place and another language for the messages.
+        *("VS_UNICODE_OUTPUT", "VSLANG"),
+        *("DISPLAY", "WAYLAND_DISPLAY"),
+    }
+    variables = {
+        name: value
+        for name, value in os.environ.items()
+        if name.upper() not in unused and not name.upper().startswith("WINE")
+    }
     if sys.platform != "win32":
         variables["WINEDEBUG"] = "-all"
         # Without the offers to install a browser engine and menu entries.
@@ -51,10 +62,8 @@ def run(options, tool, arguments):
                 stderr=subprocess.STDOUT,
             )
         except FileNotFoundError:
-            print(
-                f"{command[0]} does not exist; install Wine, or name it with `wine` in [xbox360] of .buckconfig.local",
-                file=sys.stderr,
-            )
+            advice = "install Wine, or name it with `wine` in [xbox360] of .buckconfig.local"
+            print(f"{command[0]} does not exist" + ("" if sys.platform == "win32" else f"; {advice}"), file=sys.stderr)
             return False
         if result.returncode:
             output.seek(0)

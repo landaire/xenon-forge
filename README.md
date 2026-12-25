@@ -72,13 +72,22 @@ bin/buck2 build '//src/examples/hello:hello?release'
 bin/buck2 build '//src/examples/hello:hello?release+ppc64-ilp32'
 ```
 
-A project that uses this repository as a cell enables the modifiers in its root `PACKAGE` file:
+### Using it from another project
 
-```starlark
-load("@xbox360//buck:modes.bzl", "xbox360_modifiers")
+[`xenon-forge-template`](https://github.com/landaire/xenon-forge-template) has all of this already. To add the toolchain to a Buck2 project of your own:
 
-xbox360_modifiers()
-```
+1. In `.buckconfig`, add this repository as an external cell. It must have the name `xbox360`. The template's file also has the `rustc_bootstrap` cell, which it needs.
+2. In `.buckconfig`, set `execution_platforms = xbox360//platforms:execution` in `[build]`.
+3. In `toolchains/BUCK`, call `xbox360_toolchains()` from `@xbox360//buck:toolchains.bzl`.
+4. In the root `PACKAGE`, enable the build modes:
+
+   ```starlark
+   load("@xbox360//buck:modes.bzl", "xbox360_modifiers")
+
+   xbox360_modifiers()
+   ```
+
+   Buck2 accepts one such call. If your project has modifiers already, pass them: `xbox360_modifiers(aliases = {"asan": "//platforms:asan[on]"})`.
 
 ### Titles, DLLs and system modules
 
@@ -113,7 +122,7 @@ xex_rebase(
 )
 ```
 
-The console ignores the list. A loader of your own can use it to pick the address when it loads the module; [`xex-relocations`](/src/crates/xex-relocations) describes the format. The new address must have the same page size. See [`src/examples/cdll`](/src/examples/cdll).
+The console ignores the list. A loader of your own can use it to pick the address when it loads the module; [`xex-relocations`](/src/crates/xex-relocations) describes the format. The new address must be a multiple of `0x10000` in the same range as the old one: `0x80000000` to `0x8fffffff`, or `0x90000000` to `0x9fffffff`. See [`src/examples/cdll`](/src/examples/cdll).
 
 #### The Xbox 360 SDK
 
@@ -128,7 +137,8 @@ The first build prints a second line to add, which pins the files of that SDK. `
 
 - `xdk_libraries` lists the libraries to link, `["xapilib.lib", "xboxkrnl.lib"]` by default.
 - `relocatable` works here too. The SDK linker keeps the relocations unless it runs with `/FIXED`, but ImageXex drops them, so the build reads them from the linker's file, the `[pe]` subtarget.
-- Not supported: `deps`, `resources`, and the `[debug]` and `[vscode]` subtargets.
+- `buck2 run` works. Debugging does not yet.
+- A target that uses such a module, for example an `xex_rebase`, needs `target_compatible_with = XDK_COMPATIBLE_WITH` from `@xbox360//buck:xdk.bzl`. Without an SDK, `buck2 build //...` then skips it as well.
 
 ### Kernel and hypervisor expansions
 
@@ -203,7 +213,7 @@ bin/buck2 run //src/examples/hello:hello -- first "second argument"
 bin/buck2 run //src/examples/stdhello:stdhello[debug]
 ```
 
-A system module is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments or the `[debug]` flavor. XBDM holds one such module, until the console restarts: running it again does not start it again, and running another fails.
+A system module is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments. A title DLL has nothing to run: run a title that loads it. Neither has the `[debug]` flavor. XBDM holds one such module, until the console restarts: running it again does not start it again, and running another fails.
 
 If running the `[debug] flavor:
 

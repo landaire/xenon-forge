@@ -2,6 +2,7 @@ use object::Object;
 use rootcause::IntoReport;
 use xenon_types::VirtualAddress;
 use xex_relocations::Relocation;
+use xex_relocations::align_imports;
 use xex_relocations::attach;
 use xex2::builder::EncryptionTarget;
 use xex2::builder::Xex2Builder;
@@ -42,8 +43,8 @@ pub struct Module {
     pub imports: Vec<ImportLibrary>,
     pub export_table: Option<VirtualAddress>,
     pub resources: Vec<ResourceEntry>,
-    /// The initial data of the thread-local variables. The manifest sets the
-    /// slot count.
+    /// The initial data of the thread-local variables, and the slot count of a
+    /// module that has some, unless the manifest sets one.
     pub tls_data: TlsInfo,
     /// The linker's relocations of a relocatable module.
     pub relocations: Option<Vec<Relocation>>,
@@ -217,13 +218,156 @@ fn package(module: Module, manifest: &Manifest) -> Result<Vec<u8>> {
     if manifest.compress {
         builder = builder.compress();
     }
-    if let Some(slot_count) = manifest.tls_slots {
+    let own_slots = (module.tls_data.data_size != 0).then_some(module.tls_data.slot_count);
+    if let Some(slot_count) = manifest.tls_slots.or(own_slots) {
         builder = builder.tls_info(TlsInfo { slot_count, ..module.tls_data });
     }
     let xex = builder.build().map_err(|e| XexLinkError::Xex(format!("{e:?}")).into_report())?;
 
     match module.relocations {
-        Some(relocations) => attach(&xex, relocations).map_err(|error| XexLinkError::Relocation(error).into_report()),
-        None => Ok(xex),
+        Some(relocations) => attach(&xex, relocations),
+        // The builder places the import libraries without regard to the page
+        // that the hypervisor hashes each from.
+        None => align_imports(&xex).map(|aligned| aligned.unwrap_or(xex)),
+    }
+    .map_err(|error| XexLinkError::Relocation(error).into_report())
+}
+
+#[cfg(test)]
+mod tests {
+    use xenon_types::Version;
+    use xex_relocations::RelocationError;
+    use xex_relocations::import_libraries;
+    use xex2::Xex2;
+
+    use super::*;
+    use crate::kind::ModuleKind;
+
+    const BASE: u32 = 0x8800_0000;
+
+    fn module(records: &[u32], tls_data: TlsInfo) -> Module {
+        let image = pe::PeImage {
+            image_base: BASE,
+            entry_rva: 0x1_0000,
+            section_alignment: 0x1_0000,
+            file_alignment: 0x1_0000,
+            sections: vec![pe::Section {
+                name: *b".text\0\0\0",
+                rva: 0x1_0000,
+                virtual_size: 0x1_0000,
+                data: vec![0; 0x1_0000],
+                characteristics: pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ,
+            }],
+            exception_directory: None,
+            dll: true,
+        };
+        let imports = ["xboxkrnl.exe", "xam.xex"].into_iter().zip(records).map(|(name, count)| ImportLibrary {
+            name: name.to_owned(),
+            digest: Default::default(),
+            import_id: 1,
+            version: Version::from(0u32),
+            version_min: Version::from(0u32),
+            records: (0..*count).map(|index| BASE + 0x1_0000 + index * 4).collect(),
+        });
+
+        Module {
+            image: image.build().unwrap(),
+            entry: VirtualAddress(BASE + 0x1_0000),
+            imports: imports.collect(),
+            export_table: None,
+            resources: Vec::new(),
+            tls_data,
+            relocations: None,
+        }
+    }
+
+    const NO_TLS: TlsInfo = TlsInfo { slot_count: 0, raw_data_address: 0, data_size: 0, raw_data_size: 0 };
+    const TLS: TlsInfo =
+        TlsInfo { slot_count: 64, raw_data_address: BASE + 0x1_0000, data_size: 0x10, raw_data_size: 0x10 };
+
+    /// A module as ImageXex makes it, after `change`, and the PE file of the
+    /// linker, which has a block of base relocations without entries.
+    fn sdk_module(change: impl FnOnce(&mut Module)) -> (Vec<u8>, Vec<u8>) {
+        const BLOCK: u32 = 0x1_8000;
+        const BLOCK_LEN: u32 = 8;
+        const DIRECTORY: usize = 24 + 96 + 5 * 8;
+
+        let mut module = module(&[2], TLS);
+        let pe = &mut module.image;
+        let header = u32::from_le_bytes(pe[0x3C..0x40].try_into().unwrap()) as usize;
+        pe[header + DIRECTORY..][..4].copy_from_slice(&BLOCK.to_le_bytes());
+        pe[header + DIRECTORY + 4..][..4].copy_from_slice(&BLOCK_LEN.to_le_bytes());
+        pe[BLOCK as usize + 4..][..4].copy_from_slice(&BLOCK_LEN.to_le_bytes());
+        let pe = pe.clone();
+        change(&mut module);
+
+        (package(module, &Manifest::new(ModuleKind::TitleDll)).unwrap(), pe)
+    }
+
+    #[test]
+    fn an_sdk_module_moves_to_the_address_of_the_manifest() {
+        const TO: u32 = 0x8900_0000;
+        let (xex, pe) = sdk_module(|_| {});
+        let manifest = Manifest { load_address: VirtualAddress(TO), ..Manifest::new(ModuleKind::TitleDll) };
+
+        let module = xdk_module(&xex, &pe, &manifest, false).unwrap();
+
+        assert_eq!(module.entry.0, TO + 0x1_0000);
+        assert_eq!(module.imports[0].records, [TO + 0x1_0000, TO + 0x1_0004]);
+        assert_eq!(module.tls_data.raw_data_address, TO + 0x1_0000);
+    }
+
+    #[test]
+    fn addresses_outside_an_sdk_module_are_refused() {
+        let changes: [(fn(&mut Module, u32), &str); 3] = [
+            (|module, address| module.entry.0 = address, "entry point"),
+            (|module, address| module.tls_data.raw_data_address = address, "thread-local data"),
+            (|module, address| module.imports[0].records[1] = address, "MalformedImports"),
+        ];
+
+        for (change, message) in changes {
+            for address in [BASE - 4, BASE + 0x1_FFFE, 0xFFFF_FFFE] {
+                let (xex, pe) = sdk_module(|module| change(module, address));
+
+                let result = xdk_module(&xex, &pe, &Manifest::new(ModuleKind::TitleDll), false);
+                let report = format!("{:?}", result.err().unwrap());
+                assert!(report.contains(message), "{address:#x}: {report}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_malformed_import_table_is_no_empty_one() {
+        const IMPORTS: [u8; 4] = [0x00, 0x01, 0x03, 0xFF];
+        let (mut xex, _) = sdk_module(|_| {});
+        let entry = (0x18..).step_by(8).find(|at| xex[*at..][..4] == IMPORTS).unwrap();
+        let table = u32::from_be_bytes(xex[entry + 4..][..4].try_into().unwrap()) as usize;
+        // The size of the names.
+        xex[table + 4..][..4].copy_from_slice(&0xFFFF_FFF0u32.to_be_bytes());
+
+        assert!(matches!(import_libraries(&Xex2::parse(&xex).unwrap()), Err(RelocationError::MalformedImports)));
+    }
+
+    #[test]
+    fn import_libraries_do_not_cross_a_header_page() {
+        // The first library ends in the first page, where the second one would
+        // start and cross into the next.
+        let xex = package(module(&[600, 600], NO_TLS), &Manifest::new(ModuleKind::TitleDll)).unwrap();
+
+        assert!(align_imports(&xex).unwrap().is_none());
+        let records = import_libraries(&Xex2::parse(&xex).unwrap()).unwrap();
+        assert_eq!(records.iter().map(|library| library.records.len()).collect::<Vec<_>>(), [600, 600]);
+    }
+
+    #[test]
+    fn a_dll_keeps_its_thread_local_data() {
+        let manifest = Manifest::new(ModuleKind::TitleDll);
+
+        let with_data = package(module(&[1], TLS), &manifest).unwrap();
+        let tls = Xex2::parse(&with_data).unwrap().header.tls_info().unwrap();
+        assert_eq!((tls.slot_count, tls.raw_data_address, tls.data_size), (64, BASE + 0x1_0000, 0x10));
+
+        let without = package(module(&[1], NO_TLS), &manifest).unwrap();
+        assert!(Xex2::parse(&without).unwrap().header.tls_info().is_none());
     }
 }

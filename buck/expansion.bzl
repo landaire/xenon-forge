@@ -12,8 +12,31 @@ key, which the hypervisor of neither a retail console nor a development kit
 accepts as it is: it needs a patch or a replacement that does.
 """
 
+load(":custom_toolchain.bzl", "Xbox360ClangInfo")
 load(":platforms.bzl", "xbox360_core_transition")
 load(":xex.bzl", "Xbox360CLibraryInfo")
+
+# The hosts for which acceleration_tools.bzl has xexpansion.
+_HOST = host_info()
+_HAS_XEXPANSION = (_HOST.arch.is_aarch64 if _HOST.os.is_macos else _HOST.arch.is_x86_64)
+
+# A section is one piece of code and constants. With --orphan-handling=error,
+# the linker refuses everything else: the console has no place for data, which
+# belongs to `kernel_data_size`.
+_SECTIONS = [
+    "SECTIONS",
+    "{",
+    "  . = 0;",
+    "  .text : { *(.text .text.* .rodata .rodata.*) }",
+    # The linker's own: an empty table, and what is not loaded.
+    "  .branch_lt : { *(.branch_lt) }",
+    "  .symtab 0 : { *(.symtab) }",
+    "  .strtab 0 : { *(.strtab) }",
+    "  .shstrtab 0 : { *(.shstrtab) }",
+    "  /DISCARD/ : { *(.comment .note* .llvm*) }",
+    "}",
+    "",
+]
 
 def _section(ctx: AnalysisContext, kind: str, src: Artifact) -> (Artifact, Artifact):
     """The code of the assembly source `src`, and the output of a link that
@@ -47,16 +70,30 @@ def _section(ctx: AnalysisContext, kind: str, src: Artifact) -> (Artifact, Artif
         identifier = kind,
     )
 
-    link = cmd_args(ctx.attrs._lld[RunInfo], "-flavor", "gnu", "-m", "elf64ppc", "-e", "0", "--build-id=none", obj)
+    script = ctx.actions.write(kind + ".ld", _SECTIONS)
+    link = cmd_args(
+        ctx.attrs._clang[Xbox360ClangInfo].linker,
+        "-flavor",
+        "gnu",
+        "-m",
+        "elf64ppc",
+        "-e",
+        "0",
+        "--build-id=none",
+        "-T",
+        script,
+        obj,
+    )
     code = ctx.actions.declare_output(kind + ".bin")
     ctx.actions.run(
-        cmd_args(link, "--image-base=0", "-Ttext=0", "--oformat=binary", "-o", code.as_output()),
+        cmd_args(link, "--orphan-handling=error", "--oformat=binary", "-o", code.as_output()),
         category = "expansion_link",
         identifier = kind,
     )
 
-    # The console decides where the code goes and relocates nothing.
-    # A position-independent link refuses every absolute address.
+    # The console decides where the code goes and relocates nothing. A
+    # position-independent link refuses every absolute address in .text, which
+    # is all that the link above accepts.
     check = ctx.actions.declare_output(kind + "-position-independent")
     ctx.actions.run(
         cmd_args(link, "-pie", "--no-dynamic-linker", "-z", "text", "-o", check.as_output()),
@@ -95,12 +132,7 @@ def _xbox360_expansion_impl(ctx: AnalysisContext) -> list[Provider]:
     ctx.actions.run(command, category = "expansion_pack")
     return [DefaultInfo(default_output = package, sub_targets = sub_targets)]
 
-# An expansion package (HXPC), signed with the development key. `kernel_src`
-# and `hv_src` are assembly sources (.S or .s, both preprocessed); each section
-# is entered at its first instruction. The code runs wherever the console
-# copies it, so it must be position independent. `[kernel]` and `[hv]` are the
-# code of the sections.
-xbox360_expansion = rule(
+_xbox360_expansion = rule(
     impl = _xbox360_expansion_impl,
     cfg = xbox360_core_transition,
     attrs = {
@@ -120,8 +152,23 @@ xbox360_expansion = rule(
         # The first build that the package installs on; 0 for every build.
         "minimum_build": attrs.int(default = 0),
         "out": attrs.option(attrs.string(), default = None),
-        "_clang": attrs.exec_dep(providers = [RunInfo], default = "toolchains//:clang-ppc64"),
-        "_lld": attrs.exec_dep(providers = [RunInfo], default = "toolchains//:rust-lld"),
+        "_clang": attrs.toolchain_dep(providers = [RunInfo, Xbox360ClangInfo], default = "toolchains//:clang"),
         "_xexpansion": attrs.exec_dep(providers = [RunInfo], default = "xbox360//buck:xexpansion"),
     },
 )
+
+def xbox360_expansion(name: str, target_compatible_with: list[str] = [], **kwargs):
+    """An expansion package (HXPC), signed with the development key.
+
+    `kernel_src` and `hv_src` are assembly sources (.S or .s, both
+    preprocessed); each section is entered at its first instruction. The code
+    runs wherever the console copies it, so it must be position independent,
+    and has no data sections. `[kernel]` and `[hv]` are the code of the
+    sections. `deps` gives the sources headers, nothing else. Other attributes
+    are described above. Buck2 skips the target on hosts without xexpansion.
+    """
+    _xbox360_expansion(
+        name = name,
+        target_compatible_with = target_compatible_with + ([] if _HAS_XEXPANSION else ["prelude//:none"]),
+        **kwargs
+    )

@@ -9,6 +9,7 @@ use xex2::Xex2;
 use xex2::hashes::compute_header_hash;
 use xex2::header::OptionalHeaderKey;
 use xex2::header::OptionalHeaderValue;
+use xex2::imports::ImportLibrary;
 use xex2::imports::library_entry_ranges;
 use xex2::opt::ImageFlags;
 
@@ -38,6 +39,9 @@ const IMPORT_TABLE_HASH: usize = 0x12C;
 const EXPORT_TABLE_ADDRESS: usize = 0x160;
 const HEADER_HASH: usize = 0x164;
 const HASH_LEN: usize = 20;
+/// The size of an image info whose last field is the header hash, with the
+/// signature.
+const IMAGE_INFO_MIN_LEN: u32 = (HEADER_HASH + HASH_LEN - SIGNATURE) as u32;
 
 /// Offset in the entry of an import library of what its hash covers: all but
 /// the size of the entry.
@@ -67,6 +71,28 @@ pub fn attach_pe(xex: &[u8], pe: &[u8]) -> Result<Vec<u8>> {
     attach_header(xex, &parsed, &encode(&relocations))
 }
 
+/// `xex` with its import libraries where the hypervisor accepts them, signed
+/// again with the development key. Without a change to make, `None`.
+pub fn align_imports(xex: &[u8]) -> Result<Option<Vec<u8>>> {
+    let parsed = parse(xex)?;
+    if directory_shift(&parsed, xex, 0)? == 0 {
+        return Ok(None);
+    }
+
+    lay_out_headers(xex, &parsed, None).map(Some)
+}
+
+/// The modules that `xex` imports from.
+pub fn import_libraries(xex: &Xex2) -> Result<Vec<ImportLibrary>> {
+    let present = xex.header.optional_headers.contains_key(&(OptionalHeaderKey::ImportLibraries as u32));
+
+    match xex.header.import_table() {
+        Some(table) => Ok(table.libraries),
+        None if present => Err(RelocationError::MalformedImports),
+        None => Ok(Vec::new()),
+    }
+}
+
 /// `linked`, the linker's relocations of `image`, the image of `xex`, with the
 /// address fields that no linker knows: `ImageBase` in the PE header and the
 /// image base in the export table.
@@ -83,6 +109,11 @@ pub fn image_relocations(xex: &Xex2, image: &[u8], linked: Vec<Relocation>) -> R
         relocations.push(Relocation::big(table.wrapping_add(EXPORT_TABLE_IMAGE_BASE)));
     }
     sort(&mut relocations)?;
+    if let Some(last) = relocations.last()
+        && last.offset as usize + 2 > image.len()
+    {
+        return Err(RelocationError::OutsideImage { offset: last.offset });
+    }
 
     Ok(relocations)
 }
@@ -116,6 +147,12 @@ pub fn rebase(xex: &[u8], load_address: u32) -> Result<Vec<u8>> {
 
 /// Add the optional header `data` to `xex` and sign it again.
 fn attach_header(xex: &[u8], parsed: &Xex2, data: &[u8]) -> Result<Vec<u8>> {
+    lay_out_headers(xex, parsed, Some(data))
+}
+
+/// Move the headers of `xex` to make room for the relocations `added` and to
+/// align the import libraries, and sign it again.
+fn lay_out_headers(xex: &[u8], parsed: &Xex2, added: Option<&[u8]>) -> Result<Vec<u8>> {
     // The loader reads the headers in units of 0x800 bytes, up to 64 KB.
     const HEADER_ALIGNMENT: usize = 0x800;
     const MAX_HEADER_LEN: usize = 0x1_0000;
@@ -128,7 +165,8 @@ fn attach_header(xex: &[u8], parsed: &Xex2, data: &[u8]) -> Result<Vec<u8>> {
 
     // Everything after the directory moves to make room for the new entry,
     // whose data follows the old headers.
-    let shift = directory_shift(parsed, xex)?;
+    let shift = directory_shift(parsed, xex, if added.is_some() { DIRECTORY_ENTRY_LEN } else { 0 })?;
+    let data = added.unwrap_or_default();
     let headers = &xex[..header.data_offset as usize];
     let used = headers.iter().rposition(|byte| *byte != 0).map_or(0, |last| last + 1);
     let used = used.max(security_offset + security_len).next_multiple_of(4);
@@ -150,13 +188,13 @@ fn attach_header(xex: &[u8], parsed: &Xex2, data: &[u8]) -> Result<Vec<u8>> {
             (key, if moves { value + shift as u32 } else { value })
         })
         .collect::<Vec<_>>();
-    entries.push((HEADER_KEY, data_offset as u32));
+    entries.extend(added.map(|_| (HEADER_KEY, data_offset as u32)));
     // The kernel finds a key with a binary search.
     entries.sort_unstable();
 
     let mut out = Vec::with_capacity(len + xex.len() - headers.len());
     out.extend_from_slice(&headers[..DIRECTORY]);
-    for (key, value) in entries {
+    for (key, value) in &entries {
         out.extend_from_slice(&key.to_be_bytes());
         out.extend_from_slice(&value.to_be_bytes());
     }
@@ -166,7 +204,7 @@ fn attach_header(xex: &[u8], parsed: &Xex2, data: &[u8]) -> Result<Vec<u8>> {
     out.resize(len, 0);
     write_word(&mut out[DATA_OFFSET..], len as u32);
     write_word(&mut out[SECURITY_OFFSET..], (security_offset + shift) as u32);
-    write_word(&mut out[DIRECTORY_COUNT..], count as u32 + 1);
+    write_word(&mut out[DIRECTORY_COUNT..], entries.len() as u32);
     out.extend_from_slice(&xex[headers.len()..]);
 
     sign_headers(&mut out)?;
@@ -174,20 +212,20 @@ fn attach_header(xex: &[u8], parsed: &Xex2, data: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-/// How far the header data of `xex` moves for one more directory entry. The
+/// How far the header data of `xex` moves, at least by `minimum`. The
 /// hypervisor hashes each import library from one 4 KB page of the headers and
 /// refuses the module when an entry crosses into the next, so the data moves
 /// on until every entry lies in one page.
-fn directory_shift(parsed: &Xex2, xex: &[u8]) -> Result<usize> {
+fn directory_shift(parsed: &Xex2, xex: &[u8], minimum: usize) -> Result<usize> {
     const PAGE_SIZE: usize = 0x1000;
 
     let Some(span) = parsed.header.optional_header_source_range(xex, OptionalHeaderKey::ImportLibraries) else {
-        return Ok(DIRECTORY_ENTRY_LEN);
+        return Ok(minimum);
     };
     let imports = span.as_range();
     let libraries = library_entry_ranges(&xex[imports.clone()]).ok_or(RelocationError::MalformedImports)?;
 
-    (DIRECTORY_ENTRY_LEN..DIRECTORY_ENTRY_LEN + PAGE_SIZE)
+    (minimum..minimum + PAGE_SIZE)
         .step_by(4)
         .find(|shift| {
             libraries.iter().all(|library| {
@@ -196,7 +234,7 @@ fn directory_shift(parsed: &Xex2, xex: &[u8]) -> Result<usize> {
                 first / PAGE_SIZE == last / PAGE_SIZE
             })
         })
-        .ok_or(RelocationError::MalformedImports)
+        .ok_or(RelocationError::ImportsTooLarge)
 }
 
 /// Add `delta` to every address in the headers of `xex`, which `parsed` was
@@ -229,7 +267,11 @@ fn move_headers(xex: &mut [u8], parsed: &Xex2, delta: u32) -> Result<()> {
         move_address(&mut xex[tls][TLS_RAW_DATA_ADDRESS..], delta);
     }
     if let Some(resources) = resources {
-        for resource in xex[resources][FIRST_RESOURCE..].as_chunks_mut::<RESOURCE_LEN>().0 {
+        let entries = xex[resources].get_mut(FIRST_RESOURCE..).ok_or(RelocationError::MalformedResources)?;
+        let (entries, []) = entries.as_chunks_mut::<RESOURCE_LEN>() else {
+            return Err(RelocationError::MalformedResources);
+        };
+        for resource in entries {
             move_address(&mut resource[RESOURCE_ADDRESS..], delta);
         }
     }
@@ -254,7 +296,8 @@ fn move_imports(blob: &mut [u8], delta: u32) -> Result<Option<[u8; HASH_LEN]>> {
     let mut next_hash: Option<[u8; HASH_LEN]> = None;
     for library in libraries.into_iter().rev() {
         let entry = &mut blob[library];
-        for record in entry[RECORDS..].as_chunks_mut::<4>().0 {
+        let records = entry.get_mut(RECORDS..).ok_or(RelocationError::MalformedImports)?;
+        for record in records.as_chunks_mut::<4>().0 {
             move_address(record, delta);
         }
         if let Some(hash) = next_hash {
@@ -288,8 +331,47 @@ fn sign_headers(xex: &mut [u8]) -> Result<()> {
     Ok(())
 }
 
+/// `xex`, with headers of which every part lies where the functions here
+/// expect it: the directory, then the data of the optional headers and the
+/// security info, all before the image.
 fn parse(xex: &[u8]) -> Result<Xex2> {
-    Xex2::parse(xex).map_err(unreadable)
+    let parsed = Xex2::parse(xex).map_err(unreadable)?;
+    let header = &parsed.header;
+    let headers = &xex[..header.data_offset as usize];
+    let malformed = |what| RelocationError::MalformedXex { what };
+
+    let directory_end = DIRECTORY as u64 + u64::from(header.optional_header_count) * DIRECTORY_ENTRY_LEN as u64;
+    let directory = usize::try_from(directory_end).ok().and_then(|end| headers.get(DIRECTORY..end));
+    let directory = directory.ok_or(malformed("the directory ends behind the headers"))?;
+    let is_data = |start: u32, len: u32| {
+        let end = u64::from(start) + u64::from(len);
+        u64::from(start) >= directory_end && end <= headers.len() as u64
+    };
+
+    for entry in directory.as_chunks::<DIRECTORY_ENTRY_LEN>().0 {
+        let key = read_word(&entry[..4]);
+        let start = read_word(&entry[4..]);
+        let len = match key & 0xFF {
+            // The entry holds the value itself.
+            0 | 1 => continue,
+            // The data starts with its size, which the parser found.
+            0xFF => read_word(&xex[start as usize..]),
+            words => words * 4,
+        };
+        if !is_data(start, len) {
+            return Err(malformed("the data of an optional header is outside them"));
+        }
+    }
+
+    let security_len = parsed.security_info.header_size;
+    // The image info with the signature that its size counts.
+    let info_len = parsed.security_info.image_info.info_size;
+    let info_fits = (IMAGE_INFO_MIN_LEN..=security_len.saturating_sub(SIGNATURE as u32)).contains(&info_len);
+    if !is_data(header.security_offset, security_len) || !info_fits {
+        return Err(malformed("the security info does not fit"));
+    }
+
+    Ok(parsed)
 }
 
 fn unreadable(report: xex2::error::Report) -> RelocationError {
@@ -311,4 +393,129 @@ fn read_word(bytes: &[u8]) -> u32 {
 
 fn write_word(bytes: &mut [u8], value: u32) {
     bytes[..4].copy_from_slice(&value.to_be_bytes());
+}
+
+#[cfg(test)]
+mod tests {
+    use xex2::builder::Xex2Builder;
+    use xex2::opt::ModuleFlags;
+    use xex2::opt::ResourceEntry;
+    use xex2::opt::ResourceName;
+
+    use super::*;
+
+    const BASE: u32 = 0x8800_0000;
+    const TO: u32 = 0x8900_0000;
+    const IMAGE_LEN: usize = 0x2_0000;
+
+    /// A PE image with one section of code, which starts with its own address.
+    fn image() -> Vec<u8> {
+        const HEADER: usize = 0x80;
+        const OPTIONAL_HEADER_LEN: u16 = 0xE0;
+        const SECTION: usize = HEADER + 24 + OPTIONAL_HEADER_LEN as usize;
+        const CODE: u32 = 0x6000_0020;
+
+        let mut image = vec![0; IMAGE_LEN];
+        let mut write = |at: usize, bytes: &[u8]| image[at..][..bytes.len()].copy_from_slice(bytes);
+        write(0, b"MZ");
+        write(0x3C, &(HEADER as u32).to_le_bytes());
+        write(HEADER, b"PE\0\0");
+        write(HEADER + 6, &1u16.to_le_bytes());
+        write(HEADER + 20, &OPTIONAL_HEADER_LEN.to_le_bytes());
+        write(HEADER + 24, &0x010Bu16.to_le_bytes());
+        write(HEADER + 52, &BASE.to_le_bytes());
+        write(0x1_0000, &(BASE + 0x1_0000).to_be_bytes());
+        for (field, value) in [(8, 0x1_0000), (12, 0x1_0000), (16, 0x1_0000), (20, 0x1_0000), (36, CODE)] {
+            write(SECTION + field, &u32::to_le_bytes(value));
+        }
+
+        image
+    }
+
+    fn builder() -> Xex2Builder {
+        // Addresses by copies of a parsed one: xex2 does not export the type.
+        let xex = Xex2Builder::new(image()).build().unwrap();
+        let mut base = parse(&xex).unwrap().security_info.image_info.load_address;
+        base.0 = BASE;
+        let mut code = base;
+        code.0 += 0x1_0000;
+
+        Xex2Builder::new(image())
+            .load_address(base)
+            .entry_point(code)
+            .module_flags(ModuleFlags::TITLE | ModuleFlags::DLL)
+            .resources(vec![ResourceEntry { name: ResourceName::new("data").unwrap(), address: code, size: 0x10 }])
+    }
+
+    fn relocatable() -> Vec<u8> {
+        attach(&builder().build().unwrap(), vec![Relocation::big(0x1_0000)]).unwrap()
+    }
+
+    /// The position in `xex` of the data of the optional header `key`.
+    fn data(xex: &[u8], key: OptionalHeaderKey) -> usize {
+        let entry = (DIRECTORY..).step_by(DIRECTORY_ENTRY_LEN).find(|at| read_word(&xex[*at..]) == key as u32);
+        read_word(&xex[entry.unwrap() + 4..]) as usize
+    }
+
+    #[test]
+    fn a_move_and_the_move_back_leave_the_module() {
+        let xex = relocatable();
+
+        let moved = rebase(&xex, TO).unwrap();
+
+        let resources = data(&moved, OptionalHeaderKey::ResourceInfo);
+        assert_eq!(read_word(&moved[resources + 4 + 8..]), TO + 0x1_0000);
+        let moved_image = parse(&moved).unwrap().extract_basefile(&moved).unwrap();
+        assert_eq!(read_word(&moved_image[0x1_0000..]), TO + 0x1_0000);
+        assert_eq!(image_base_offset(&moved_image).map(|at| moved_image[at as usize + 3]), Some(0x89));
+        assert_eq!(rebase(&moved, BASE).unwrap(), xex);
+    }
+
+    #[test]
+    fn a_malformed_resource_table_is_refused() {
+        let xex = relocatable();
+        let resources = data(&xex, OptionalHeaderKey::ResourceInfo);
+
+        for len in [0, 1, 3, 4 + 15, 4 + 17] {
+            let mut xex = xex.clone();
+            write_word(&mut xex[resources..], len);
+            sign_headers(&mut xex).unwrap();
+            assert!(matches!(rebase(&xex, TO), Err(RelocationError::MalformedResources)), "{len}");
+        }
+    }
+
+    #[test]
+    fn headers_outside_their_place_are_refused() {
+        let xex = relocatable();
+        let security = read_word(&xex[SECURITY_OFFSET..]);
+        let resources = DIRECTORY + 4;
+
+        for (at, value) in [
+            // The headers end inside the directory.
+            (DATA_OFFSET, 0x20),
+            (DIRECTORY_COUNT, 0x100),
+            // The first optional header overlaps the directory or ends behind the headers.
+            (resources, 0x18),
+            (resources, xex.len() as u32 - 4),
+            (SECURITY_OFFSET, 0x18),
+            (security as usize, 0xFFFF_FFFF),
+            (security as usize + IMAGE_INFO, 0x80),
+            (security as usize + IMAGE_INFO, 0xFFFF_FFFF),
+        ] {
+            let mut xex = xex.clone();
+            write_word(&mut xex[at..], value);
+            assert!(rebase(&xex, TO).is_err(), "{value:#x} at {at:#x}");
+            assert!(align_imports(&xex).is_err(), "{value:#x} at {at:#x}");
+        }
+    }
+
+    #[test]
+    fn a_relocation_outside_the_image_is_refused() {
+        let xex = builder().build().unwrap();
+
+        for offset in [IMAGE_LEN as u32 - 1, 0xFFFF_FFFF] {
+            let result = attach(&xex, vec![Relocation::big(offset)]);
+            assert!(matches!(result, Err(RelocationError::OutsideImage { .. })), "{offset:#x}");
+        }
+    }
 }
