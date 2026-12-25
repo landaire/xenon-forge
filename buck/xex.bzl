@@ -12,15 +12,12 @@ for each:
 They take the same attributes (`_module`). With `crate_root` a module is a Rust
 crate, otherwise C, C++ and assembly.
 
-`xex_core`, `xex_std` and `xex_std_system` convert the image of any
-executable rule.
+`xex` converts the image of any executable rule.
 
-`xbox360_executable_core`, `xbox360_executable_std` and
-`xbox360_executable_std_system` compile a binary crate as one fat LTO code
-generation unit, and rustc writes that unit as assembly along with the image
-it links. The prelude's `rust_binary` has
-no such output: its `[asm]` subtarget compiles without linking, which
-skips LTO. `xex_from_assembly` turns that assembly into a XEX. With
+`xbox360_executable` compiles a binary crate as one fat LTO code generation
+unit, and rustc writes that unit as assembly along with the image it links.
+The prelude's `rust_binary` has no such output: its `[asm]` subtarget compiles
+without linking, which skips LTO. `xex_from_assembly` turns that assembly into a XEX. With
 `rewrite`, xbox360-asm-rewrite replaces the callee-saved register saves
 and restores in prologues and epilogues with calls to shared helper
 routines, and an audit of the linked image's disassembly fails the build
@@ -36,11 +33,11 @@ C and C++ compile with clang, or with the compiler of an installed Xbox 360 SDK
 Every rule fails the build if the image holds a reservation that the
 kernel loader reports as unprotected.
 
-Every rule is runnable: `buck2 run` uploads the XEX through xeedee and
-launches it. `[debug]` uploads it, starts openxbdm-kd, launches the title,
-and opens GDB. `[debug-server]` leaves the GDB server waiting for an
-external debugger, and `[vscode]` emits a ready-to-open VS Code workspace.
-`[elf]` is the image with symbols and debug information, which xex-link
+`buck2 run` uploads a title through xeedee and launches it, and loads a system
+module. A title also has `[debug]`, which uploads it, starts openxbdm-kd,
+launches the title and opens GDB, `[debug-server]`, which leaves the GDB server
+waiting for an external debugger, and `[vscode]`, a ready-to-open VS Code
+workspace. `[elf]` is the image with symbols and debug information, which xex-link
 leaves out of the XEX. `[gdb]` and `[lldb]` are command files that load it
 into a debugger.
 
@@ -60,7 +57,7 @@ load("@prelude//rust:link_info.bzl", "RustLinkInfo", "RustProcMacroInfo", "RustP
 load("@prelude//rust:rust_toolchain.bzl", "RustToolchainInfo")
 load(":custom_toolchain.bzl", "Xbox360ClangInfo")
 load(":flags.bzl", "xbox360_c_flags")
-load(":platforms.bzl", "xbox360_core_transition", "xbox360_std_system_transition", "xbox360_std_transition")
+load(":platforms.bzl", "XBOX360_SYSROOTS", "xbox360_core_transition", "xbox360_sysroot_transition")
 load(":xdk.bzl", "XDK_ACTION", "XDK_ATTRS", "XDK_COMPATIBLE_WITH", "xdk_c_flags", "xdk_module")
 
 Xbox360ExecutableInfo = provider(fields = {
@@ -356,17 +353,20 @@ _SYSROOT_LIBRARY_ATTRS = {
     "_sysroot_library": attrs.dep(default = "xbox360//sysroot:library"),
 }
 
-# The rule configures itself, and so the executable, for the console. The
-# core variant provides core, alloc and compiler_builtins; the std variant
-# also std, and the std_system variant the std of system modules, whose
-# threads start in the system process and whose sockets open as the system.
-_ELF_ATTRS = _XEX_ATTRS | _RUST_PROJECT_ATTRS | _SYSROOT_LIBRARY_ATTRS | {"elf": attrs.dep()}
+# The standard library of a crate (platforms.bzl).
+_SYSROOT_ATTRS = {
+    "sysroot": attrs.enum(XBOX360_SYSROOTS, default = "core"),
+}
 
-xex_core = rule(impl = _xex_impl, attrs = _ELF_ATTRS, cfg = xbox360_core_transition)
-
-xex_std = rule(impl = _xex_impl, attrs = _ELF_ATTRS, cfg = xbox360_std_transition)
-
-xex_std_system = rule(impl = _xex_impl, attrs = _ELF_ATTRS, cfg = xbox360_std_system_transition)
+# A XEX of the executable `elf`. The rule configures itself, and so the
+# executable, for the console with `sysroot`.
+xex = rule(
+    impl = _xex_impl,
+    cfg = xbox360_sysroot_transition,
+    attrs = _XEX_ATTRS | _RUST_PROJECT_ATTRS | _SYSROOT_LIBRARY_ATTRS | _SYSROOT_ATTRS | {
+        "elf": attrs.dep(),
+    },
+)
 
 # No C++ runtime exists for the console, so C++ sources compile without
 # exceptions, RTTI and the guards of function-local statics.
@@ -742,28 +742,12 @@ _EXECUTABLE_ATTRS = {
     "_xex_link": attrs.exec_dep(providers = [RunInfo], default = "xbox360//src/crates/xex-link:xex-link"),
 }
 
-# A binary crate for the console. The rules configure themselves for the
-# console, so host builds include them. The core variant provides core,
-# alloc and compiler_builtins; the std variant also std, and the std_system
-# variant the std of system modules.
-xbox360_executable_core = rule(
+# A binary crate for the console. The rule configures itself for the console
+# with `sysroot`, so host builds include it.
+xbox360_executable = rule(
     impl = _xbox360_executable_impl,
-    attrs = _EXECUTABLE_ATTRS,
-    cfg = xbox360_core_transition,
-    uses_plugins = [RustProcMacroPlugin],
-)
-
-xbox360_executable_std = rule(
-    impl = _xbox360_executable_impl,
-    attrs = _EXECUTABLE_ATTRS,
-    cfg = xbox360_std_transition,
-    uses_plugins = [RustProcMacroPlugin],
-)
-
-xbox360_executable_std_system = rule(
-    impl = _xbox360_executable_impl,
-    attrs = _EXECUTABLE_ATTRS,
-    cfg = xbox360_std_system_transition,
+    attrs = _EXECUTABLE_ATTRS | _SYSROOT_ATTRS,
+    cfg = xbox360_sysroot_transition,
     uses_plugins = [RustProcMacroPlugin],
 )
 
@@ -942,7 +926,7 @@ def _xex_from_assembly_impl(ctx: AnalysisContext) -> list[Provider]:
     sub_targets |= _debugger_files(ctx, xex, image, ctx.attrs._sysroot_library, ctx.attrs.rust_project)
     return [DefaultInfo(default_output = xex, sub_targets = sub_targets)] + _run_info(ctx, xex)
 
-# A XEX assembled and linked from the assembly of an `xbox360_executable_*`
+# A XEX assembled and linked from the assembly of an `xbox360_executable`
 # target. The rule configures itself for the console; the executable keeps
 # its own configuration.
 xex_from_assembly = rule(
@@ -957,19 +941,6 @@ xex_from_assembly = rule(
         "_rust_toolchain": toolchains_common.rust(),
     },
 )
-
-# The rules of each standard library choice of a Rust module.
-_EXECUTABLE_RULES = {
-    "core": xbox360_executable_core,
-    "std": xbox360_executable_std,
-    "std-system": xbox360_executable_std_system,
-}
-
-_XEX_RULES = {
-    "core": xex_core,
-    "std": xex_std,
-    "std-system": xex_std_system,
-}
 
 def _rust_module(
         name: str,
@@ -994,7 +965,7 @@ def _rust_module(
     the system rather than as the title. Otherwise the crate is `no_std` and
     may use core and alloc. Other arguments are those of `rust_binary`.
 
-    With `rewrite`, the executable is an `xbox360_executable_*` target,
+    With `rewrite`, the executable is an `xbox360_executable` target,
     which takes the `srcs`, `crate_root`, `edition`, `deps`, `features` and
     `env` of `rust_binary`, and `xex_from_assembly` replaces its
     callee-saved register saves and restores with shared helper routines.
@@ -1019,11 +990,12 @@ def _rust_module(
             target_compatible_with = compatible_with,
         )
     if rewrite:
-        _EXECUTABLE_RULES[sysroot](
+        xbox360_executable(
             name = name + "-executable",
             crate = crate,
             link_script = ":{}-link-script".format(name),
             rustc_flags = rustc_flags,
+            sysroot = sysroot,
             target_compatible_with = compatible_with,
             **kwargs
         )
@@ -1054,7 +1026,7 @@ def _rust_module(
         target_compatible_with = ["xbox360//platforms:target[xbox]"] + compatible_with,
         **kwargs
     )
-    _XEX_RULES[sysroot](
+    xex(
         name = name,
         elf = ":{}-elf".format(name),
         kind = kind,
@@ -1063,6 +1035,7 @@ def _rust_module(
         relocatable = relocatable,
         rust_project = rust_project,
         resources = resources,
+        sysroot = sysroot,
         target_compatible_with = compatible_with,
         visibility = visibility,
     )
@@ -1227,31 +1200,6 @@ xex_rebase = rule(
             providers = [RunInfo],
             default = "xbox360//src/crates/xex-relocations:xex-relocations",
         ),
-    },
-)
-
-def _identical_files_test_impl(ctx: AnalysisContext) -> list[Provider]:
-    return [
-        DefaultInfo(),
-        ExternalRunnerTestInfo(
-            type = "custom",
-            command = [
-                ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
-                ctx.attrs._compare_files,
-                ctx.attrs.expected,
-                ctx.attrs.actual,
-            ],
-        ),
-    ]
-
-# Passes when the files `expected` and `actual` hold the same bytes.
-identical_files_test = rule(
-    impl = _identical_files_test_impl,
-    attrs = {
-        "actual": attrs.source(),
-        "expected": attrs.source(),
-        "_compare_files": attrs.source(default = "xbox360//buck:compare_files.py"),
-        "_python_bootstrap_toolchain": _TOOL_ATTRS["_python_bootstrap_toolchain"],
     },
 )
 

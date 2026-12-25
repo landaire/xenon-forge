@@ -1,5 +1,6 @@
 load("//buck:xdk.bzl", "XDK_COMPATIBLE_WITH")
-load("//buck:xex.bzl", "identical_files_test", "xbox360_system_module", "xbox360_title", "xbox360_title_dll", "xex_rebase")
+load("//buck:xex.bzl", "xbox360_system_module", "xbox360_title", "xbox360_title_dll", "xex_rebase")
+load("//src/examples:identical_files_test.bzl", "identical_files_test")
 
 # These need an installed Xbox 360 SDK, `xdk_root` in `[xbox360]` of
 # .buckconfig.local, and are skipped without one.

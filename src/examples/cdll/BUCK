@@ -1,4 +1,5 @@
-load("//buck:xex.bzl", "identical_files_test", "xbox360_system_module", "xex_rebase")
+load("//buck:xex.bzl", "xbox360_system_module", "xex_rebase")
+load("//src/examples:identical_files_test.bzl", "identical_files_test")
 
 # The module at the address of xex.toml, and linked again at another one.
 [

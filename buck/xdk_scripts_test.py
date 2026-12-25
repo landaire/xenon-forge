@@ -25,9 +25,7 @@ COPIED = sorted(set(SDK) - {"bin/win32/pix.exe", "lib/xbox/xapilibd.lib"})
 
 
 def tree(directory):
-    return {
-        path.relative_to(directory).as_posix(): path.read_text() for path in directory.rglob("*") if path.is_file()
-    }
+    return {path.relative_to(directory).as_posix(): path.read_text() for path in directory.rglob("*") if path.is_file()}
 
 
 class ImportXdk(unittest.TestCase):

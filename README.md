@@ -213,7 +213,9 @@ bin/buck2 run //src/examples/hello:hello -- first "second argument"
 bin/buck2 run //src/examples/stdhello:stdhello[debug]
 ```
 
-A system module is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments. A title DLL has nothing to run: run a title that loads it. Neither has the `[debug]` flavor. XBDM holds one such module, until the console restarts: running it again does not start it again, and running another fails.
+A system module is copied to `DEVKIT:\DMEXT` and loaded with XBDM `dbgextld` instead, without arguments. A title DLL cannot run by itself: run a title that loads it. Only titles have the `[debug]` and `[vscode]` flavors.
+
+XBDM holds one system module, until the console restarts: running it again does not start it again, and running another fails.
 
 If running the `[debug] flavor:
 

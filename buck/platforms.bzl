@@ -70,12 +70,9 @@ execution_platforms = rule(
 )
 
 _REFS = {
-    "target": "xbox360//platforms:target",
     "cpu": "prelude//cpu/constraints:cpu",
     "os": "prelude//os/constraints:os",
-    "sysroot": "xbox360//platforms:sysroot",
     "sysroot_core": "xbox360//platforms:sysroot-core",
-    "sysroot_none": "xbox360//platforms:sysroot-none",
     "sysroot_std": "xbox360//platforms:sysroot-std",
     "sysroot_std_system": "xbox360//platforms:sysroot-std-system",
     "xbox": "xbox360//platforms:target[xbox]",
@@ -98,31 +95,34 @@ def _with_constraints(platform: PlatformInfo, label: str, remove: list, add: lis
         ),
     )
 
-def _title(platform: PlatformInfo, refs: struct, sysroot, label: str) -> PlatformInfo:
+# The standard library of a crate for the console: core, alloc and
+# compiler_builtins, also std, or the std of system modules, whose threads
+# start in the system process and whose sockets open as the system.
+XBOX360_SYSROOTS = ["core", "std", "std-system"]
+
+def _console(platform: PlatformInfo, refs: struct, sysroot: str) -> PlatformInfo:
     # The host os and cpu are removed so that selects written for host
     # platforms (for example in generated third-party rules) fall back to
     # their defaults.
     return _with_constraints(
         platform,
-        label,
+        "xbox360-" + sysroot,
         remove = [refs.os, refs.cpu],
-        add = [refs.xbox, sysroot],
+        add = [refs.xbox, getattr(refs, "sysroot_" + sysroot.replace("-", "_"))],
     )
 
 def _core_impl(platform: PlatformInfo, refs: struct) -> PlatformInfo:
-    return _title(platform, refs, refs.sysroot_core, "xbox360-core")
+    return _console(platform, refs, "core")
 
-def _std_impl(platform: PlatformInfo, refs: struct) -> PlatformInfo:
-    return _title(platform, refs, refs.sysroot_std, "xbox360-std")
+def _sysroot_impl(platform: PlatformInfo, refs: struct, attrs: struct) -> PlatformInfo:
+    return _console(platform, refs, attrs.sysroot)
 
-def _std_system_impl(platform: PlatformInfo, refs: struct) -> PlatformInfo:
-    return _title(platform, refs, refs.sysroot_std_system, "xbox360-std-system")
-
+# The console, for rules without Rust code.
 xbox360_core_transition = transition(impl = _core_impl, refs = _REFS)
 
-xbox360_std_transition = transition(impl = _std_impl, refs = _REFS)
-
-xbox360_std_system_transition = transition(impl = _std_system_impl, refs = _REFS)
+# The console with the standard library that the attribute `sysroot` of the
+# rule names, one of XBOX360_SYSROOTS.
+xbox360_sysroot_transition = transition(impl = _sysroot_impl, refs = _REFS, attrs = ["sysroot"])
 
 def _sysroot_build_transition_impl(ctx: AnalysisContext) -> list[Provider]:
     none = ctx.attrs.sysroot_none[ConstraintValueInfo]
