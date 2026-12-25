@@ -50,6 +50,20 @@ _HOSTS = {
     },
 }
 
+_ARCHES = {
+    "arm64": "is_aarch64",
+    "x86_64": "is_x86_64",
+}
+
+def has_acceleration_tools() -> bool:
+    """Whether the release has an archive for the host that runs Buck2."""
+    host = host_info()
+    return any([
+        getattr(host.os, "is_" + os_name) and getattr(host.arch, _ARCHES[cpu])
+        for os_name, cpus in _HOSTS.items()
+        for cpu in cpus
+    ])
+
 def _archive_impl(ctx: AnalysisContext) -> list[Provider]:
     # The prelude's http_archive also returns a test that only materializes the archive.
     return [p for p in http_archive_impl(ctx) if not isinstance(p, ExternalRunnerTestInfo)]

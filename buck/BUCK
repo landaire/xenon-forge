@@ -1,5 +1,6 @@
 load(":acceleration_tools.bzl", "acceleration_host_tools")
 load(":openxbdm_tools.bzl", "openxbdm_host_tools")
+load(":scripts_test.bzl", "scripts_test")
 load(":xdk.bzl", "xdk")
 load(":xex.bzl", "xbox360_devkit")
 
@@ -13,6 +14,27 @@ xbox360_devkit(
 )
 
 xdk(name = "xdk")
+
+# With a stand-in for the SDK, so that it needs none.
+scripts_test(
+    name = "xdk-scripts-test",
+    srcs = [
+        "import_xdk.py",
+        "run_xdk.py",
+    ],
+    test = "xdk_scripts_test.py",
+)
+
+scripts_test(
+    name = "check-expansion-test",
+    srcs = ["check_expansion.py"],
+    test = "check_expansion_test.py",
+)
+
+export_file(
+    name = "check_expansion.py",
+    visibility = ["PUBLIC"],
+)
 
 export_file(
     name = "import_xdk.py",

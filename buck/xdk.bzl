@@ -35,13 +35,14 @@ _IS_SET = "xbox360.xdk_root-is-set-in-.buckconfig.local"
 # too: Buck2 fails, rather than skips, a target with an incompatible dependency.
 XDK_COMPATIBLE_WITH = [] if _ROOT else ["{}:{}".format(_PACKAGE, _IS_SET)]
 
-# Arguments of `ctx.actions.run` for every action whose output has something of
-# the SDK in it. Wine and its prefix are no inputs that Buck2 knows, and the
-# SDK is not ours to share: neither a remote host nor a shared cache gets it.
-XDK_ACTION = {
-    "allow_cache_upload": False,
-    "local_only": True,
-}
+# Arguments of `ctx.actions.run` for every action that writes a XEX. A XEX may
+# have code of the SDK in it, also through a resource, and the SDK is not ours
+# to share: no shared cache gets one.
+XEX_ACTION = {"allow_cache_upload": False}
+
+# The same for actions that use the SDK. Wine and its prefix are no inputs that
+# Buck2 knows, so these run only on this host.
+XDK_ACTION = XEX_ACTION | {"local_only": True}
 
 XDK_ATTRS = {
     "_xdk": attrs.exec_dep(providers = [XdkInfo], default = _PACKAGE + ":xdk"),
@@ -89,38 +90,8 @@ _xdk = rule(
     },
 )
 
-def _scripts_test_impl(ctx: AnalysisContext) -> list[Provider]:
-    # Copies, because Python looks for modules beside the file that a
-    # symbolic link names.
-    scripts = ctx.actions.copied_dir("scripts", {src.short_path: src for src in ctx.attrs.srcs + [ctx.attrs.test]})
-    return [
-        DefaultInfo(default_output = scripts),
-        ExternalRunnerTestInfo(
-            type = "custom",
-            command = [
-                ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
-                cmd_args(scripts.project(ctx.attrs.test.short_path), hidden = scripts),
-            ],
-        ),
-    ]
-
-_scripts_test = rule(
-    impl = _scripts_test_impl,
-    attrs = {
-        "srcs": attrs.list(attrs.source()),
-        "test": attrs.source(),
-        "_python_bootstrap_toolchain": toolchains_common.python_bootstrap(),
-    },
-)
-
 def xdk(name: str):
-    """The SDK of the settings, the constraint for targets that need it, and
-    the test of the scripts, which needs none."""
-    _scripts_test(
-        name = name + "-scripts-test",
-        srcs = ["import_xdk.py", "run_xdk.py"],
-        test = "xdk_scripts_test.py",
-    )
+    """The SDK of the settings and the constraint for targets that need it."""
     native.constraint_setting(name = _IS_SET + "-setting")
     native.constraint_value(
         name = _IS_SET,

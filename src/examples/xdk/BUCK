@@ -10,20 +10,34 @@ xbox360_title(
     compiler = "xdk",
 )
 
-# The DLL at the default address of title DLLs, and linked again at another
-# one, where nothing is left for xex-link to move.
+# The DLL at the default address of relocatable title DLLs and at another one.
+[
+    xbox360_title_dll(
+        name = name,
+        srcs = ["module.cpp"],
+        compiler = "xdk",
+        manifest = manifest,
+        relocatable = True,
+    )
+    for name, manifest in [
+        ("xdkdll", None),
+        ("xdkdll-moved", "xex-moved.toml"),
+    ]
+]
+
+# The DLL at one address, where either xex-link moves it or the SDK linker puts
+# it at once.
 [
     xbox360_title_dll(
         name = name,
         srcs = ["module.cpp"],
         compiler = "xdk",
         linker_flags = linker_flags,
-        manifest = manifest,
-        relocatable = True,
+        manifest = "xex-linked.toml",
     )
-    for name, linker_flags, manifest in [
-        ("xdkdll", [], None),
-        ("xdkdll-moved", ["/BASE:0x89000000"], "xex-moved.toml"),
+    for name, linker_flags in [
+        ("xdkdll-packed", []),
+        ("xdkdll-linked", ["/BASE:0x89000000"]),
     ]
 ]
 
@@ -35,16 +49,22 @@ xbox360_system_module(
 
 xex_rebase(
     name = "xdkdll-rebased",
-    load_address = 0x89000000,
+    load_address = 0x99000000,
     target_compatible_with = XDK_COMPATIBLE_WITH,
     xex = ":xdkdll",
 )
 
-# The relocations of the SDK linker are complete: moving the file gives what
-# a link gives.
-identical_files_test(
-    name = "xdkdll-rebase-test",
-    actual = ":xdkdll-rebased",
-    expected = ":xdkdll-moved",
-    target_compatible_with = XDK_COMPATIBLE_WITH,
-)
+# The relocations of the SDK linker are complete: moving the module gives what
+# its link gives, and the XEX lists the same relocations.
+[
+    identical_files_test(
+        name = name,
+        actual = actual,
+        expected = expected,
+        target_compatible_with = XDK_COMPATIBLE_WITH,
+    )
+    for name, actual, expected in [
+        ("xdkdll-link-test", ":xdkdll-packed", ":xdkdll-linked"),
+        ("xdkdll-rebase-test", ":xdkdll-rebased", ":xdkdll-moved"),
+    ]
+]

@@ -12,7 +12,7 @@ use crate::resources::ResourceFile;
 pub const USAGE: &str = "\
 usage: xex-link <input.elf> <output.xex> [--kind KIND] [--manifest PATH] [--resource NAME=PATH]... [--relocatable]
        xex-link --xdk-pe <input.exe> <input.xex> <output.xex> [--kind KIND] [--manifest PATH] [--relocatable]
-       xex-link link-script <output.x> [--kind KIND] [--manifest PATH]
+       xex-link link-script <output.x> [--kind KIND] [--manifest PATH] [--relocatable]
        xex-link imports <input.xex> [--expect LINE]...
 
 The first form converts a linked ELF into a XEX. The second does so for a PE
@@ -33,14 +33,15 @@ options:
                           repeatable
   --relocatable           list the fields that change with the load address in
                           the XEX, so that it can move without another link; an
-                          ELF must be linked with --emit-relocs
+                          ELF must be linked with --emit-relocs. The load
+                          address must be in 0x90000000-0x9FFFFFFF
 
 manifest keys:
   title_id = INT          title id (default 0x00000000)
   media_id = INT          media id (default 0x00000000)
   load_address = INT      image base the ELF was linked at (default 0x82000000
-                          for a title, 0x88000000 for a title DLL, 0x91C00000
-                          for a system module)
+                          for a title, 0x88000000 for a title DLL, 0x98000000
+                          for a relocatable one, 0x91C00000 for a system module)
   page_size = INT         0x1000 (sets SMALL_PAGES) or 0x10000; default from the
                           load address: 0x10000 below 0x90000000, 0x1000 from
                           0x90000000 to 0x9FFFFFFF
@@ -129,7 +130,7 @@ impl Command {
                     let name = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
                     kind = ModuleKind::from_name(&name).ok_or_else(|| XexLinkError::BadKind(name).into_report())?;
                 }
-                "--relocatable" if !script => relocatable = true,
+                "--relocatable" => relocatable = true,
                 "--xdk-pe" if !script => {
                     let path = args.next().ok_or_else(|| XexLinkError::MissingValue(arg.clone()).into_report())?;
                     xdk_pe = Some(path);
@@ -145,22 +146,22 @@ impl Command {
             }
         }
 
+        if relocatable && kind == ModuleKind::Title {
+            return Err(XexLinkError::RelocatableTitle.into_report());
+        }
+
         let manifest = match manifest_path {
             Some(path) => {
                 let text = io(&path, std::fs::read_to_string(&path))?;
-                let (manifest, warnings) = Manifest::parse(Path::new(&path), &text, kind)
+                let (manifest, warnings) = Manifest::parse(Path::new(&path), &text, kind, relocatable)
                     .map_err(|e| XexLinkError::Manifest(e).into_report())?;
                 for warning in warnings {
                     eprintln!("xex-link: warning: manifest {path}: {warning}");
                 }
                 manifest
             }
-            None => Manifest::new(kind),
+            None => Manifest::new(kind, relocatable),
         };
-
-        if relocatable && kind == ModuleKind::Title {
-            return Err(XexLinkError::RelocatableTitle.into_report());
-        }
 
         let expected = if script { 1 } else { 2 };
         if let Some(extra) = paths.get(expected) {

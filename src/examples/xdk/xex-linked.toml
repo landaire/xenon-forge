@@ -1,0 +1,3 @@
+# An address that the SDK linker accepts, for the test that compares a module
+# that xex-link moved with a linked one.
+load_address = 0x89000000

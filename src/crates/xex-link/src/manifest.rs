@@ -20,6 +20,7 @@ use crate::imports::ExportingModule;
 use crate::imports::LIBRARIES;
 use crate::kind::ModuleKind;
 use crate::layout::LARGE_PAGE;
+use crate::layout::LOAD_ADDRESS_ALIGN;
 use crate::layout::SMALL_PAGE;
 use crate::layout::image_page_size;
 use crate::manifest::error::Location;
@@ -97,14 +98,15 @@ impl ExportLibrary {
 
 impl Manifest {
     /// The metadata of a module of `kind` without a manifest.
-    pub fn new(kind: ModuleKind) -> Self {
+    pub fn new(kind: ModuleKind, relocatable: bool) -> Self {
+        let load_address = kind.load_address(relocatable);
         Self {
             title_id: TitleId(0),
             media_id: MediaId(0),
-            load_address: kind.load_address(),
+            load_address,
             version: Version::from(0u32),
             base_version: Version::from(0u32),
-            image_flags: match image_page_size(kind.load_address().0) {
+            image_flags: match image_page_size(load_address.0) {
                 Some(SMALL_PAGE) => ImageFlags::SMALL_PAGES,
                 _ => ImageFlags::empty(),
             },
@@ -122,7 +124,12 @@ impl Manifest {
     /// Parse and validate the manifest `text` of a module of `kind`; `path` is
     /// recorded in errors. Settings the loader is known to refuse are kept and
     /// reported as warnings.
-    pub fn parse(path: &Path, text: &str, kind: ModuleKind) -> Result<(Self, Vec<ManifestWarning>), ManifestError> {
+    pub fn parse(
+        path: &Path,
+        text: &str,
+        kind: ModuleKind,
+        relocatable: bool,
+    ) -> Result<(Self, Vec<ManifestWarning>), ManifestError> {
         let fail = |kind| ManifestError { path: path.to_path_buf(), kind };
 
         let raw: RawManifest = toml::from_str(text).map_err(|error| {
@@ -132,7 +139,7 @@ impl Manifest {
             })
         })?;
 
-        raw.resolve(text, kind).map_err(fail)
+        raw.resolve(text, kind, relocatable).map_err(fail)
     }
 }
 
@@ -157,8 +164,13 @@ struct RawManifest {
 
 impl RawManifest {
     // Absent keys take the values used without a manifest.
-    fn resolve(self, text: &str, kind: ModuleKind) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
-        let defaults = Manifest::new(kind);
+    fn resolve(
+        self,
+        text: &str,
+        kind: ModuleKind,
+        relocatable: bool,
+    ) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
+        let defaults = Manifest::new(kind, relocatable);
         let mut warnings = Vec::new();
 
         let image_flags_location =
@@ -196,6 +208,13 @@ impl RawManifest {
             None => None,
         };
         let required = image_page_size(load_address);
+        if relocatable && required != Some(SMALL_PAGE) {
+            return Err(ManifestErrorKind::ImmovableLoadAddress {
+                address: load_address,
+                default: defaults.load_address.0,
+                location,
+            });
+        }
         if required.is_none() {
             warnings.push(ManifestWarning::LoadAddressOutsideImages { address: load_address, location });
         }
@@ -214,8 +233,8 @@ impl RawManifest {
             (None, None) => LARGE_PAGE,
         };
         image_flags.set(ImageFlags::SMALL_PAGES, page == SMALL_PAGE);
-        if load_address % page != 0 {
-            return Err(ManifestErrorKind::UnalignedLoadAddress { address: load_address, align: page, location });
+        if load_address % LOAD_ADDRESS_ALIGN != 0 {
+            return Err(ManifestErrorKind::UnalignedLoadAddress { address: load_address, location });
         }
         let load_address = VirtualAddress(load_address);
 
@@ -405,17 +424,19 @@ mod tests {
     }
 
     fn parse_with_warnings(text: &str) -> Result<(Manifest, Vec<ManifestWarning>), ManifestErrorKind> {
-        Manifest::parse(Path::new("xex.toml"), text, ModuleKind::Title).map_err(|error| error.kind)
+        Manifest::parse(Path::new("xex.toml"), text, ModuleKind::Title, false).map_err(|error| error.kind)
     }
 
     fn parse_kind(text: &str, kind: ModuleKind) -> Result<Manifest, ManifestErrorKind> {
-        Manifest::parse(Path::new("xex.toml"), text, kind).map(|(manifest, _)| manifest).map_err(|error| error.kind)
+        Manifest::parse(Path::new("xex.toml"), text, kind, false)
+            .map(|(manifest, _)| manifest)
+            .map_err(|error| error.kind)
     }
 
     #[test]
     fn an_empty_manifest_changes_no_default() {
         for kind in [ModuleKind::Title, ModuleKind::TitleDll, ModuleKind::SystemModule] {
-            assert_eq!(parse_kind("", kind).unwrap(), Manifest::new(kind));
+            assert_eq!(parse_kind("", kind).unwrap(), Manifest::new(kind, false));
         }
     }
 
@@ -522,7 +543,30 @@ min_version = "2.0.1861.0"
         assert!(!small(""));
         assert!(!small("load_address = 0x8FFF0000"));
         assert!(small("load_address = 0x90000000"));
-        assert!(small("load_address = 0x91D01000"));
+        assert!(small("load_address = 0x91D10000"));
+    }
+
+    #[test]
+    fn a_relocatable_module_loads_where_it_can_move() {
+        let parse = |text| {
+            Manifest::parse(Path::new("xex.toml"), text, ModuleKind::TitleDll, true)
+                .map(|(manifest, _)| (manifest.load_address.0, manifest.image_flags))
+                .map_err(|error| error.kind)
+        };
+
+        assert_eq!(parse(""), Ok((0x9800_0000, ImageFlags::SMALL_PAGES)));
+        assert_eq!(parse("load_address = 0x9FFF0000"), Ok((0x9FFF_0000, ImageFlags::SMALL_PAGES)));
+        for (address, text) in [(0x8FFF_0000, "load_address = 0x8FFF0000"), (0xA000_0000, "load_address = 0xA0000000")]
+        {
+            assert_eq!(
+                parse(text),
+                Err(ManifestErrorKind::ImmovableLoadAddress {
+                    address,
+                    default: 0x9800_0000,
+                    location: Some(Location { line: 1, column: 16 }),
+                })
+            );
+        }
     }
 
     #[test]
@@ -556,9 +600,9 @@ min_version = "2.0.1861.0"
                 vec![ManifestWarning::LoadAddressOutsideImages { address: 0xA000_0000, location: at(1, 16) }],
             ),
             (
-                "load_address = 0x10001000\npage_size = 0x1000",
+                "load_address = 0x10010000\npage_size = 0x1000",
                 true,
-                vec![ManifestWarning::LoadAddressOutsideImages { address: 0x1000_1000, location: at(1, 16) }],
+                vec![ManifestWarning::LoadAddressOutsideImages { address: 0x1001_0000, location: at(1, 16) }],
             ),
         ];
         for (text, small, expected) in cases {
@@ -574,19 +618,11 @@ min_version = "2.0.1861.0"
         let cases = [
             (
                 "load_address = 0x82001000",
-                ManifestErrorKind::UnalignedLoadAddress {
-                    address: 0x8200_1000,
-                    align: 0x1_0000,
-                    location: Some(at(1, 16)),
-                },
+                ManifestErrorKind::UnalignedLoadAddress { address: 0x8200_1000, location: Some(at(1, 16)) },
             ),
             (
-                "load_address = 0x91D01000\npage_size = 0x10000",
-                ManifestErrorKind::UnalignedLoadAddress {
-                    address: 0x91D0_1000,
-                    align: 0x1_0000,
-                    location: Some(at(1, 16)),
-                },
+                "load_address = 0x91D01000",
+                ManifestErrorKind::UnalignedLoadAddress { address: 0x91D0_1000, location: Some(at(1, 16)) },
             ),
             ("page_size = 0x2000", ManifestErrorKind::InvalidPageSize { page_size: 0x2000, location: at(1, 13) }),
             (

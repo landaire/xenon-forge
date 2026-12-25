@@ -1,9 +1,26 @@
-load("//buck:xex.bzl", "xbox360_title")
+load("//buck:xex.bzl", "xbox360_executable", "xbox360_title", "xex_from_assembly")
 
 xbox360_title(
     name = "hello2",
     srcs = glob(["src/**/*.rs"]),
     crate_root = "src/main.rs",
     edition = "2024",
+    manifest = "xex.toml",
+)
+
+# The two steps of `rewrite = True` on their own: `[asm]` of the first is the
+# whole program as assembly.
+xbox360_executable(
+    name = "hello2-executable",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "hello2",
+    crate_root = "src/main.rs",
+    edition = "2024",
+    manifest = "xex.toml",
+)
+
+xex_from_assembly(
+    name = "hello2-rewritten",
+    executable = ":hello2-executable",
     manifest = "xex.toml",
 )

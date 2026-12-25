@@ -74,12 +74,65 @@ bin/buck2 build '//src/examples/hello:hello?release+ppc64-ilp32'
 
 ### Using it from another project
 
-[`xenon-forge-template`](https://github.com/landaire/xenon-forge-template) has all of this already. To add the toolchain to a Buck2 project of your own:
+[`xenon-forge-template`](https://github.com/landaire/xenon-forge-template) has all of this already. To start with an empty folder instead:
 
-1. In `.buckconfig`, add this repository as an external cell. It must have the name `xbox360`. The template's file also has the `rustc_bootstrap` cell, which it needs.
-2. In `.buckconfig`, set `execution_platforms = xbox360//platforms:execution` in `[build]`.
-3. In `toolchains/BUCK`, call `xbox360_toolchains()` from `@xbox360//buck:toolchains.bzl`.
-4. In the root `PACKAGE`, enable the build modes:
+1. Copy `bin/`, `bootstrap.sh`, `bootstrap.ps1` and `toolchains/buck2` from this repository. `bin/buck2` then downloads Buck2. Skip this if you have Buck2 installed.
+2. Create `.buckconfig`:
+
+   ```ini
+   [cells]
+     root = .
+     prelude = prelude
+     toolchains = toolchains
+     xbox360 = xenon-forge
+     rustc_bootstrap = rustc-bootstrap
+     none = none
+
+   [cell_aliases]
+     config = prelude
+     ovr_config = prelude
+     fbcode = none
+     fbsource = none
+     buck = none
+
+   [external_cells]
+     prelude = bundled
+     xbox360 = git
+     rustc_bootstrap = git
+
+   [external_cell_xbox360]
+     git_origin = https://github.com/landaire/xenon-forge
+     # The commit of xenon-forge to use.
+     commit_hash = <commit>
+
+   # Take this commit from the .buckconfig of xenon-forge.
+   [external_cell_rustc_bootstrap]
+     git_origin = https://github.com/landaire-contrib/buck2-rustc-bootstrap
+     commit_hash = 04c6183b2dac106a7771b464a0aa6565ad6bc9dd
+
+   [parser]
+     target_platform_detector_spec = target:root//...->prelude//platforms:default \
+       target:prelude//...->prelude//platforms:default \
+       target:toolchains//...->prelude//platforms:default \
+       target:xbox360//...->prelude//platforms:default \
+       target:rustc_bootstrap//...->prelude//platforms:default
+
+   [build]
+     execution_platforms = xbox360//platforms:execution
+
+   [project]
+     ignore = .git, .tools
+   ```
+
+3. Create `toolchains/BUCK`:
+
+   ```starlark
+   load("@xbox360//buck:toolchains.bzl", "xbox360_toolchains")
+
+   xbox360_toolchains()
+   ```
+
+4. Create `PACKAGE`, which enables the [build modes](#build-modes-and-code-generation):
 
    ```starlark
    load("@xbox360//buck:modes.bzl", "xbox360_modifiers")
@@ -87,7 +140,30 @@ bin/buck2 build '//src/examples/hello:hello?release+ppc64-ilp32'
    xbox360_modifiers()
    ```
 
-   Buck2 accepts one such call. If your project has modifiers already, pass them: `xbox360_modifiers(aliases = {"asan": "//platforms:asan[on]"})`.
+5. Create a title, `BUCK` and `main.c`:
+
+   ```starlark
+   load("@xbox360//buck:xex.bzl", "xbox360_title")
+
+   xbox360_title(
+       name = "title",
+       srcs = ["main.c"],
+   )
+   ```
+
+   ```c
+   #include <xbox360/xboxkrnl.h>
+
+   int main(int argc, char **argv)
+   {
+       DbgPrint("Hello from the console\n");
+       return 0;
+   }
+   ```
+
+6. Build it with `bin/buck2 build //:title --show-output`.
+
+In a project that uses Buck2 already, add the parts that it lacks. The cell must have the name `xbox360`. Buck2 accepts one call that sets modifiers, so pass yours along: `xbox360_modifiers(aliases = {"asan": "//platforms:asan[on]"})`.
 
 ### Titles, DLLs and system modules
 
@@ -96,12 +172,14 @@ There is a rule for each kind of XEX, all from `buck/xex.bzl`:
 | Rule | What it builds | Where it runs | Default address |
 | --- | --- | --- | --- |
 | `xbox360_title` | A game or application | Its own process | `0x82000000` |
-| `xbox360_title_dll` | A DLL that a title loads | The process of the title | `0x88000000` |
+| `xbox360_title_dll` | A DLL that a title loads | The process of the title | `0x88000000`, or `0x98000000` if relocatable |
 | `xbox360_system_module` | A module that stays loaded when a title ends | The system process | `0x91c00000` |
 
 All three are the same file format. The `module_flags` in the XEX decide which one it is; the rule sets them. A target with `crate_root` is a Rust crate, and one without is C, C++ and assembly.
 
 ```starlark
+load("@xbox360//buck:xex.bzl", "xbox360_title_dll")
+
 xbox360_title_dll(
     name = "plugin",
     srcs = ["plugin.c"],
@@ -115,14 +193,24 @@ xbox360_title_dll(
 The console always loads a module at the address in its XEX, and refuses it when something else is there. With `relocatable = True`, a DLL or system module also carries the list of what depends on its address, and `xex_rebase` moves it without the source:
 
 ```starlark
+load("@xbox360//buck:xex.bzl", "xbox360_title_dll", "xex_rebase")
+
+xbox360_title_dll(
+    name = "plugin",
+    srcs = ["plugin.c"],
+    relocatable = True,
+)
+
 xex_rebase(
     name = "plugin-moved",
-    load_address = 0x89000000,
+    load_address = 0x99000000,
     xex = ":plugin",
 )
 ```
 
-The console ignores the list. A loader of your own can use it to pick the address when it loads the module; [`xex-relocations`](/src/crates/xex-relocations) describes the format. The new address must be a multiple of `0x10000` in the same range as the old one: `0x80000000` to `0x8fffffff`, or `0x90000000` to `0x9fffffff`. See [`src/examples/cdll`](/src/examples/cdll).
+Both addresses must be multiples of `0x10000` from `0x90000000` to `0x9fffffff`. See [`src/examples/cdll`](/src/examples/cdll).
+
+The console's own system ignores the list. To move a module while the console runs, you need a system that uses it; [`xex-relocations`](/src/crates/xex-relocations) describes the format.
 
 #### The Xbox 360 SDK
 
@@ -135,9 +223,9 @@ The console ignores the list. A loader of your own can use it to pick the addres
 
 The first build prints a second line to add, which pins the files of that SDK. `wine` and `wineprefix` name another Wine and prefix than the default ones. Without `xdk_root`, `buck2 build //...` skips these targets. See [`src/examples/xdk`](/src/examples/xdk).
 
-- `xdk_libraries` lists the libraries to link, `["xapilib.lib", "xboxkrnl.lib"]` by default.
-- `relocatable` works here too. The SDK linker keeps the relocations unless it runs with `/FIXED`, but ImageXex drops them, so the build reads them from the linker's file, the `[pe]` subtarget.
-- `buck2 run` works. Debugging does not yet.
+- `xdk_libraries` lists the libraries to link, `["xapilib.lib", "xboxkrnl.lib"]` by default. `linker_flags` go to the SDK's linker. `_module` in [`buck/xex.bzl`](/buck/xex.bzl) describes what else differs.
+- `relocatable` works here too, unless you pass `/FIXED` to the linker.
+- `buck2 run` runs titles and loads system modules, as with the other compiler. There is no `[debug]` flavor.
 - A target that uses such a module, for example an `xex_rebase`, needs `target_compatible_with = XDK_COMPATIBLE_WITH` from `@xbox360//buck:xdk.bzl`. Without an SDK, `buck2 build //...` then skips it as well.
 
 ### Kernel and hypervisor expansions
@@ -246,7 +334,9 @@ The tests run only when you ask for them, so that `buck2 test //...` neither bui
 
 Without `run_devkit_tests`, every devkit test reports a skip without contacting the console. With it, a test is still skipped without `console_xbdm` or when the console does not answer.
 
-```python
+```starlark
+load("@xbox360//buck:xex.bzl", "xbox360_devkit_test")
+
 xbox360_devkit_test(
     name = "library-check-devkit-test",
     failure_prefixes = ["FAIL "],
@@ -341,7 +431,7 @@ min_version = "2.0.1861.0"  # minimum imported module version
 
 Exports are declared in C with `XBOX360_EXPORT(ordinal, function)` and in Rust with `xbox360_sys::export_raw!`. `XexGetProcedureAddress` resolves an export from the table's first ordinal, slot count and addresses only; it never reads the module id or the versions. Those are checked only when another XEX imports the module by name: the loader then requires the export table's id to equal the importer's import library id (else `C0000225`) and compatible versions. The id is a fixed number per module, not a hash of its name. A system module takes its id from `module`; another module, such as a third-party DLL, sets `library_id`, which its importers must use too; with neither key the id is 0 and the exports are reachable only through `XexGetProcedureAddress`. To load a DLL with `XexLoadImageFromMemory`, `module_flags` must contain `DLL` exactly when the load flags do.
 
-The load address must match the image base the ELF was linked at and must be a multiple of the page size. The loader ties the page size to the load address: images load only in 0x80000000-0x9FFFFFFF, with 64 KB pages in 0x80000000-0x8FFFFFFF (titles, at 0x82000000 by default) and 4 KB pages in 0x90000000-0x9FFFFFFF, where the console's system modules are. A development kit refused other combinations with "Load address violation" (0xC000007B). Without `page_size` or `SMALL_PAGES` in `image_flags`, xex-link takes the page size from the load address and sets `SMALL_PAGES` for 4 KB pages. A page size set either way is kept; xex-link warns when the loader is known to refuse it, or when the load address is outside 0x80000000-0x9FFFFFFF. Pick a system module address no other module uses: on a development kit, xbdm.xex is at 0x91F00000.
+The load address must match the image base the ELF was linked at and must be a multiple of `0x10000`. The loader ties the page size to the load address: images load only in 0x80000000-0x9FFFFFFF, with 64 KB pages in 0x80000000-0x8FFFFFFF (titles, at 0x82000000 by default) and 4 KB pages in 0x90000000-0x9FFFFFFF, where the console's system modules are. A development kit refused other combinations with "Load address violation" (0xC000007B). Without `page_size` or `SMALL_PAGES` in `image_flags`, xex-link takes the page size from the load address and sets `SMALL_PAGES` for 4 KB pages. A page size set either way is kept; xex-link warns when the loader is known to refuse it, or when the load address is outside 0x80000000-0x9FFFFFFF. Pick a system module address no other module uses: on a development kit, xbdm.xex is at 0x91F00000.
 
 xex-link also handles embedding of data in the XEX, but this does not get declared in the `xex.toml` since the build system must be aware of the dependencies. Instead, the target declares the `resources`:
 

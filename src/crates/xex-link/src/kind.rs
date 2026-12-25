@@ -52,10 +52,13 @@ impl ModuleKind {
     }
 
     /// The load address of a module whose manifest gives none. Two modules
-    /// that are loaded at once need different ones.
-    pub fn load_address(self) -> VirtualAddress {
+    /// that are loaded at once need different ones, unless the system moves
+    /// one that is `relocatable`, which it does only among 4 KB pages.
+    pub fn load_address(self, relocatable: bool) -> VirtualAddress {
         match self {
             Self::Title => VirtualAddress(0x8200_0000),
+            Self::TitleDll if relocatable => VirtualAddress(0x9800_0000),
+            // As the linker of the Xbox 360 SDK.
             Self::TitleDll => VirtualAddress(0x8800_0000),
             Self::SystemModule => VirtualAddress(0x91C0_0000),
         }

@@ -288,6 +288,11 @@ mod tests {
     /// A module as ImageXex makes it, after `change`, and the PE file of the
     /// linker, which has a block of base relocations without entries.
     fn sdk_module(change: impl FnOnce(&mut Module)) -> (Vec<u8>, Vec<u8>) {
+        try_sdk_module(change).unwrap()
+    }
+
+    /// [`sdk_module`], which fails when the builder refuses `change`.
+    fn try_sdk_module(change: impl FnOnce(&mut Module)) -> Result<(Vec<u8>, Vec<u8>)> {
         const BLOCK: u32 = 0x1_8000;
         const BLOCK_LEN: u32 = 8;
         const DIRECTORY: usize = 24 + 96 + 5 * 8;
@@ -301,14 +306,14 @@ mod tests {
         let pe = pe.clone();
         change(&mut module);
 
-        (package(module, &Manifest::new(ModuleKind::TitleDll)).unwrap(), pe)
+        Ok((package(module, &Manifest::new(ModuleKind::TitleDll, false))?, pe))
     }
 
     #[test]
     fn an_sdk_module_moves_to_the_address_of_the_manifest() {
         const TO: u32 = 0x8900_0000;
         let (xex, pe) = sdk_module(|_| {});
-        let manifest = Manifest { load_address: VirtualAddress(TO), ..Manifest::new(ModuleKind::TitleDll) };
+        let manifest = Manifest { load_address: VirtualAddress(TO), ..Manifest::new(ModuleKind::TitleDll, false) };
 
         let module = xdk_module(&xex, &pe, &manifest, false).unwrap();
 
@@ -329,10 +334,81 @@ mod tests {
             for address in [BASE - 4, BASE + 0x1_FFFE, 0xFFFF_FFFE] {
                 let (xex, pe) = sdk_module(|module| change(module, address));
 
-                let result = xdk_module(&xex, &pe, &Manifest::new(ModuleKind::TitleDll), false);
+                let result = xdk_module(&xex, &pe, &Manifest::new(ModuleKind::TitleDll, false), false);
                 let report = format!("{:?}", result.err().unwrap());
                 assert!(report.contains(message), "{address:#x}: {report}");
             }
+        }
+    }
+
+    #[test]
+    fn a_mutated_sdk_module_is_refused_or_gives_a_valid_one() {
+        const PE_CASES: usize = 300;
+        // Each signs the module that it changes.
+        const XEX_CASES: usize = 40;
+
+        let (xex, pe) = sdk_module(|_| {});
+        let manifest =
+            Manifest { load_address: VirtualAddress(0x8900_0000), ..Manifest::new(ModuleKind::TitleDll, false) };
+        // xorshift64: the same changes in every run.
+        let mut state = 0x5844_4B21u64;
+        let mut below = |limit: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % limit as u64) as usize
+        };
+        let mut mutate = |old: u32| match below(3) {
+            0 => [0, 1, 7, 9, 0x7FFF_FFFF, 0xFFFF_FFFF][below(6)],
+            1 => old.wrapping_add([1, 2, 4, 0x1_0000][below(4)]),
+            _ => old.wrapping_sub([1, 2, 4, 0x1_0000][below(4)]),
+        };
+        // The image is read before anything is refused: every XEX is signed.
+        let check = |xex: &[u8], pe: &[u8], has_changed: bool, sign: bool, counts: &mut [usize; 2]| {
+            let result = xdk_module(xex, pe, &manifest, true);
+            counts[usize::from(result.is_ok())] += usize::from(has_changed);
+            if let Ok(module) = result
+                && sign
+                && let Ok(xex) = package(module, &manifest)
+            {
+                xex_relocations::parse(&xex).unwrap().extract_basefile(&xex).unwrap();
+                assert!(align_imports(&xex).unwrap().is_none());
+            }
+        };
+
+        let mut pe_counts = [0; 2];
+        for index in 0..PE_CASES {
+            let mut pe = pe.clone();
+            let field = &mut pe[0x3C + index % 0x90 * 2..][..4];
+            let old = u32::from_le_bytes(field.try_into().unwrap());
+            let value = mutate(old);
+            field.copy_from_slice(&value.to_le_bytes());
+            check(&xex, &pe, value != old, index % 32 == 0, &mut pe_counts);
+        }
+
+        let mut xex_counts = [0; 2];
+        for index in 0..XEX_CASES {
+            let mut has_changed = false;
+            let mutated = try_sdk_module(|module| {
+                let field = match index % 7 {
+                    0 => &mut module.entry.0,
+                    1 => &mut module.tls_data.raw_data_address,
+                    2 => &mut module.tls_data.raw_data_size,
+                    3 => &mut module.tls_data.data_size,
+                    4 => &mut module.export_table.insert(VirtualAddress(BASE + 0x1_0000)).0,
+                    record => &mut module.imports[0].records[record - 5],
+                };
+                let value = mutate(*field);
+                has_changed = value != *field;
+                *field = value;
+            });
+            // The builder takes an export table only in the image.
+            let Ok((xex, pe)) = mutated else { continue };
+            check(&xex, &pe, has_changed, true, &mut xex_counts);
+        }
+
+        for counts in [pe_counts, xex_counts] {
+            assert!(counts.iter().all(|count| *count > 0), "{pe_counts:?} {xex_counts:?}");
         }
     }
 
@@ -352,7 +428,7 @@ mod tests {
     fn import_libraries_do_not_cross_a_header_page() {
         // The first library ends in the first page, where the second one would
         // start and cross into the next.
-        let xex = package(module(&[600, 600], NO_TLS), &Manifest::new(ModuleKind::TitleDll)).unwrap();
+        let xex = package(module(&[600, 600], NO_TLS), &Manifest::new(ModuleKind::TitleDll, false)).unwrap();
 
         assert!(align_imports(&xex).unwrap().is_none());
         let records = import_libraries(&Xex2::parse(&xex).unwrap()).unwrap();
@@ -361,7 +437,7 @@ mod tests {
 
     #[test]
     fn a_dll_keeps_its_thread_local_data() {
-        let manifest = Manifest::new(ModuleKind::TitleDll);
+        let manifest = Manifest::new(ModuleKind::TitleDll, false);
 
         let with_data = package(module(&[1], TLS), &manifest).unwrap();
         let tls = Xex2::parse(&with_data).unwrap().header.tls_info().unwrap();

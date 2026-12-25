@@ -12,28 +12,28 @@ key, which the hypervisor of neither a retail console nor a development kit
 accepts as it is: it needs a patch or a replacement that does.
 """
 
+load("@prelude//decls:toolchains_common.bzl", "toolchains_common")
+load("@prelude//python_bootstrap:python_bootstrap.bzl", "PythonBootstrapToolchainInfo")
+load(":acceleration_tools.bzl", "has_acceleration_tools")
 load(":custom_toolchain.bzl", "Xbox360ClangInfo")
 load(":platforms.bzl", "xbox360_core_transition")
 load(":xex.bzl", "Xbox360CLibraryInfo")
 
-# The hosts for which acceleration_tools.bzl has xexpansion.
-_HOST = host_info()
-_HAS_XEXPANSION = (_HOST.arch.is_aarch64 if _HOST.os.is_macos else _HOST.arch.is_x86_64)
+# The package of the files of this rule.
+_PACKAGE = "xbox360//buck"
 
-# A section is one piece of code and constants. With --orphan-handling=error,
-# the linker refuses everything else: the console has no place for data, which
-# belongs to `kernel_data_size`.
+# One piece: first the code, because the console enters it at its start, then
+# the constants, whatever their sections are called. `*.o` leaves out the
+# linker's own sections. Unwind tables are of no use on the console.
 _SECTIONS = [
     "SECTIONS",
     "{",
     "  . = 0;",
-    "  .text : { *(.text .text.* .rodata .rodata.*) }",
-    # The linker's own: an empty table, and what is not loaded.
-    "  .branch_lt : { *(.branch_lt) }",
-    "  .symtab 0 : { *(.symtab) }",
-    "  .strtab 0 : { *(.strtab) }",
-    "  .shstrtab 0 : { *(.shstrtab) }",
-    "  /DISCARD/ : { *(.comment .note* .llvm*) }",
+    "  .text : {",
+    "    INPUT_SECTION_FLAGS(SHF_EXECINSTR) *.o(*)",
+    "    INPUT_SECTION_FLAGS(SHF_ALLOC) *.o(*)",
+    "  }",
+    "  /DISCARD/ : { *(.eh_frame) }",
     "}",
     "",
 ]
@@ -86,17 +86,28 @@ def _section(ctx: AnalysisContext, kind: str, src: Artifact) -> (Artifact, Artif
     )
     code = ctx.actions.declare_output(kind + ".bin")
     ctx.actions.run(
-        cmd_args(link, "--orphan-handling=error", "--oformat=binary", "-o", code.as_output()),
+        cmd_args(link, "--oformat=binary", "-o", code.as_output()),
         category = "expansion_link",
         identifier = kind,
     )
 
     # The console decides where the code goes and relocates nothing. A
-    # position-independent link refuses every absolute address in .text, which
-    # is all that the link above accepts.
-    check = ctx.actions.declare_output(kind + "-position-independent")
+    # position-independent link lists every address that would have to change,
+    # which the check then refuses.
+    linked = ctx.actions.declare_output(kind + ".elf")
     ctx.actions.run(
-        cmd_args(link, "-pie", "--no-dynamic-linker", "-z", "text", "-o", check.as_output()),
+        cmd_args(link, "-pie", "--no-dynamic-linker", "-z", "notext", "-o", linked.as_output()),
+        category = "expansion_link_pie",
+        identifier = kind,
+    )
+    check = ctx.actions.declare_output(kind + "-checked")
+    ctx.actions.run(
+        cmd_args(
+            ctx.attrs._python_bootstrap_toolchain[PythonBootstrapToolchainInfo].interpreter,
+            ctx.attrs._check_expansion,
+            linked,
+            check.as_output(),
+        ),
         category = "expansion_check",
         identifier = kind,
     )
@@ -152,7 +163,9 @@ _xbox360_expansion = rule(
         # The first build that the package installs on; 0 for every build.
         "minimum_build": attrs.int(default = 0),
         "out": attrs.option(attrs.string(), default = None),
+        "_check_expansion": attrs.source(default = _PACKAGE + ":check_expansion.py"),
         "_clang": attrs.toolchain_dep(providers = [RunInfo, Xbox360ClangInfo], default = "toolchains//:clang"),
+        "_python_bootstrap_toolchain": toolchains_common.python_bootstrap(),
         "_xexpansion": attrs.exec_dep(providers = [RunInfo], default = "xbox360//buck:xexpansion"),
     },
 )
@@ -163,12 +176,12 @@ def xbox360_expansion(name: str, target_compatible_with: list[str] = [], **kwarg
     `kernel_src` and `hv_src` are assembly sources (.S or .s, both
     preprocessed); each section is entered at its first instruction. The code
     runs wherever the console copies it, so it must be position independent,
-    and has no data sections. `[kernel]` and `[hv]` are the code of the
+    and it has constants but no data. `[kernel]` and `[hv]` are the code of the
     sections. `deps` gives the sources headers, nothing else. Other attributes
     are described above. Buck2 skips the target on hosts without xexpansion.
     """
     _xbox360_expansion(
         name = name,
-        target_compatible_with = target_compatible_with + ([] if _HAS_XEXPANSION else ["prelude//:none"]),
+        target_compatible_with = target_compatible_with + ([] if has_acceleration_tools() else ["prelude//:none"]),
         **kwargs
     )

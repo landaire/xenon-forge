@@ -9,11 +9,9 @@
 use rootcause::IntoReport;
 use xenon_types::VirtualAddress;
 use xex_relocations::RelocationError;
-use xex_relocations::apply;
 use xex_relocations::image_relocations;
 use xex_relocations::import_libraries;
 use xex_relocations::pe_relocations;
-use xex2::Xex2;
 use xex2::imports::ImportLibrary;
 use xex2::opt::TlsInfo;
 
@@ -28,7 +26,7 @@ const INSTRUCTION_LEN: u32 = 4;
 /// The module in `xex`, which ImageXex made from `pe`, at the load address of
 /// `manifest`.
 pub fn xdk_module(xex: &[u8], pe: &[u8], manifest: &Manifest, relocatable: bool) -> Result<Module> {
-    let parsed = Xex2::parse(xex).map_err(unreadable)?;
+    let parsed = xex_relocations::parse(xex).map_err(relocation)?;
     let mut image = parsed.extract_basefile(xex).map_err(unreadable)?;
     let image_info = &parsed.security_info.image_info;
     let from = image_info.load_address.0;
@@ -38,9 +36,8 @@ pub fn xdk_module(xex: &[u8], pe: &[u8], manifest: &Manifest, relocatable: bool)
     }
 
     let linked = pe_relocations(&parsed, &image, pe).map_err(relocation)?;
-    let relocations = image_relocations(&parsed, &image, linked.clone()).map_err(relocation)?;
     let delta = to.wrapping_sub(from);
-    apply(&mut image, &relocations, (delta >> 16) as u16).map_err(relocation)?;
+    image_relocations(&parsed, &image, linked.clone()).map_err(relocation)?.apply(&mut image, (delta >> 16) as u16);
 
     // Moves the address of `len` bytes. Zero is no address.
     let moved = |what, address: u32, len: u32| {

@@ -59,11 +59,11 @@ mod tests {
 
     #[test]
     fn code_starts_one_page_above_the_load_address() {
-        let script = link_script(&Manifest::new(ModuleKind::Title));
+        let script = link_script(&Manifest::new(ModuleKind::Title, false));
         assert!(script.contains(". = 0x82010000;"), "{script}");
         assert!(script.contains("ALIGN(0x10000)"), "{script}");
 
-        let script = link_script(&Manifest::new(ModuleKind::SystemModule));
+        let script = link_script(&Manifest::new(ModuleKind::SystemModule, false));
         assert!(script.contains(". = 0x91c01000;"), "{script}");
         assert!(script.contains("ALIGN(0x1000)"), "{script}");
         assert!(!script.contains("ALIGN(0x10000)"), "{script}");
@@ -71,13 +71,13 @@ mod tests {
 
     #[test]
     fn gathers_the_function_table() {
-        let script = link_script(&Manifest::new(ModuleKind::Title));
+        let script = link_script(&Manifest::new(ModuleKind::Title, false));
         assert!(script.contains(".pdata : { *(.pdata .pdata.*) }"), "{script}");
     }
 
     #[test]
     fn keeps_export_records() {
-        let script = link_script(&Manifest::new(ModuleKind::Title));
+        let script = link_script(&Manifest::new(ModuleKind::Title, false));
         assert!(script.contains(".xexports : { KEEP(*(.xexports)) }"), "{script}");
     }
 }

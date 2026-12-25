@@ -58,7 +58,7 @@ load("@prelude//rust:rust_toolchain.bzl", "RustToolchainInfo")
 load(":custom_toolchain.bzl", "Xbox360ClangInfo")
 load(":flags.bzl", "xbox360_c_flags")
 load(":platforms.bzl", "XBOX360_SYSROOTS", "xbox360_core_transition", "xbox360_sysroot_transition")
-load(":xdk.bzl", "XDK_ACTION", "XDK_ATTRS", "XDK_COMPATIBLE_WITH", "xdk_c_flags", "xdk_module")
+load(":xdk.bzl", "XDK_ACTION", "XDK_ATTRS", "XDK_COMPATIBLE_WITH", "XEX_ACTION", "xdk_c_flags", "xdk_module")
 
 Xbox360ExecutableInfo = provider(fields = {
     # The LTO code generation unit as assembly.
@@ -200,7 +200,7 @@ def _xex_link(ctx: AnalysisContext, image: Artifact, checks: list[Artifact], xdk
     if not xdk_pe and ctx.attrs.resources:
         for name, src in ctx.attrs.resources[XexResourcesInfo].files.items():
             cmd.add("--resource", cmd_args(name, "=", src, delimiter = ""))
-    ctx.actions.run(cmd, category = "xex_link", **(XDK_ACTION if xdk_pe else {}))
+    ctx.actions.run(cmd, category = "xex_link", **(XDK_ACTION if xdk_pe else XEX_ACTION))
     return xex
 
 def _generated_link_script(ctx: AnalysisContext, manifest: Artifact | None) -> Artifact:
@@ -209,6 +209,8 @@ def _generated_link_script(ctx: AnalysisContext, manifest: Artifact | None) -> A
     cmd = cmd_args(ctx.attrs._xex_link[RunInfo], "link-script", script.as_output(), "--kind", ctx.attrs.kind)
     if manifest:
         cmd.add("--manifest", manifest)
+    if ctx.attrs.relocatable:
+        cmd.add("--relocatable")
     ctx.actions.run(cmd, category = "link_script")
     return script
 
@@ -225,6 +227,8 @@ xex_link_script = rule(
     attrs = {
         "kind": _KIND,
         "manifest": attrs.option(attrs.source(), default = None),
+        # As in the rule of the module: it decides the default address.
+        "relocatable": attrs.bool(default = False),
         "_xex_link": attrs.exec_dep(providers = [RunInfo], default = "xbox360//src/crates/xex-link:xex-link"),
     },
 )
@@ -590,6 +594,7 @@ def _xdk_module_impl(ctx: AnalysisContext) -> list[Provider]:
 # `[pe]` is the file that the SDK linker wrote.
 _xdk_module = rule(
     impl = _xdk_module_impl,
+    cfg = xbox360_core_transition,
     attrs = _MODULE_ATTRS | XDK_ATTRS | {
         "compiler_flags": attrs.list(attrs.string(), default = []),
         # Options of link.exe.
@@ -730,8 +735,10 @@ _EXECUTABLE_ATTRS = {
     "features": attrs.list(attrs.string(), default = []),
     "kind": _KIND,
     "labels": attrs.list(attrs.string(), default = []),
-    # The manifest from which xex-link generates the GNU ld script.
+    # The manifest from which xex-link generates the GNU ld script, and
+    # whether the module is `relocatable`, which decides its default address.
     "manifest": attrs.option(attrs.source(), default = None),
+    "relocatable": attrs.bool(default = False),
     # An explicit script overrides the one generated from `manifest`.
     "link_script": attrs.option(attrs.source(), default = None),
     # Flags that change the link are rejected; see `_check_rustc_flags`.
@@ -987,6 +994,7 @@ def _rust_module(
             name = name + "-link-script",
             kind = kind,
             manifest = manifest,
+            relocatable = relocatable,
             target_compatible_with = compatible_with,
         )
     if rewrite:
@@ -1046,10 +1054,12 @@ _RUST = "a Rust crate"
 _XDK = "compiler = \"xdk\""
 _COMPILER_ATTRIBUTES = {
     "compiler_flags": [_LLVM, _XDK],
+    "crate": [_RUST],
     "crt": [_LLVM],
     "cxx_compiler_flags": [_LLVM],
     "deps": [_LLVM, _RUST],
     "edition": [_RUST],
+    "env": [_RUST],
     "features": [_RUST],
     "libc": [_LLVM],
     "link_script": [_LLVM, _RUST],
@@ -1077,10 +1087,13 @@ def _module(
     `manifest` is the xex-link manifest with the module's XEX metadata; every
     key has a default for the kind of the module. `resources` maps resource
     names (1 to 8 bytes) to the files, or targets, that the image embeds under
-    them, or names an `xex_resources` target. `link_script` is the GNU ld
-    script that places the sections; by default xex-link derives it from the
-    manifest. `relocatable` lists the fields that change with the load address
-    in the XEX, so that `xex_rebase` can move it without another link.
+    them, or names an `xex_resources` target. No rule here uploads a XEX to a
+    shared cache, because it may have code of the Xbox 360 SDK in it. A rule of
+    your own that copies one has to set `allow_cache_upload = False` itself.
+    `link_script` is the GNU ld script that places the sections; by default
+    xex-link derives it from the manifest. `relocatable` lists the fields that
+    change with the load address in the XEX, so that `xex_rebase` can move it
+    without another link. Its load address must be in 0x90000000-0x9FFFFFFF.
     `target_compatible_with` sees the console, not the host. To build a module
     only on some hosts, choose its value with `host_info()`, for example
     `[] if host_info().os.is_windows else ["prelude//:none"]`.
@@ -1096,9 +1109,13 @@ def _module(
 
     `compiler = "xdk"` compiles C and C++ with the installed Xbox 360 SDK
     (xdk.bzl) and its own headers and C runtime. It takes `srcs`,
-    `private_headers`, `compiler_flags`, `linker_flags` and `xdk_libraries`,
-    the libraries of the SDK to link. Its exports are those of the SDK linker,
-    so its manifest has no `[exports]`.
+    `private_headers`, `compiler_flags` (of cl.exe), `linker_flags` (of
+    link.exe) and `xdk_libraries`, the libraries of the SDK to link. These are
+    the release ones: the variants for debugging, instrumentation and link-time
+    code generation (`d3d9d.lib`, `d3d9i.lib`, `d3d9ltcg.lib`) are not copied
+    into the build, so `/MTd` does not link. Its exports are those of the SDK
+    linker (`__declspec(dllexport)`, `/EXPORT` or `/DEF`), so its manifest has
+    no `[exports]`. It has no debugger subtargets.
     """
     if relocatable and kind == "title":
         fail("{}: a title cannot be relocatable, because it starts before anything else can take its address".format(name))

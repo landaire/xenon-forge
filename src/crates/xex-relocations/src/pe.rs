@@ -152,7 +152,11 @@ fn address_fields(blocks: &[u8], rva: u32) -> Result<Vec<u32>> {
             return Err(malformed());
         };
 
-        let mut entries = block[BLOCK_HEADER_LEN..].as_chunks::<2>().0.iter().map(|entry| u16::from_le_bytes(*entry));
+        let (entries, []) = block[BLOCK_HEADER_LEN..].as_chunks::<2>() else {
+            return Err(malformed());
+        };
+
+        let mut entries = entries.iter().map(|entry| u16::from_le_bytes(*entry));
         while let Some(entry) = entries.next() {
             let offset = page.checked_add(u32::from(entry & 0xFFF)).ok_or_else(malformed)?;
             let immediate = || offset.checked_add(IMMEDIATE).ok_or_else(malformed);
@@ -177,16 +181,20 @@ fn address_fields(blocks: &[u8], rva: u32) -> Result<Vec<u32>> {
 /// The image offsets, start and end, of the address slots and the thunks of
 /// imports, whose addresses are `records`.
 fn import_ranges(image: &[u8], base: u32, records: impl IntoIterator<Item = u32>) -> Result<Vec<(u32, u32)>> {
+    const SLOT_RECORD: u8 = 0;
+    const SLOT_LEN: u32 = 4;
     const THUNK_RECORD: u8 = 1;
     const THUNK_LEN: u32 = 16;
-    const SLOT_LEN: u32 = 4;
 
     records
         .into_iter()
         .map(|va| {
             let start = va.wrapping_sub(base);
-            let kind = image.get(start as usize).ok_or(RelocationError::MalformedImports)?;
-            let len = if *kind == THUNK_RECORD { THUNK_LEN } else { SLOT_LEN };
+            let len = match image.get(start as usize) {
+                Some(&SLOT_RECORD) => SLOT_LEN,
+                Some(&THUNK_RECORD) => THUNK_LEN,
+                _ => return Err(RelocationError::MalformedImports),
+            };
             let end = start.checked_add(len).filter(|end| *end as usize <= image.len());
 
             Ok((start, end.ok_or(RelocationError::MalformedImports)?))
@@ -224,20 +232,27 @@ mod tests {
             assert!(matches!(fields, Err(RelocationError::MalformedPeRelocations { offset: 0x7000 })));
         }
 
+        let mut odd = block(0x1000, &[]);
+        odd[4] = 9;
+        odd.push(0);
+        let fields = address_fields(&odd, 0x7000);
+        assert!(matches!(fields, Err(RelocationError::MalformedPeRelocations { offset: 0x7000 })));
+
         let tail = [block(0x1000, &[0x3004, 0x0000]), vec![0; 4]].concat();
         let fields = address_fields(&tail, 0x7000);
         assert!(matches!(fields, Err(RelocationError::MalformedPeRelocations { offset: 0x700C })));
     }
 
     #[test]
-    fn import_records_outside_the_image_are_refused() {
-        // A thunk at offset 0 and a slot at offset 0x10.
+    fn import_records_that_are_no_slot_or_thunk_in_the_image_are_refused() {
+        // A thunk at offset 0, a slot at offset 0x10, and an unknown kind.
         let mut image = vec![0; 0x14];
         image[0] = 1;
+        image[4] = 2;
 
         let ranges = import_ranges(&image, 0x8800_0000, [0x8800_0000, 0x8800_0010]).unwrap();
         assert_eq!(ranges, [(0, 0x10), (0x10, 0x14)]);
-        for record in [0x87FF_FFFC, 0x8800_0011, 0x8800_0014] {
+        for record in [0x87FF_FFFC, 0x8800_0004, 0x8800_0011, 0x8800_0014] {
             let ranges = import_ranges(&image, 0x8800_0000, [record]);
             assert!(matches!(ranges, Err(RelocationError::MalformedImports)));
         }

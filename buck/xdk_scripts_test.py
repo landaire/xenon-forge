@@ -2,7 +2,6 @@
 
 import contextlib
 import os
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,13 +45,21 @@ class ImportXdk(unittest.TestCase):
 
     def test_copies_the_files_of_the_digest(self):
         message = self.run_import(self.directory / "first")
-        digest = re.search(r"xdk_root_sha256 = ([0-9a-f]{64})$", message)[1]
+        digest = message.rpartition("xdk_root_sha256 = ")[2]
 
-        output = self.directory / "second"
-        output.mkdir()
+        output = self.directory / "first"
         self.assertEqual(self.run_import(output, "--sha256", digest), 0)
         self.assertEqual(sorted(tree(output)), COPIED)
-        self.assertIn("does not match", self.run_import(self.directory / "third", "--sha256", "0" * 64))
+        self.assertIn("does not match", self.run_import(self.directory / "second", "--sha256", "0" * 64))
+
+    def test_a_failed_import_can_run_again(self):
+        output = self.directory / "copy"
+        self.assertIn("is not set", self.run_import(output))
+        self.assertFalse(output.exists())
+        with mock.patch.object(import_xdk, "copy", side_effect=[OSError("no space")]), self.assertRaises(OSError):
+            self.run_import(output)
+        self.assertFalse(output.exists())
+        self.assertIn("is not set", self.run_import(output))
 
     def test_finds_directories_with_capitals(self):
         for lower, name in [("bin/win32", "Win32"), ("bin", "Bin"), ("include/xbox", "Xbox"), ("lib", "Lib")]:
@@ -74,8 +81,8 @@ class ImportXdk(unittest.TestCase):
         output = self.directory / "documents"
         output.mkdir()
         (output / "letter").write_text("text")
-        self.assertIn("not an empty directory", self.run_import(output))
-        self.assertIn("not an empty directory", self.run_import(output / "letter"))
+        self.assertIn("exists", self.run_import(output))
+        self.assertIn("exists", self.run_import(output / "letter"))
         self.assertEqual(tree(output), {"letter": "text"})
 
 

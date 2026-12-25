@@ -11,11 +11,14 @@ Buck2 sees only the settings, not the files behind them. DIGEST, `[xbox360]
 xdk_root_sha256`, names the files, so that a build never uses others unnoticed.
 It is the SHA-256 of the list of the copied files, one `sha256sum` line for
 each, sorted by path. A missing or different digest fails with the right one.
+
+OUTPUT must not exist. It is removed again when the script fails.
 """
 
 import argparse
 import hashlib
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -78,16 +81,19 @@ def copy(source, destination):
     return digest.hexdigest()
 
 
-def output_problem(root, output):
-    """Why the copy of `root` cannot go to `output`, or None. The script removes
-    nothing, and writes only into a directory that is new or empty and apart
-    from the SDK."""
-    root, output = root.resolve(), output.resolve()
-    if output == root or root in output.parents or output in root.parents:
-        return f"the output {output} overlaps the SDK in {root}"
-    if output.exists() and not (output.is_dir() and not any(output.iterdir())):
-        return f"the output {output} exists and is not an empty directory"
-    return None
+def import_files(files, output, expected, root):
+    """Copies `files` into the new directory `output`. Returns the message of a
+    wrong digest, or 0."""
+    listing = "".join(f"{copy(files[path], output / path)}  {path}\n" for path in sorted(files))
+    digest = hashlib.sha256(listing.encode()).hexdigest()
+    if digest == expected:
+        return 0
+
+    reason = "does not match these files" if expected else "is not set"
+    return (
+        f"[xbox360] xdk_root_sha256 {reason}. To build with the SDK in {root}, "
+        f"set in .buckconfig.local:\n\n[xbox360]\n  xdk_root_sha256 = {digest}"
+    )
 
 
 def main(arguments=None):
@@ -97,8 +103,9 @@ def main(arguments=None):
     parser.add_argument("output", type=Path)
     options = parser.parse_args(arguments)
 
-    if problem := output_problem(options.root, options.output):
-        return problem
+    root, output = options.root.resolve(), options.output.resolve()
+    if output == root or root in output.parents or output in root.parents:
+        return f"the output {output} overlaps the SDK in {root}"
     try:
         files = sdk_files(options.root)
     except OSError as error:
@@ -107,16 +114,18 @@ def main(arguments=None):
     if missing:
         return f"[xbox360] xdk_root is {options.root}, which has no {', '.join(missing)}"
 
-    listing = "".join(f"{copy(files[path], options.output / path)}  {path}\n" for path in sorted(files))
-    digest = hashlib.sha256(listing.encode()).hexdigest()
-    if digest == options.sha256:
-        return 0
-
-    reason = "does not match these files" if options.sha256 else "is not set"
-    return (
-        f"[xbox360] xdk_root_sha256 {reason}. To build with the SDK in {options.root}, "
-        f"set in .buckconfig.local:\n\n[xbox360]\n  xdk_root_sha256 = {digest}"
-    )
+    try:
+        output.mkdir(parents=True)
+    except FileExistsError:
+        return f"the output {output} exists"
+    # From here on the directory is this script's own.
+    result = None
+    try:
+        result = import_files(files, output, options.sha256, options.root)
+    finally:
+        if result != 0:
+            shutil.rmtree(output)
+    return result
 
 
 if __name__ == "__main__":

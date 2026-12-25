@@ -1,4 +1,5 @@
 load("//buck:expansion.bzl", "xbox360_expansion")
+load("//src/examples:identical_files_test.bzl", "identical_files_test")
 
 # A kernel section alone: a counter that survives title changes.
 xbox360_expansion(
@@ -6,6 +7,27 @@ xbox360_expansion(
     expansion_id = 0x434E5452,
     kernel_data_size = 16,
     kernel_src = "counter.S",
+)
+
+# The console enters a section at its first word. So the code comes first in
+# the package, wherever the source has its constants.
+[
+    xbox360_expansion(
+        name = name,
+        compiler_flags = compiler_flags,
+        expansion_id = 0x434F4E53,
+        kernel_src = "constants.S",
+    )
+    for name, compiler_flags in [
+        ("constants", ["-DCONSTANTS_FIRST"]),
+        ("constants-last", []),
+    ]
+]
+
+identical_files_test(
+    name = "constants-test",
+    actual = ":constants",
+    expected = ":constants-last",
 )
 
 # Both sections: the kernel section passes a call on to the hypervisor

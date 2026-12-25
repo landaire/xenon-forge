@@ -7,7 +7,10 @@ use crate::pe;
 pub const LARGE_PAGE: u32 = 0x1_0000;
 pub const SMALL_PAGE: u32 = 0x1000;
 
-/// Loader page size, which aligns the load address, sections, and file.
+/// The loader refuses other load addresses, with either page size.
+pub const LOAD_ADDRESS_ALIGN: u32 = 0x1_0000;
+
+/// Loader page size, which aligns the sections and the file.
 pub fn page_size(image_flags: ImageFlags) -> u32 {
     if image_flags.contains(ImageFlags::SMALL_PAGES) { SMALL_PAGE } else { LARGE_PAGE }
 }

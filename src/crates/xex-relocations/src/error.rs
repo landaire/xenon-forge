@@ -26,12 +26,19 @@ pub enum RelocationError {
     MalformedXex { what: &'static str },
     #[error("the import libraries of the XEX are malformed")]
     MalformedImports,
-    #[error("the module imports more from one other module than the 4 KB that the hypervisor hashes at once")]
-    ImportsTooLarge,
+    #[error("load addresses {from:#010x} and {to:#010x} are in regions with pages of different sizes")]
+    DifferentPages { from: u32, to: u32 },
+    /// The hypervisor hashes the records of a library from one page. The
+    /// entries follow each other without gaps, as the kernel of a development
+    /// kit asserts, so only the whole list can move.
+    #[error(
+        "the import libraries do not fit into the headers: at no position does every library lie in one 4 KB page; import fewer functions and variables from a library"
+    )]
+    ImportsDoNotFit,
     #[error("the resource table of the XEX is malformed")]
     MalformedResources,
     #[error(
-        "the headers with the relocations take {len:#x} bytes, more than the 0x10000 that the loader reads; build with optimizations or split the module"
+        "the headers with the relocations take {len:#x} bytes, more than the 0x10000 that the loader reads; build in release mode, or use fewer imports or a smaller module, which has fewer relocations"
     )]
     HeadersTooLarge { len: usize },
     #[error("the development signing key is not available")]

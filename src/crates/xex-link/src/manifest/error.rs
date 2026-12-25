@@ -5,6 +5,7 @@ use thiserror::Error;
 use xex2::opt::ModuleFlags;
 
 use crate::kind::ModuleKind;
+use crate::layout::LOAD_ADDRESS_ALIGN;
 
 #[derive(Debug, Error)]
 #[error("manifest {}: {kind}", path.display())]
@@ -39,10 +40,15 @@ pub enum ManifestErrorKind {
     #[error("{location}: invalid bounding path {value:?}; expected non-empty printable ASCII")]
     InvalidBoundingPath { value: String, location: Location },
     #[error(
-        "{}load address {address:#010x} is not a multiple of the 0x{align:x} page size",
+        "{}load address {address:#010x} is not a multiple of {LOAD_ADDRESS_ALIGN:#x}",
         location_prefix(.location)
     )]
-    UnalignedLoadAddress { address: u32, align: u32, location: Option<Location> },
+    UnalignedLoadAddress { address: u32, location: Option<Location> },
+    #[error(
+        "{}a relocatable module can move only within 0x90000000-0x9fffffff, and load address {address:#010x} is outside; use {default:#010x}, the default, or another address there, or build the module without relocatable",
+        location_prefix(.location)
+    )]
+    ImmovableLoadAddress { address: u32, default: u32, location: Option<Location> },
     #[error("{location}: page_size {page_size:#x} is neither 0x1000 nor 0x10000")]
     InvalidPageSize { page_size: u32, location: Location },
     #[error("{location}: page_size 0x10000 contradicts SMALL_PAGES in image_flags")]

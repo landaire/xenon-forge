@@ -236,7 +236,7 @@ mod tests {
             let manifest = Manifest {
                 version: DEFAULT_IMPORT_MIN_VERSION,
                 exports: Some(ExportSettings { library, min_version: DEFAULT_IMPORT_MIN_VERSION }),
-                ..Manifest::new(ModuleKind::Title)
+                ..Manifest::new(ModuleKind::Title, false)
             };
             let table = manifest_export_table(&manifest, &exports, &[text_section()], base).unwrap().unwrap();
             let word = |index: usize| u32::from_be_bytes(table[index * 4..index * 4 + 4].try_into().unwrap());
