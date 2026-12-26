@@ -8,13 +8,14 @@
 use std::time::Duration;
 use std::time::Instant;
 
+use openxbdm_client::Client;
+use openxbdm_client::commands::debugger::Debugger;
+use openxbdm_client::commands::debugger::DebuggerAction;
+use openxbdm_client::transport::tokio::connect;
 use tokio::io::AsyncBufReadExt;
 use tokio::io::BufReader;
 use tokio::net::TcpListener;
 use tokio::net::TcpStream;
-use xeedee::Client;
-use xeedee::commands::debug::Debugger;
-use xeedee::transport::tokio::connect;
 
 /// Print every notification line from one dial-back connection. On a stop or
 /// exception, dump the reported thread's register context.
@@ -59,9 +60,12 @@ async fn print_notifications(socket: TcpStream, host: String, start: Instant) {
 /// Debugger registration used by every control connection.
 fn debugger() -> Debugger {
     Debugger {
-        do_override: true,
-        name: "xbdbg".into(),
-        user: "xbdbg".into(),
+        action: DebuggerAction::Connect,
+        address: None,
+        port: None,
+        name: Some("xbdbg".into()),
+        user: Some("xbdbg".into()),
+        override_existing: true,
     }
 }
 
@@ -82,10 +86,8 @@ async fn release_title(host: &str) {
 
 #[tokio::main]
 async fn main() {
-    // Missing or unparsable optional arguments take the defaults for the
-    // development console.
     let mut args = std::env::args().skip(1);
-    let host = args.next().unwrap_or_else(|| "192.168.1.26:730".into());
+    let host = args.next().expect("console address, as host:port");
     let listen_port: u16 = args
         .next()
         .and_then(|port| port.parse().ok())

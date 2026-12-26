@@ -8,6 +8,8 @@ name = "xbdbg"
 path = "src/main.rs"
 
 [dependencies]
-xeedee = { path = "/home/lander/dev/xeedee/crates/xeedee", features = ["tokio"] }
+# The commit of the release in buck/openxbdm_tools.bzl. The crate is not on
+# crates.io under this name.
+openxbdm-client = { git = "https://github.com/landaire/openxbdm", rev = "b90bae43d793423f0ab10727c7212ede63ff961d", features = ["tokio"] }
 tokio = { version = "1", features = ["full"] }
 futures-util = { version = "0.3", features = ["std", "io"] }
