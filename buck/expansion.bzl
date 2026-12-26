@@ -22,6 +22,11 @@ load(":xex.bzl", "Xbox360CLibraryInfo")
 # The package of the files of this rule.
 _PACKAGE = "xbox360//buck"
 
+# `target_compatible_with` of targets that depend on a package, such as the
+# title that installs it: Buck2 fails, rather than skips, a target with an
+# incompatible dependency.
+EXPANSION_COMPATIBLE_WITH = [] if has_acceleration_tools() else ["prelude//:none"]
+
 # One piece: first the code, because the console enters it at its start, then
 # the constants, whatever their sections are called. `*.o` leaves out the
 # linker's own sections. Unwind tables are of no use on the console.
@@ -178,10 +183,11 @@ def xbox360_expansion(name: str, target_compatible_with: list[str] = [], **kwarg
     runs wherever the console copies it, so it must be position independent,
     and it has constants but no data. `[kernel]` and `[hv]` are the code of the
     sections. `deps` gives the sources headers, nothing else. Other attributes
-    are described above. Buck2 skips the target on hosts without xexpansion.
+    are described above. Buck2 skips the target on hosts without xexpansion;
+    give the targets that depend on it `EXPANSION_COMPATIBLE_WITH`.
     """
     _xbox360_expansion(
         name = name,
-        target_compatible_with = target_compatible_with + ([] if has_acceleration_tools() else ["prelude//:none"]),
+        target_compatible_with = target_compatible_with + EXPANSION_COMPATIBLE_WITH,
         **kwargs
     )

@@ -1,4 +1,4 @@
-load("//buck:expansion.bzl", "xbox360_expansion")
+load("//buck:expansion.bzl", "EXPANSION_COMPATIBLE_WITH", "xbox360_expansion")
 load("//src/examples:identical_files_test.bzl", "identical_files_test")
 
 # A kernel section alone: a counter that survives title changes.
@@ -28,6 +28,7 @@ identical_files_test(
     name = "constants-test",
     actual = ":constants",
     expected = ":constants-last",
+    target_compatible_with = EXPANSION_COMPATIBLE_WITH,
 )
 
 # Both sections: the kernel section passes a call on to the hypervisor

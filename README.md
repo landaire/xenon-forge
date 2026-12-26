@@ -245,6 +245,8 @@ xbox360_expansion(
 
 A title installs it with `ExExpansionInstall` and calls it with `ExExpansionCall`. It stays until the console restarts, and at most four fit. The package is signed with the development key, which **no console accepts as it comes**: a retail console and a development kit both need a hypervisor that is patched, or replaced, to accept it. See [`src/examples/expansion`](/src/examples/expansion).
 
+The tool that packs it is downloaded for x86_64 Linux, arm64 macOS and x86_64 Windows. Give a target that uses the package, for example the title that installs it, `target_compatible_with = EXPANSION_COMPATIBLE_WITH` from `@xbox360//buck:expansion.bzl`. On other hosts, `buck2 build //...` then skips it as well.
+
 ### C and C++
 
 C and C++ titles define `int main(int argc, char **argv)`, and DLLs and system modules define `BOOL DllMain(HANDLE, DWORD, PVOID)`. The C runtime that calls it comes with the rule; `crt = []` leaves it out. `compiler_flags` add to the flags of the mode. Modules get the link script that xex-link derives from their `xex.toml` unless they set `link_script`. See [`src/examples/chello`](/src/examples/chello).
