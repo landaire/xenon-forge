@@ -1,6 +1,3 @@
-# Copyright (c) Microsoft Corporation.
-# Licensed under the MIT License.
-
 """`xeedee` and `openxbdm-kd` from an openxbdm release archive that Buck2
 downloads and checks by SHA-256.
 
