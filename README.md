@@ -24,7 +24,7 @@ As outlined [below](#components), there are quite a few components to this toolc
 > [!NOTE]  
 > **For Windows users**: this has only been tested on Windows 11 which is known to provide `tar.exe`. Older versions of Windows certainly do not, so some of these commands may not work. It is recommended that you read the [bootstrap script](/bootstrap.ps1) and fix it up to resolve `dotslash` if it doesn't work on its own. Once you resolve `dotslash` everything else should "just work".
 
-In general, you need to use `buck2` for building. I recommend just using `bin/buck2` / `bin/buck2.cmd` as this will download the `20216-10-15` version which the project has been tested against (newer versions might have some breakage).
+In general, you need to use `buck2` for building. I recommend just using `bin/buck2` / `bin/buck2.cmd` as this will download the `2026-10-15` version which the project has been tested against (newer versions might have some breakage).
 
 ### Nix
 
@@ -281,7 +281,7 @@ And the following optional keys:
   deploy_directory = "DEVKIT:\\MyTitle"
 
   kd_tool = "/path/to/openxbdm-kd"
-  console_kd_target = "192.168.1.27"
+  console_kd_target = "192.0.2.10"
 
   gdb_tool = "/path/to/powerpc-gdb"
   gdb_listen = "127.0.0.1:2159"
@@ -317,7 +317,7 @@ If running the `[debug] flavor:
 You can also debug from something like VS Code using:
 
 ```shell
-bin/buck2 build //games:launcher[vscode] --show-output
+bin/buck2 build //src/examples/stdhello:stdhello[vscode] --show-output
 ```
 
 #### Tests on the console
