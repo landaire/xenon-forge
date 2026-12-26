@@ -8,7 +8,7 @@
 //!
 //! ```text
 //! python3 src/examples/tokweb/host_server.py
-//! bin/buck2 run //src/examples/tokweb:tokweb -- 192.168.1.10:8080
+//! bin/buck2 run //src/examples/tokweb:tokweb -- 192.0.2.10:8080
 //! ```
 
 #![no_main]
@@ -34,7 +34,7 @@ fn http_get(host: &str) -> std::io::Result<(String, usize)> {
 
 fn main_body() {
     let Some(host) = std::env::args().nth(1) else {
-        println!("tokweb: pass the web server address, such as 192.168.1.10:8080");
+        println!("tokweb: pass the web server address, such as 192.0.2.10:8080");
         return;
     };
 

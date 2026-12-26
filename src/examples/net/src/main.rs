@@ -91,11 +91,12 @@ pub extern "C" fn _start(_ctx: u32) -> u32 {
         loop {}
     }
 
-    // 192.168.1.74:9999 (host). Fields are network byte order = native on PPC.
+    // 192.0.2.10:9999, an example address: put in that of the host. Fields are
+    // network byte order = native on PPC.
     let destination = SockAddrIn {
         family: 2,
         port: 9999,
-        addr: 0xC0A8_014A,
+        addr: 0xC000_020A,
         zero: [0; 8],
     };
     let message = b"hello from rust homebrew on real xbox 360 over udp";

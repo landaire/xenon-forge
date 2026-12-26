@@ -6,15 +6,16 @@
 #
 # OUTDIR defaults to /tmp/sfmode. CONFIG-LINES are written to
 # DEVKIT:\sfmode\config.txt ('sf1=1' adds the SF=1 pass). Environment:
-# XEEDEE (client binary), XBOX (console address), TIMEOUT (seconds to wait
+# XBOX (console address, required), XEEDEE (client binary, default xeedee from
+# PATH), TIMEOUT (seconds to wait
 # for done.txt, default 120). The console session holds
 # /var/tmp/xbox360-console.lock (flock). The console is rebooted when the
 # title stops with an exception or does not finish.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-XB=${XEEDEE:-$HOME/dev/xeedee/target/debug/xeedee}
+XB=${XEEDEE:-xeedee}
 X="timeout 30 $XB"
-H=${XBOX:-192.168.1.27}
+H=${XBOX:?set XBOX to the address of the console}
 OUT=${1:-/tmp/sfmode}
 shift || true
 DIR='DEVKIT:\sfmode'

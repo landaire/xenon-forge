@@ -5,12 +5,12 @@
 # the host dynamic linker against host libraries, and provide a virtual display
 # via Xvfb (from nix) because the Linux app still initializes GTK.
 #
-# Usage: run-xenia.sh <path-to.xex> [extra xenia args...]
+# Usage: XENIA=<xenia binary> run-xenia.sh <path-to.xex> [extra xenia args...]
 set -u
 
 XEX="${1:?usage: run-xenia.sh <xex> [args...]}"
 shift || true
-XENIA="$HOME/src/xenia/build/bin/Linux/Release/xenia"
+XENIA="${XENIA:?set XENIA to the Xenia binary}"
 HOSTLD=/lib64/ld-linux-x86-64.so.2
 DISPLAY_NUM=:99
 TIMEOUT="${XENIA_TIMEOUT:-45}"

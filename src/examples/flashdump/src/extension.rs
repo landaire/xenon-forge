@@ -1,5 +1,5 @@
-//! Geometry fields of `SFCX_DEVICE_EXTENSION` (openxbox
-//! kernel/src/sfcx/sfcxp.h:552-615), read from kernel memory to cross-check
+//! Geometry fields of `SFCX_DEVICE_EXTENSION` (xenonite
+//! xbox/kernel/src/sfcx/sfcxp.h), read from kernel memory to cross-check
 //! the geometry request and to find the physical block count, which no
 //! request returns.
 

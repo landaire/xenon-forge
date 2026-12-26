@@ -87,6 +87,6 @@ wanted, the lowest-friction option is a standalone tool built on the
 `llvm/Object` readers (as llvm-objcopy is a thin tool over the ObjCopy library),
 which is a packaging choice, not elimination of the step.
 
-Investigated against `~/src/llvm-project`. The claim that Microsoft's internal
+Investigated against a checkout of `llvm-project`. The claim that Microsoft's internal
 Xbox 360 LLVM support was never upstreamed is context, not verifiable from the
 tree; the tree today contains no remnant of it.

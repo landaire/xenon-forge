@@ -1,11 +1,13 @@
 This project is for building an llvm-based Xbox 360 toolchain. The idea is basically to replace Microsoft's proprietary toolchain. Our end-goal is to compile stdlib Rust code for Xbox 360.
 
-Xenia: ~/src/xenia
-llvm: ~/src/llvm-project
-Rust: ~/src/rust
-Acceleration: ~/dev/acceleration
-binja-xex2: ~/dev/binja-xex2
-xeedee: ~/dev/xeedee
+Related projects:
+
+- Xenia: https://github.com/xenia-project/xenia
+- LLVM: https://github.com/landaire-contrib/llvm-project
+- Rust: https://github.com/rust-lang/rust
+- Acceleration: https://github.com/landaire/acceleration
+- binja-xex2: https://github.com/landaire/binja-xex2
+- xeedee: https://github.com/landaire/openxbdm
 
 Guidelines:
 
@@ -20,6 +22,6 @@ The Xbox 360 runs XEX files, not EXE files. I am unsure if it makes sense to hav
 
 Acceleration has a lot of Xbox 360-related code we can use for building XEX files. Bring it in-tree if needed, but do not commit any potentially copyrighted bits (encryption keys)
 
-xeedee can be used to communicate with the devkit on my network, deanxbox
+xeedee can be used to communicate with a devkit on the network. `[xbox360] console_xbdm` in .buckconfig.local names it.
 
 Do not use resources outside of this list.

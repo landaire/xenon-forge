@@ -5,12 +5,13 @@
 #   src/examples/stdcheck/run.sh [OUTDIR]
 #
 # OUTDIR defaults to /tmp/stdcheck and receives debug.log. Environment:
-# XEEDEE (client binary), XBOX (console address), PORT (peer port, default
-# 47360), TIMEOUT (seconds, default 180), JOBS (Buck jobs, default 8).
+# XBOX (console address, required), XEEDEE (client binary, default xeedee from
+# PATH), PORT (peer port, default 47360), TIMEOUT (seconds, default 180), JOBS
+# (Buck jobs, default 8).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-X=${XEEDEE:-$HOME/dev/xeedee/target/debug/xeedee}
-H=${XBOX:-192.168.1.27}
+X=${XEEDEE:-xeedee}
+H=${XBOX:?set XBOX to the address of the console}
 PORT=${PORT:-47360}
 OUT=${1:-/tmp/stdcheck}
 DIR='DEVKIT:\stdcheck'

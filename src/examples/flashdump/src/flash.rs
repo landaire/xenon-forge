@@ -1,5 +1,5 @@
-//! Read requests to `\Device\Flash` (openxbox kernel/src/sfcx/sfcxp.h:140-200,
-//! sfcx.c:538-561 and 4600-4790).
+//! Read requests to `\Device\Flash` (xenonite xbox/kernel/src/sfcx/sfcxp.h and
+//! sfcx.c).
 
 use std::fmt;
 use std::ptr;

@@ -6,16 +6,17 @@
 #
 # OUTDIR defaults to /tmp/vmx128bench. CONFIG-LINES are written to
 # DEVKIT:\vmx128bench\config.txt, for example 'sections=reg,mem' 'hw=4'
-# 'only=vaddfp|m_rd_'. Environment: XEEDEE (client binary), XBOX (console
-# address), TIMEOUT (seconds to wait for done.txt, default 900), JOBS (Buck
-# jobs, default 8). The console session holds /var/tmp/xbox360-console.lock
-# (flock), which other users of the devkit share.
+# 'only=vaddfp|m_rd_'. Environment: XBOX (console address, required), XEEDEE
+# (client binary, default xeedee from PATH), TIMEOUT (seconds to wait for
+# done.txt, default 900), JOBS (Buck jobs, default 8). The console session
+# holds /var/tmp/xbox360-console.lock (flock), which other users of the devkit
+# share.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-XB=${XEEDEE:-$HOME/dev/xeedee/target/debug/xeedee}
+XB=${XEEDEE:-xeedee}
 # every console command has a deadline, so a hung console cannot hold the lock
 X="timeout 30 $XB"
-H=${XBOX:-192.168.1.27}
+H=${XBOX:?set XBOX to the address of the console}
 OUT=${1:-/tmp/vmx128bench}
 shift || true
 DIR='DEVKIT:\vmx128bench'

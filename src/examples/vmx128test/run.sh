@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Build and run the PPC64 SIMD and vector ABI tests on a development kit.
+# Environment: XBOX (console address, required), XEEDEE (client binary, default
+# xeedee from PATH).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-X=${XEEDEE:-$ROOT/../xeedee/target/debug/xeedee}
-H=${XBOX:-192.168.1.27}
+X=${XEEDEE:-xeedee}
+H=${XBOX:?set XBOX to the address of the console}
 OUT=${1:-/tmp/vmx128test-run}
 DIR='DEVKIT:\vmx128test'
 mkdir -p "$OUT"

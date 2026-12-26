@@ -47,7 +47,7 @@ and Xenia's XSocket::SendTo network byte order (committed in the xenia checkout)
 
 ## M3: std port (end goal)
 
-- [ ] Add the target to `~/src/rust` and implement the std sys layer
+- [ ] Add the target to the Rust compiler and implement the std sys layer
       (thread, mutex/condvar, net, time, stdout via DbgPrint, alloc).
 - [ ] Build std for the target.
 - [ ] A plain stdlib program using std::thread and std::net runs in Xenia.

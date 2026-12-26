@@ -169,7 +169,7 @@ Raw UDP/TCP works; XNet identity, QoS, DNS, and secure association do not.
 ## Rust build
 
 Custom target JSON consumed by stable rustc via `RUSTC_BOOTSTRAP=1` plus
-`-Z build-std`. `~/src/rust` (a 1.100 dev tree) is reserved for the endgame:
+`-Z build-std`. A checkout of the Rust compiler is reserved for the endgame:
 building a compiler with a real std port (thread/net/sys) for this target so
 that plain stdlib Rust compiles. Early milestones are `#![no_std]` and bind the
 imports directly.
