@@ -178,7 +178,7 @@ fn lay_out_headers(xex: &[u8], Headers { xex: parsed, end }: &Headers, added: Op
     // Bytes that no part declares stay too.
     let end = headers.iter().rposition(|byte| *byte != 0).map_or(*end, |last| (last + 1).max(*end));
     let data_offset = end.next_multiple_of(4) + shift;
-    let len = (data_offset + data.len()).next_multiple_of(HEADER_ALIGNMENT).max(headers.len());
+    let len = (data_offset + data.len()).next_multiple_of(HEADER_ALIGNMENT);
     if len > MAX_HEADER_LEN {
         return Err(RelocationError::HeadersTooLarge { len });
     }
@@ -584,6 +584,17 @@ mod tests {
         assert_eq!(read_word(&moved_image[0x1_0000..]), TO + 0x1_0000);
         assert_eq!(image_base_offset(&moved_image).map(|at| moved_image[at as usize + 3]), Some(0x89));
         assert_eq!(rebase(&moved, BASE).unwrap(), xex);
+    }
+
+    #[test]
+    fn the_headers_take_no_more_units_than_they_fill() {
+        let xex = builder().build().unwrap();
+        assert_eq!(read_word(&xex[DATA_OFFSET..]), 0x1000);
+
+        let relocatable = relocatable();
+
+        assert_eq!(read_word(&relocatable[DATA_OFFSET..]), 0x800);
+        assert_eq!(relocatable[0x800..], xex[0x1000..]);
     }
 
     #[test]
