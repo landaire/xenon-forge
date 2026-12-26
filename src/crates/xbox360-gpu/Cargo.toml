@@ -2,7 +2,7 @@
 name = "xbox360-gpu"
 version = "0.3.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.100"
 description = "Xenos GPU renderer of draw lists for the Xbox 360"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/landaire/xenon-forge"
