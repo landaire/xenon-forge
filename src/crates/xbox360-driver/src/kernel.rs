@@ -1,0 +1,79 @@
+//! The kernel functions that drivers use. On the console they are the
+//! imports, checked against their C declarations. Elsewhere the program that
+//! uses this crate defines them, as `tests/simulation` does.
+
+#![allow(non_snake_case)]
+
+use core::ptr::NonNull;
+
+use xbox360_sys::status::NtStatus;
+use xbox360_sys::xboxkrnl::PageProtection;
+
+use crate::usb::descriptor::DeviceDescriptor;
+use crate::usb::raw::AsyncRequest;
+use crate::usb::raw::AsyncTransfer;
+use crate::usb::raw::DeviceNode;
+use crate::usb::raw::DriverObject;
+use crate::usb::raw::EndpointHandle;
+use crate::usb::raw::RawEndpointDescriptor;
+
+macro_rules! functions {
+    ($(fn $name:ident($($argument:ident: $type:ty),* $(,)?) -> $result:ty;)*) => {
+        $(
+            xbox360_sys::declare_import!(
+                ffi = ::xbox360_sys::ffi,
+                pub(crate) $name($($argument: $type),*) -> $result
+            );
+        )*
+
+        #[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
+        unsafe extern "C" {
+            $(pub(crate) fn $name($($argument: $type),*) -> $result;)*
+        }
+    };
+}
+
+functions! {
+    fn MmAllocatePhysicalMemory(region: u32, length: usize, protect: PageProtection) -> *mut u8;
+    fn MmFreePhysicalMemory(region: u32, base: *mut u8) -> ();
+
+    fn UsbdRegisterDriverObject(driver: NonNull<DriverObject>) -> ();
+    fn UsbdAddDeviceComplete(device: NonNull<DeviceNode>, status: NtStatus) -> ();
+    fn UsbdRemoveDeviceComplete(device: NonNull<DeviceNode>) -> ();
+
+    fn UsbdGetDeviceDescriptor(device: NonNull<DeviceNode>) -> NonNull<DeviceDescriptor>;
+    fn UsbdGetEndpointDescriptor(
+        device: NonNull<DeviceNode>,
+        index: u32,
+        transfer_type: u32,
+        direction: u32,
+    ) -> Option<NonNull<RawEndpointDescriptor>>;
+
+    fn UsbdOpenDefaultEndpoint(
+        device: NonNull<DeviceNode>,
+        endpoint: *mut Option<EndpointHandle>,
+    ) -> NtStatus;
+    fn UsbdOpenEndpoint(
+        device: NonNull<DeviceNode>,
+        transfer_type: u32,
+        address: u32,
+        packet_size: u32,
+        interval: u32,
+        endpoint: *mut Option<EndpointHandle>,
+    ) -> NtStatus;
+    fn UsbdResetEndpoint(device: NonNull<DeviceNode>, endpoint: EndpointHandle) -> ();
+    fn UsbdQueueCloseDefaultEndpoint(
+        device: NonNull<DeviceNode>,
+        request: NonNull<AsyncRequest>,
+    ) -> ();
+    fn UsbdQueueCloseEndpoint(device: NonNull<DeviceNode>, request: NonNull<AsyncRequest>) -> ();
+
+    fn UsbdQueueAsyncTransfer(device: NonNull<DeviceNode>, transfer: NonNull<AsyncTransfer>) -> ();
+}
+
+#[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
+unsafe extern "C" {
+    /// `DbgPrint` with its arguments in an array: Rust programs cannot define
+    /// a function with a variable number of them.
+    pub(crate) fn SimulationPrint(format: *const u8, arguments: *const u32, count: usize);
+}

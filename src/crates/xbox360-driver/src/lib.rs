@@ -1,0 +1,40 @@
+//! Drivers for the Xbox 360 kernel, in modules that a xenonite kernel loads
+//! when it starts.
+//!
+//! [`usb`] is for the drivers of USB devices. What every kind of driver needs
+//! is beside it: [`module!`] defines the entry point of the module and
+//! registers its drivers, [`PhysicalMemory`] is memory that a device can
+//! reach, [`Failure`] is a status of the kernel, [`debug_print!`] prints, and
+//! `panic` stops as a driver has to.
+//!
+//! The crate needs neither the standard library nor an allocator. On other
+//! systems than the console it compiles for tests, which define the
+//! functions of the kernel.
+
+// Buck2 links doctests with a static library of the crate, which needs the
+// panic handler of the standard library.
+#![cfg_attr(any(target_os = "xbox360", xbox360_docs), no_std)]
+// The crate documentation links console-only items, which other targets
+// lack unless built with `--cfg xbox360_docs`.
+#![cfg_attr(
+    not(any(target_os = "xbox360", xbox360_docs)),
+    allow(rustdoc::broken_intra_doc_links)
+)]
+
+mod entry;
+mod failure;
+mod kernel;
+mod memory;
+pub mod module;
+#[cfg(any(target_os = "xbox360", xbox360_docs))]
+mod panic;
+pub mod print;
+pub mod usb;
+
+pub use crate::failure::Failure;
+pub use crate::memory::PhysicalMemory;
+#[cfg(any(target_os = "xbox360", xbox360_docs))]
+pub use crate::panic::panic;
+
+/// The raw bindings this crate is built on.
+pub use xbox360_sys as sys;

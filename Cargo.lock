@@ -1461,6 +1461,13 @@ name = "xbox360-draw"
 version = "0.3.0"
 
 [[package]]
+name = "xbox360-driver"
+version = "0.3.0"
+dependencies = [
+ "xbox360-sys",
+]
+
+[[package]]
 name = "xbox360-egui"
 version = "0.3.0"
 dependencies = [

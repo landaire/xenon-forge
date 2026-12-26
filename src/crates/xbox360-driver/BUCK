@@ -1,0 +1,45 @@
+rust_library(
+    name = "xbox360-driver",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_driver",
+    crate_root = "src/lib.rs",
+    # The misuse that the types forbid does not compile. On the console the
+    # crate has no program to link the doctests with.
+    doctests = select({
+        "//platforms:target[xbox]": False,
+        "DEFAULT": True,
+    }),
+    edition = "2024",
+    visibility = ["PUBLIC"],
+    deps = ["//src/crates/xbox360-sys:xbox360-sys"],
+)
+
+rust_test(
+    name = "xbox360-driver-test",
+    srcs = glob(["src/**/*.rs"]),
+    crate = "xbox360_driver",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = ["//src/crates/xbox360-sys:xbox360-sys"],
+)
+
+# Drivers on a simulated kernel, which makes its calls in every order.
+[
+    rust_test(
+        name = name + "-test",
+        srcs = [
+            "tests/simulation/mod.rs",
+            "tests/{}.rs".format(name),
+        ],
+        crate = name,
+        crate_root = "tests/{}.rs".format(name),
+        edition = "2024",
+        deps = [":xbox360-driver"],
+    )
+    for name in [
+        "handles",
+        "limits",
+        "reports",
+        "two_drivers",
+    ]
+]
