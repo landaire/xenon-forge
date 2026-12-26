@@ -306,7 +306,7 @@ def _debugger_files(
         "--listen",
         ctx.attrs._gdb_listen,
         "--architecture",
-        "powerpc:common64" if ctx.attrs._debug_registers == "64" else "powerpc:common",
+        "powerpc:common",
     )
     if rust_project:
         workspace_command.add("--rust-project", rust_project)
