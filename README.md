@@ -266,6 +266,27 @@ C titles of the ILP32 code generation (`?ppc64-ilp32`) can use `__try` and `__ex
 
 A module exports a function by ordinal with `XBOX360_EXPORT(ordinal, function)` at file scope and an `[exports]` table in its `xex.toml`. The export saves r14-r31 in full 64 bits, as console callers expect, and calls `function`, which takes at most eight 32-bit integer or pointer arguments. See [`src/examples/cdll`](/src/examples/cdll), a DLL whose exports another module finds with `XexGetProcedureAddress`.
 
+### USB drivers
+
+A USB driver is a system module that registers with the kernel. There are types that hold what the kernel and the USB controller use, and give it back at the right time:
+
+- For C++, [`<xbox360/driver/usb.hpp>`](/src/sdk/include/xbox360/driver/usb.hpp).
+- For Rust, the crate [`xbox360-driver`](/src/crates/xbox360-driver).
+
+In C, call the kernel's functions in `<xbox360/xboxkrnl/usbd.h>`.
+
+`xbox360_usb_driver_test` runs a driver in C or C++ on your computer. A simulated kernel plugs devices in, pulls them out and ends transfers, in every order. The test fails when the driver breaks a rule of the kernel:
+
+```starlark
+load("@xbox360//buck:usb_driver_test.bzl", "xbox360_usb_driver_test")
+
+xbox360_usb_driver_test(
+    name = "driver-test",
+    srcs = ["driver.cpp"],
+    devices = 4,
+)
+```
+
 ### Advanced Usage
 
 You can set some settings in your `.buckconfig.local` file (create it if it doesn't exist) that allow for advanced build steps:

@@ -58,7 +58,7 @@ def _xbox360_c_host_test_impl(ctx: AnalysisContext) -> list[Provider]:
 xbox360_c_host_test = rule(
     impl = _xbox360_c_host_test_impl,
     attrs = {
-        "compiler_flags": attrs.list(attrs.string(), default = []),
+        "compiler_flags": attrs.list(attrs.arg(), default = []),
         "headers": attrs.list(attrs.source(), default = []),
         "include_directories": attrs.list(attrs.string(), default = []),
         "srcs": attrs.list(attrs.source()),

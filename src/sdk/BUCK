@@ -7,7 +7,7 @@ load("//buck:xex.bzl", "xbox360_c_library")
 xbox360_c_library(
     name = "xbox360",
     header_root = "include",
-    headers = glob(["include/**/*.h"]),
+    headers = glob(["include/**/*.h", "include/**/*.hpp"]),
     # The thunks include it with the C preprocessor.
     private_headers = ["//src/crates/xbox360-sys:macros.inc"],
     srcs = select({
@@ -16,6 +16,13 @@ xbox360_c_library(
     }),
     # The C library depends on the thunks.
     libc = [],
+    visibility = ["PUBLIC"],
+)
+
+# For drivers that run on the host (//buck:usb_driver_test.bzl).
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**/*.h", "include/**/*.hpp"]),
     visibility = ["PUBLIC"],
 )
 

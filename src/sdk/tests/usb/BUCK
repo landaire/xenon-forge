@@ -1,0 +1,35 @@
+load("//buck:usb_driver_test.bzl", "xbox360_usb_driver_test", "xbox360_usb_misuse_test")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["PUBLIC"],
+)
+
+export_file(
+    name = "simulation.c",
+    visibility = ["PUBLIC"],
+)
+
+# The types of <xbox360/driver/usb.hpp>, used in every way that compiles.
+xbox360_usb_driver_test(
+    name = "handles-test",
+    srcs = ["handles.cpp"],
+    compiler_flags = ["-DODD_KERNEL"],
+    devices = 3,
+    steps = 3,
+)
+
+xbox360_usb_driver_test(
+    name = "two-drivers-test",
+    srcs = ["two_drivers.cpp"],
+    compiler_flags = ["-DODD_KERNEL"],
+    devices = 2,
+    steps = 4,
+)
+
+# What the types forbid does not compile.
+xbox360_usb_misuse_test(
+    name = "misuse-test",
+    src = "misuse.cpp",
+)
