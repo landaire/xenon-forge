@@ -5,9 +5,6 @@
 //! word is 0 carry the extended block 0x80002, 0 when they go through
 //! `XMsgStartIORequestEx`.
 
-use core::borrow::Borrow;
-use core::borrow::BorrowMut;
-use core::marker::PhantomData;
 use core::mem::ManuallyDrop;
 use core::ptr;
 
@@ -99,13 +96,15 @@ impl From<Hresult> for MusicError {
 }
 
 /// Memory handed to XAM: an owned buffer whose bytes stay at one address
-/// while the value lives, also when it moves.
+/// while the value lives, also when it moves. It borrows nothing, so the
+/// bytes of a value that is never dropped stay allocated for good.
 ///
 /// # Safety
 ///
 /// `bytes_mut` returns the same address and length on every call for the
-/// life of the value, and nothing else accesses the bytes.
-pub unsafe trait StableBuffer {
+/// life of the value, and nothing else accesses the bytes. They stay
+/// allocated until the value is dropped.
+pub unsafe trait StableBuffer: 'static {
     fn bytes_mut(&mut self) -> &mut [u8];
 }
 
@@ -136,9 +135,9 @@ where
     /// keeps the queued songs.
     memory_range: core::ops::Range<u32>,
     records_range: core::ops::Range<u32>,
-    /// Kept until the handle is closed; dropped after [`Drop::drop`].
-    _memory: M,
-    _records: M,
+    /// Released once the handle is closed.
+    memory: ManuallyDrop<M>,
+    records: ManuallyDrop<M>,
 }
 
 impl<M> Player<M>
@@ -171,8 +170,8 @@ where
             handle,
             memory_range: memory_start..memory_start + memory_size,
             records_range: records_start..records_start + records_size,
-            _memory: memory,
-            _records: records,
+            memory: ManuallyDrop::new(memory),
+            records: ManuallyDrop::new(records),
         };
 
         let mut words = [CLIENT, records_start, records_size, 0, 0, handle];
@@ -222,18 +221,23 @@ where
     }
 
     /// 0x70013 (0x9219F230): closes the handle. The memory is released
-    /// afterwards.
+    /// afterwards, or kept for good when XAM did not close the handle.
     pub fn close(self) -> Result<(), MusicError> {
-        let this = core::mem::ManuallyDrop::new(self);
-        let result = close_handle(this.handle);
+        ManuallyDrop::new(self).close_and_release()
+    }
 
-        // SAFETY: `this` is not used again and its drop does not run, so
-        // the buffers are read out once and dropped here.
-        drop(unsafe { ptr::read(&this._memory) });
-        // SAFETY: as above.
-        drop(unsafe { ptr::read(&this._records) });
+    /// Called once, when nothing uses the player afterwards.
+    fn close_and_release(&mut self) -> Result<(), MusicError> {
+        close_handle(self.handle)?;
 
-        result
+        // SAFETY: XAM closed the handle and no longer uses the buffers, and
+        // this runs once, at the end of the player's life.
+        unsafe {
+            ManuallyDrop::drop(&mut self.memory);
+            ManuallyDrop::drop(&mut self.records);
+        }
+
+        Ok(())
     }
 
     /// 0x70031 (0x921A0740): nonzero while the player has media loaded.
@@ -383,21 +387,24 @@ pub enum ListingState {
 
 /// Why [`RecordListing::start`] did not start; the player and the scratch
 /// memory come back.
-pub struct ListingStartError<P, S> {
-    pub player: P,
+pub struct ListingStartError<M, S>
+where
+    M: StableBuffer,
+{
+    pub player: Player<M>,
     pub scratch: S,
     pub error: MusicError,
 }
 
 /// 0x921DB1D8: one asynchronous `XamEnumerate` of songs into the record
-/// buffer of the player. The listing holds the player exclusively (`P` is
-/// the player or a `&mut` of it) until [`RecordListing::finish`] or drop,
-/// which cancel a pending call and wait for it, so nothing else reads or
-/// writes the record buffer meanwhile. Requests that do not touch the
-/// record buffer go through [`RecordListing::player`].
-pub struct RecordListing<P, M, S>
+/// buffer of the player. The listing owns the player until
+/// [`RecordListing::finish`] or drop, which cancel a pending call and wait
+/// for it, so nothing else reads or writes the record buffer meanwhile. A
+/// listing that is never dropped keeps the memory of the call for good.
+/// Requests that do not touch the record buffer go through
+/// [`RecordListing::player`].
+pub struct RecordListing<M, S>
 where
-    P: BorrowMut<Player<M>>,
     M: StableBuffer,
     S: StableBuffer,
 {
@@ -406,13 +413,11 @@ where
     overlapped: *mut xam::Overlapped,
     /// Holds the overlapped block and the request copy.
     scratch: ManuallyDrop<S>,
-    player: ManuallyDrop<P>,
-    _buffer: PhantomData<M>,
+    player: ManuallyDrop<Player<M>>,
 }
 
-impl<P, M, S> RecordListing<P, M, S>
+impl<M, S> RecordListing<M, S>
 where
-    P: BorrowMut<Player<M>>,
     M: StableBuffer,
     S: StableBuffer,
 {
@@ -421,16 +426,16 @@ where
     /// pend is a failure, as in 0x921DB1D8. `scratch` holds at least
     /// [`LISTING_SCRATCH_SIZE`] bytes, 4-byte aligned.
     pub fn start(
-        player: P,
+        player: Player<M>,
         mut scratch: S,
         request: SongListing<'_>,
         count: u32,
-    ) -> Result<Self, ListingStartError<P, S>> {
+    ) -> Result<Self, ListingStartError<M, S>> {
         const NO_FLAGS: u32 = 0;
         const REQUEST_OFFSET: usize = 0x20;
 
         let result = (|| {
-            let records_range = Borrow::<Player<M>>::borrow(&player).records_range.clone();
+            let records_range = player.records_range.clone();
             let records = records_range.end - records_range.start;
             if u64::from(count) * SONG_RECORD_SIZE as u64 > u64::from(records) {
                 return Err(MusicError::from(Hresult::INVALID_ARGUMENT));
@@ -481,7 +486,6 @@ where
                 overlapped,
                 scratch: ManuallyDrop::new(scratch),
                 player: ManuallyDrop::new(player),
-                _buffer: PhantomData,
             }),
             Err(error) => Err(ListingStartError { player, scratch, error }),
         }
@@ -489,7 +493,7 @@ where
 
     /// The player for requests that do not touch the record buffer.
     pub fn player(&self) -> &Player<M> {
-        Borrow::<Player<M>>::borrow(&*self.player)
+        &self.player
     }
 
     /// The state of the call; once it is over the enumeration closes, as
@@ -515,7 +519,7 @@ where
     pub fn enqueue(&mut self, count: u32) -> Result<(), MusicError> {
         match self.state() {
             ListingState::Complete { records: Some(records) } if count <= records => {
-                BorrowMut::<Player<M>>::borrow_mut(&mut *self.player).enqueue_listed(count)
+                self.player.enqueue_listed(count)
             }
             _ => Err(Hresult::INVALID_ARGUMENT.into()),
         }
@@ -523,7 +527,7 @@ where
 
     /// Cancels a pending call, waiting for it (0x921DA1C8), and gives the
     /// player and the scratch memory back.
-    pub fn finish(self) -> (P, S) {
+    pub fn finish(self) -> (Player<M>, S) {
         let mut this = ManuallyDrop::new(self);
         this.cancel();
         this.enumerator = None;
@@ -551,9 +555,8 @@ where
     }
 }
 
-impl<P, M, S> Drop for RecordListing<P, M, S>
+impl<M, S> Drop for RecordListing<M, S>
 where
-    P: BorrowMut<Player<M>>,
     M: StableBuffer,
     S: StableBuffer,
 {
@@ -575,7 +578,7 @@ where
     M: StableBuffer,
 {
     fn drop(&mut self) {
-        let _ = close_handle(self.handle);
+        let _ = self.close_and_release();
     }
 }
 
@@ -585,8 +588,8 @@ pub struct ServiceMemory<M>
 where
     M: StableBuffer,
 {
-    /// Kept until XAM gives it back; dropped after [`Drop::drop`].
-    _memory: M,
+    /// Released once XAM gives it back.
+    memory: ManuallyDrop<M>,
 }
 
 impl<M> ServiceMemory<M>
@@ -601,7 +604,7 @@ where
         // SAFETY: the value owns `memory` until drop takes it back.
         unsafe { service_memory(GIVE, bytes.as_mut_ptr() as u32, size) }?;
 
-        Ok(Self { _memory: memory })
+        Ok(Self { memory: ManuallyDrop::new(memory) })
     }
 }
 
@@ -613,7 +616,11 @@ where
         const RECLAIM: u32 = 2;
 
         // SAFETY: the request names no memory.
-        let _ = unsafe { service_memory(RECLAIM, 0, 0) };
+        if unsafe { service_memory(RECLAIM, 0, 0) }.is_ok() {
+            // SAFETY: XAM gave the memory back, and drop runs once. After a
+            // failure the memory stays allocated.
+            unsafe { ManuallyDrop::drop(&mut self.memory) };
+        }
     }
 }
 

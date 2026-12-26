@@ -179,8 +179,13 @@ pub fn load_config_params(params: &mut [u8; CONFIG_PARAMS_BYTES]) {
 
 /// `NetDll_XnpSaveConfigParams`: `E_PENDING` while the save runs; call it
 /// again with the same record until it reports another result.
-pub fn save_config_params(params: &[u8; CONFIG_PARAMS_BYTES]) -> Hresult {
-    // SAFETY: XAM reads one record from `params`.
+///
+/// # Safety
+///
+/// `params` stays valid and unchanged until a call reports a result other
+/// than `E_PENDING`: whether XNet copies it on the first call is not known.
+pub unsafe fn save_config_params(params: &[u8; CONFIG_PARAMS_BYTES]) -> Hresult {
+    // SAFETY: the caller keeps `params` valid while the save runs.
     unsafe { xam::NetDll_XnpSaveConfigParams(XnCaller::Title, params.as_ptr()) }
 }
 

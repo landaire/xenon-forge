@@ -116,9 +116,10 @@ pub enum AsyncState {
 
 /// An `XOVERLAPPED` without an event, polled by its owner as the 2.0.6717
 /// dashboard polls its calls from timers. XAM writes the block until the
-/// call completes, so it is pinned. Dropping a pending operation cancels
-/// the call and waits for it, so buffers declared after it in a struct
-/// outlive the call.
+/// call completes, so it is pinned, and dropping a pending operation cancels
+/// the call and waits for it. The operation holds only this block: the
+/// functions that hand XAM a buffer of the caller as well are `unsafe`, and
+/// their caller keeps the buffer until the call is over.
 pub struct AsyncOperation {
     block: UnsafeCell<xam::Overlapped>,
     _pinned: PhantomPinned,
