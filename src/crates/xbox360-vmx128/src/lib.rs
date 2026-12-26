@@ -21,7 +21,7 @@
 
 #![no_std]
 #![cfg(target_feature = "vmx128")]
-#![feature(abi_unadjusted, link_llvm_intrinsics, portable_simd, simd_ffi)]
+#![feature(link_llvm_intrinsics, portable_simd, simd_ffi)]
 #![allow(internal_features, improper_ctypes)]
 
 use core::mem::transmute;
@@ -73,7 +73,7 @@ pub fn cast<T: Vector, U: Vector>(value: T) -> U {
     U::from_words(value.to_words())
 }
 
-unsafe extern "unadjusted" {
+unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.ppc.vmx128.vmsum3fp"]
     fn vmsum3fp(a: f32x4, b: f32x4) -> f32x4;
     #[link_name = "llvm.ppc.vmx128.vmsum4fp"]
