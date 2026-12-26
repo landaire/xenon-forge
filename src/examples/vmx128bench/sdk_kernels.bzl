@@ -39,4 +39,8 @@ sdk_kernels = rule(
     },
 )
 
-HAS_SDK = not XDK_COMPATIBLE_WITH
+# Only on the execution platforms without a shared cache. The linked title has
+# output of the SDK compiler in it, and the prelude cannot keep one
+# `rust_binary` out of the cache: it treats `allow_cache_upload = False` as no
+# preference, which `[buck2] default_allow_cache_upload` then decides.
+HAS_SDK = not XDK_COMPATIBLE_WITH and read_root_config("build", "execution_platforms") == "xbox360//platforms:execution"

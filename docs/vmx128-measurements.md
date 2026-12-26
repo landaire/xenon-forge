@@ -291,7 +291,8 @@ CLANG=/path/to/clang src/examples/vmx128bench/cmp/make.sh
 Compiler flags and versions are recorded in the generated assembly headers.
 
 The kernels of the SDK compiler are not in the repository. The build makes them
-when `[xbox360] xdk_root` is set (`buck/xdk.bzl`): it compiles `cmp/kernels.c`
+when `[xbox360] xdk_root` is set (`buck/xdk.bzl`) and the execution platforms
+are the default ones, which share no cache: it compiles `cmp/kernels.c`
 with cl.exe and converts the COFF object, with ABI and runtime helpers written
 for this project; it does not copy an SDK library. The converter refuses
 unverified relocation addends rather than inferring their meaning. Without the
