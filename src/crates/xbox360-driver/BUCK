@@ -39,6 +39,7 @@ rust_test(
     for name in [
         "handles",
         "limits",
+        "memory",
         "reports",
         "two_drivers",
     ]

@@ -31,13 +31,18 @@ pub(crate) fn set_loading(loading: bool) {
 /// }
 /// ```
 ///
-/// It prints the place and the message, if that is a constant. A routine that
-/// the kernel called at `DISPATCH_LEVEL` cannot go on, and nothing else would
-/// run on its hardware thread while it stands still, so the console stops
-/// with a bug check and restarts. The same goes for the thread that loads the
-/// module, which has the loader's lock. The module host then knows which
-/// module stopped. In any other thread only that thread stops, with the locks
-/// that it has.
+/// It prints the place and the message, if that is a constant. Where the
+/// kernel has called the module, or the thread has a [`Lock`](crate::Lock),
+/// somebody waits for what cannot come any more, such as a title for its read.
+/// So the console stops with a bug check and restarts, and the module host
+/// knows which module stopped. That is so
+///
+/// - at `DISPATCH_LEVEL`, where the routines of a USB driver run;
+/// - in a critical region, in which the kernel sends requests to a file
+///   system, and in which a lock is held;
+/// - in the thread that loads the module, which has the loader's lock.
+///
+/// Any other thread is one of the module. Only that thread stops.
 pub fn panic(info: &PanicInfo<'_>) -> ! {
     const STATUS_ASSERTION_FAILURE: u32 = 0xc000_0420;
     const HOUR: i64 = -10_000_000 * 3600;
@@ -61,7 +66,7 @@ pub fn panic(info: &PanicInfo<'_>) -> ! {
     }
 
     let loads = LOADER.load(Ordering::Relaxed) == processor::current_thread();
-    if loads || processor::current_irql() >= Irql::DISPATCH {
+    if loads || processor::current_irql() >= Irql::DISPATCH || is_in_critical_region() {
         // The form of an exception that nobody handled, with an address in
         // this module as its place.
         KeBugCheckEx(
@@ -77,4 +82,15 @@ pub fn panic(info: &PanicInfo<'_>) -> ! {
         // SAFETY: the interval is a live constant, and the thread may wait.
         unsafe { KeDelayExecutionThread(ProcessorMode::Kernel, false, &HOUR) };
     }
+}
+
+fn is_in_critical_region() -> bool {
+    /// `KernelApcDisable` of the kernel's `KTHREAD`, which is 0 outside.
+    const KERNEL_APC_DISABLE: usize = 0xb0;
+
+    let count = processor::current_thread() as usize + KERNEL_APC_DISABLE;
+
+    // SAFETY: the object of the thread that runs is valid, and only that
+    // thread writes the field.
+    unsafe { (count as *const u32).read() != 0 }
 }

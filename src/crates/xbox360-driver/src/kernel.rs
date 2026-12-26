@@ -8,6 +8,9 @@ use core::ptr::NonNull;
 
 use xbox360_sys::status::NtStatus;
 use xbox360_sys::xboxkrnl::PageProtection;
+use xbox360_sys::xboxkrnl::PoolTag;
+use xbox360_sys::xboxkrnl::PoolType;
+use xbox360_sys::xboxkrnl::RtlCriticalSection;
 
 use crate::usb::descriptor::DeviceDescriptor;
 use crate::usb::raw::AsyncRequest;
@@ -36,6 +39,22 @@ macro_rules! functions {
 functions! {
     fn MmAllocatePhysicalMemory(region: u32, length: usize, protect: PageProtection) -> *mut u8;
     fn MmFreePhysicalMemory(region: u32, base: *mut u8) -> ();
+
+    fn ExAllocatePoolTypeWithTag(length: usize, tag: PoolTag, pool: PoolType) -> *mut u8;
+    fn ExFreePool(memory: *mut u8) -> ();
+
+    fn KeEnterCriticalRegion() -> ();
+    fn KeLeaveCriticalRegion() -> ();
+    fn RtlInitializeCriticalSection(section: *mut RtlCriticalSection) -> ();
+    fn RtlEnterCriticalSection(section: *mut RtlCriticalSection) -> ();
+    fn RtlLeaveCriticalSection(section: *mut RtlCriticalSection) -> ();
+
+    fn XexGetModuleSection(
+        module: u32,
+        name: *const u8,
+        address: *mut *const u8,
+        length: *mut u32,
+    ) -> NtStatus;
 
     fn UsbdRegisterDriverObject(driver: NonNull<DriverObject>) -> ();
     fn UsbdAddDeviceComplete(device: NonNull<DeviceNode>, status: NtStatus) -> ();

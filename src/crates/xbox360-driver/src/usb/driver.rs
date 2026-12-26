@@ -570,7 +570,9 @@ macro_rules! usb_driver {
             unsafe impl $crate::module::Component for $driver {
                 type Prepared = $crate::usb::PreparedDriver<$driver>;
 
-                unsafe fn prepare() -> Result<Self::Prepared, $crate::Failure> {
+                unsafe fn prepare(
+                    _module: $crate::module::Module,
+                ) -> Result<Self::Prepared, $crate::Failure> {
                     let entries = $crate::usb::Entries {
                         supports: $crate::__entry!(raw::SupportsDevice, supports),
                         add: $crate::__entry!(raw::AddDevice, add),

@@ -3,9 +3,10 @@
 //!
 //! [`usb`] is for the drivers of USB devices. What every kind of driver needs
 //! is beside it: [`module!`] defines the entry point of the module and
-//! registers its drivers, [`PhysicalMemory`] is memory that a device can
-//! reach, [`Failure`] is a status of the kernel, [`debug_print!`] prints, and
-//! `panic` stops as a driver has to.
+//! registers its drivers, [`Lock`] is for what several threads change,
+//! [`PoolBox`] is a value in the kernel's pool, [`PhysicalMemory`] is memory
+//! that a device can reach, [`Failure`] is a status of the kernel,
+//! [`debug_print!`] prints, and `panic` stops as a driver has to.
 //!
 //! The crate needs neither the standard library nor an allocator. On other
 //! systems than the console it compiles for tests, which define the
@@ -24,17 +25,22 @@
 mod entry;
 mod failure;
 mod kernel;
+mod lock;
 mod memory;
 pub mod module;
 #[cfg(any(target_os = "xbox360", xbox360_docs))]
 mod panic;
+mod pool;
 pub mod print;
 pub mod usb;
 
 pub use crate::failure::Failure;
+pub use crate::lock::Lock;
+pub use crate::lock::Locked;
 pub use crate::memory::PhysicalMemory;
 #[cfg(any(target_os = "xbox360", xbox360_docs))]
 pub use crate::panic::panic;
+pub use crate::pool::PoolBox;
 
 /// The raw bindings this crate is built on.
 pub use xbox360_sys as sys;

@@ -18,11 +18,23 @@ pub struct PhysicalMemory {
     base: NonNull<u8>,
 }
 
+// SAFETY: the value is the only owner of the memory, which belongs to no
+// thread.
+unsafe impl Send for PhysicalMemory {}
+// SAFETY: a shared one gives only the address.
+unsafe impl Sync for PhysicalMemory {}
+
 impl PhysicalMemory {
     /// Whole pages of 4 KiB. `None` when there is no memory left.
     ///
     /// Call it below `DISPATCH_LEVEL`.
     pub fn allocate(length: NonZeroUsize) -> Option<Self> {
+        // The kernel rounds a length near `usize::MAX` up to 0 pages, and
+        // gives an address without memory.
+        if length.get() > isize::MAX as usize {
+            return None;
+        }
+
         // SAFETY: the call takes no address, and the region and the
         // protection are valid.
         let base = unsafe {
