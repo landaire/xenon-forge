@@ -185,6 +185,14 @@ impl AsyncOperation {
         unsafe { xam::XMsgCancelIORequest(self.as_ptr(), wait) };
     }
 
+    /// Clears the block after a call that failed to start. XAM can leave the
+    /// block pending then (`XamUserFlushLogonQueue` does when it cannot
+    /// schedule its task), and waiting for it would never end.
+    pub(crate) fn clear_failed_start(self: Pin<&Self>) {
+        // SAFETY: the call failed, so XAM does not use the block.
+        unsafe { *self.block.get() = idle_block() };
+    }
+
     /// Prepares the block for another call: cancels a pending one and
     /// clears the fields, as the dashboard zeroes its blocks before a call.
     pub fn reset(self: Pin<&Self>) {

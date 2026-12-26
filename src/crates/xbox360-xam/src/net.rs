@@ -238,7 +238,12 @@ pub fn logon_without_users(flags: LogonFlags, operation: Pin<&AsyncOperation>) -
 
     // SAFETY: XAM copies the XUIDs during the call, and the pinned block
     // outlives the call (`AsyncOperation` cancels and waits on drop).
-    unsafe { xam::XamUserLogon(xuids.as_ptr(), flags, operation.as_ptr()) }
+    let result = unsafe { xam::XamUserLogon(xuids.as_ptr(), flags, operation.as_ptr()) };
+    if result.is_failure() {
+        operation.clear_failed_start();
+    }
+
+    result
 }
 
 /// `XamUserFlushLogonQueue`. A call still pending on `operation` is
@@ -247,7 +252,12 @@ pub fn flush_logon_queue(operation: Pin<&AsyncOperation>) -> Hresult {
     operation.reset();
 
     // SAFETY: the pinned block outlives the call.
-    unsafe { xam::XamUserFlushLogonQueue(operation.as_ptr()) }
+    let result = unsafe { xam::XamUserFlushLogonQueue(operation.as_ptr()) };
+    if result.is_failure() {
+        operation.clear_failed_start();
+    }
+
+    result
 }
 
 pub fn logon_extended_status() -> ExtendedLogonStatus {

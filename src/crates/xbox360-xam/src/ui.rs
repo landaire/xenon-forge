@@ -164,7 +164,7 @@ pub unsafe fn start_message_box(
         )
     };
 
-    started(code)
+    started(operation, code)
 }
 
 /// Starts `XamShowKeyboardUI` on `operation`, which is reset first. The
@@ -203,7 +203,7 @@ pub unsafe fn start_keyboard(
         )
     };
 
-    started(code)
+    started(operation, code)
 }
 
 /// Starts `XamShowDeviceSelectorUI` on `operation`, which is reset first.
@@ -229,7 +229,7 @@ pub unsafe fn start_device_selector(
         xam::XamShowDeviceSelectorUI(user, content_type, flags, bytes_requested, device, operation.as_ptr())
     };
 
-    started(code)
+    started(operation, code)
 }
 
 /// `XamShowSigninUI`. The UI does not report when it closes.
@@ -319,9 +319,12 @@ pub fn show_marketplace(
 }
 
 /// A call shown (`ERROR_IO_PENDING`) or completed at once is started.
-fn started(code: Win32ErrorCode) -> Result<(), Win32Error> {
+fn started(operation: Pin<&AsyncOperation>, code: Win32ErrorCode) -> Result<(), Win32Error> {
     match code.result() {
         Err(Win32Error::IO_PENDING) | Ok(()) => Ok(()),
-        Err(error) => Err(error),
+        Err(error) => {
+            operation.clear_failed_start();
+            Err(error)
+        }
     }
 }

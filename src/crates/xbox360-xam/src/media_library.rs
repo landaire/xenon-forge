@@ -3,7 +3,6 @@
 //! started with `XMsgInProcessCall` (0x9219F9A8, 0x9219FC48, 0x9219FD98),
 //! and the content streams of media items (0x921A0F80, 0x9219F7C8).
 
-use core::marker::PhantomData;
 use core::ptr;
 use core::ptr::NonNull;
 
@@ -77,16 +76,9 @@ pub enum ListingScope<'a> {
     Record(&'a [u8; RECORD_HEADER_SIZE]),
 }
 
-impl ListingScope<'_> {
-    /// The descriptor and record words of a request.
-    fn words(self) -> [u32; 2] {
-        // Pointers are 32-bit on the console.
-        match self {
-            Self::Device(descriptor) => [descriptor.as_ptr() as u32, 0],
-            Self::Record(record) => [0, record.as_ptr() as u32],
-        }
-    }
-}
+/// The copy of a record that a start request names, aligned as XAM's records.
+#[repr(align(4))]
+struct RecordCopy([u8; RECORD_HEADER_SIZE]);
 
 /// A library enumeration request.
 #[derive(Clone, Copy, Debug)]
@@ -103,7 +95,16 @@ pub enum EnumerationRequest<'a> {
     Songs { scope: ListingScope<'a>, sort: u32, flags: u32 },
 }
 
-impl EnumerationRequest<'_> {
+impl<'a> EnumerationRequest<'a> {
+    const fn scope(self) -> ListingScope<'a> {
+        match self {
+            Self::Containers { scope, .. }
+            | Self::Items { scope, .. }
+            | Self::Listing { scope, .. }
+            | Self::Songs { scope, .. } => scope,
+        }
+    }
+
     pub const fn kind(self) -> EnumerationKind {
         match self {
             Self::Containers { .. } => EnumerationKind::CONTAINERS,
@@ -114,49 +115,54 @@ impl EnumerationRequest<'_> {
     }
 }
 
-/// An open library enumeration. XAM may keep the addresses of the request
-/// in the handle, so the enumeration borrows what the request named.
-pub struct MediaEnumeration<'a> {
+/// An open library enumeration. It borrows nothing of its request:
+/// [`start_enumeration`] says why.
+pub struct MediaEnumeration {
     enumerator: Enumerator,
-    borrowed: PhantomData<&'a ()>,
 }
 
-impl MediaEnumeration<'_> {
+impl MediaEnumeration {
     pub(crate) fn into_enumerator(self) -> Enumerator {
         self.enumerator
     }
 }
 
 /// Opens the enumeration of `request` for at most `count` records.
-pub fn start_enumeration<'a>(request: EnumerationRequest<'a>, count: u32) -> Result<MediaEnumeration<'a>, Hresult> {
+///
+/// XAM copies the descriptor (its first 0x28 bytes) or the record header into
+/// the private block of the handle during the call and keeps no address of
+/// them. Checked in the code of the four start messages of XAM 17489 (the
+/// copies are at 0x81A30A64, 0x81A3207C, 0x81A32B04 and 0x81A32F0C), and the
+/// same copies are in 17559.
+pub fn start_enumeration(request: EnumerationRequest<'_>, count: u32) -> Result<MediaEnumeration, Hresult> {
     const CLIENT: u32 = 0;
     const LEVEL: u32 = 1;
 
-    let kind = request.kind();
-    let (words, length) = match request {
-        EnumerationRequest::Containers { scope, flags, kind } => {
-            let [descriptor, record] = scope.words();
-            ([CLIENT, descriptor, record, 0, LEVEL, flags, kind], 7)
-        }
-        EnumerationRequest::Items { scope, flags } => {
-            let [descriptor, record] = scope.words();
-            ([CLIENT, descriptor, record, 0, LEVEL, flags, 0], 6)
-        }
-        EnumerationRequest::Listing { scope, flags, kind } => {
-            let [descriptor, record] = scope.words();
-            ([CLIENT, descriptor, record, 0, LEVEL, flags, kind], 7)
-        }
-        EnumerationRequest::Songs { scope, sort, flags } => {
-            let [descriptor, record] = scope.words();
-            ([CLIENT, descriptor, record, 0, sort, flags, 0], 6)
+    // XAM 17489 changes the type of a record (+0x28) when the listing kind has
+    // bit 0x40 (0x81A38EF8), so it gets a copy.
+    let mut copy = RecordCopy([0; RECORD_HEADER_SIZE]);
+    // Pointers are 32-bit on the console.
+    let (descriptor, record) = match request.scope() {
+        ListingScope::Device(descriptor) => (descriptor.as_ptr() as u32, 0),
+        ListingScope::Record(record) => {
+            copy.0 = *record;
+            (0, copy.0.as_mut_ptr() as u32)
         }
     };
+    let (words, length) = match request {
+        EnumerationRequest::Containers { flags, kind, .. } | EnumerationRequest::Listing { flags, kind, .. } => {
+            ([CLIENT, descriptor, record, 0, LEVEL, flags, kind], 7)
+        }
+        EnumerationRequest::Items { flags, .. } => ([CLIENT, descriptor, record, 0, LEVEL, flags, 0], 6),
+        EnumerationRequest::Songs { sort, flags, .. } => ([CLIENT, descriptor, record, 0, sort, flags, 0], 6),
+    };
 
-    // SAFETY: the words name only the borrowed descriptor or record, which
-    // the returned enumeration keeps borrowed.
-    let enumerator = unsafe { start_raw(kind, &words[..length], count) }?;
+    // SAFETY: the words name only the descriptor, which XAM reads, and the
+    // record copy. Both live through the call, and XAM uses neither after it
+    // (see above).
+    let enumerator = unsafe { start_raw(request.kind(), &words[..length], count) }?;
 
-    Ok(MediaEnumeration { enumerator, borrowed: PhantomData })
+    Ok(MediaEnumeration { enumerator })
 }
 
 /// Opens an enumeration of `kind` for at most `count` records. `words`
@@ -167,7 +173,7 @@ pub fn start_enumeration<'a>(request: EnumerationRequest<'a>, count: u32) -> Res
 /// # Safety
 ///
 /// Every address in `words` names memory of the layout the request
-/// expects, valid until the returned enumerator closes.
+/// expects, valid for as long as XAM uses it for this `kind`.
 pub(crate) unsafe fn start_raw(kind: EnumerationKind, words: &[u32], count: u32) -> Result<Enumerator, Hresult> {
     const MAX_WORDS: usize = 8;
     const ANY_USER: u32 = u32::MAX;
@@ -230,7 +236,7 @@ pub(crate) unsafe fn start_raw(kind: EnumerationKind, words: &[u32], count: u32)
 
 /// Reads the next records of `enumeration` into `buffer` and returns their
 /// count, waiting for XAM. `Ok(0)` after the last record.
-pub fn next_records(enumeration: &MediaEnumeration<'_>, buffer: &mut [u8]) -> Result<u32, Win32Error> {
+pub fn next_records(enumeration: &MediaEnumeration, buffer: &mut [u8]) -> Result<u32, Win32Error> {
     next_raw(&enumeration.enumerator, buffer)
 }
 

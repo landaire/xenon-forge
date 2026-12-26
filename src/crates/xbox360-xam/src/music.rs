@@ -13,11 +13,9 @@ use xbox360_status::Win32Error;
 use xbox360_sys::xam;
 
 use crate::WideCStr;
-use crate::media::DEVICE_DESCRIPTOR_SIZE;
 use crate::media_library;
 use crate::media_library::EnumerationKind;
 use crate::media_library::EnumerationRequest;
-use crate::media_library::RECORD_HEADER_SIZE;
 use crate::title::Enumerator;
 
 /// XAM application of the music player.
@@ -361,9 +359,8 @@ where
     }
 }
 
-/// Size of the scratch memory of a [`RecordListing`]: its overlapped block
-/// and a copy of the descriptor or record the request names.
-pub const LISTING_SCRATCH_SIZE: usize = 0x260;
+/// Size of the scratch memory of a [`RecordListing`]: its overlapped block.
+pub const LISTING_SCRATCH_SIZE: usize = size_of::<xam::Overlapped>();
 
 /// The song enumeration of a record listing (0x921DB1D8 passes flags 4).
 #[derive(Clone, Copy, Debug)]
@@ -411,7 +408,7 @@ where
     /// Open until the call is over (0x921DC958 closes it then).
     enumerator: Option<Enumerator>,
     overlapped: *mut xam::Overlapped,
-    /// Holds the overlapped block and the request copy.
+    /// Holds the overlapped block.
     scratch: ManuallyDrop<S>,
     player: ManuallyDrop<Player<M>>,
 }
@@ -432,7 +429,6 @@ where
         count: u32,
     ) -> Result<Self, ListingStartError<M, S>> {
         const NO_FLAGS: u32 = 0;
-        const REQUEST_OFFSET: usize = 0x20;
 
         let result = (|| {
             let records_range = player.records_range.clone();
@@ -445,26 +441,11 @@ where
                 return Err(Hresult::INVALID_ARGUMENT.into());
             }
 
-            let (head, copy) = bytes.split_at_mut(REQUEST_OFFSET);
-            let scope = match request.scope {
-                media_library::ListingScope::Device(descriptor) => {
-                    let copy: &mut [u8; DEVICE_DESCRIPTOR_SIZE] =
-                        (&mut copy[..DEVICE_DESCRIPTOR_SIZE]).try_into().map_err(|_| Hresult::INVALID_ARGUMENT)?;
-                    copy.copy_from_slice(descriptor);
-                    media_library::ListingScope::Device(copy)
-                }
-                media_library::ListingScope::Record(record) => {
-                    let copy: &mut [u8; RECORD_HEADER_SIZE] =
-                        (&mut copy[..RECORD_HEADER_SIZE]).try_into().map_err(|_| Hresult::INVALID_ARGUMENT)?;
-                    copy.copy_from_slice(record);
-                    media_library::ListingScope::Record(copy)
-                }
-            };
-            let request = EnumerationRequest::Songs { scope, sort: request.sort, flags: request.flags };
-            // The scratch memory holds the copy until the listing ends.
+            let overlapped = bytes.as_mut_ptr().cast::<xam::Overlapped>();
+            let request =
+                EnumerationRequest::Songs { scope: request.scope, sort: request.sort, flags: request.flags };
             let enumerator = media_library::start_enumeration(request, count)?.into_enumerator();
 
-            let overlapped = head.as_mut_ptr().cast::<xam::Overlapped>();
             // SAFETY: the scratch memory is 4-byte aligned, holds the block,
             // and the listing owns it.
             unsafe { ptr::write(overlapped, xam::Overlapped::default()) };
