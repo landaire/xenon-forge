@@ -1,4 +1,5 @@
 load("//buck:xex.bzl", "xbox360_title")
+load(":sdk_kernels.bzl", "HAS_SDK", "sdk_kernels")
 
 # The benchmark kernels (assembly, tables, inputs and expected results) are
 # generated at build time by gen/gen_kernels.py, which needs python3 on PATH.
@@ -12,6 +13,17 @@ genrule(
     cmd = "python3 $SRCDIR/gen/gen_kernels.py $OUT",
 )
 
+# cmp/kernels.c of the SDK compiler, for hosts that have the SDK. The title
+# has no such kernels on other hosts.
+[
+    sdk_kernels(
+        name = "msvc_kernels",
+        src = "cmp/kernels.c",
+        convert = "cmp/coff2gas.py",
+    )
+    for _ in ([None] if HAS_SDK else [])
+]
+
 # Table of the compiler-comparison kernels (src/ext/*.s and the Rust
 # libraries below).
 genrule(
@@ -20,7 +32,7 @@ genrule(
     outs = {
         "ext_table.rs": ["ext_table.rs"],
     },
-    cmd = "python3 $SRCDIR/gen/gen_ext.py $OUT/ext_table.rs",
+    cmd = "python3 $SRCDIR/gen/gen_ext.py {} $OUT/ext_table.rs".format("--msvc" if HAS_SDK else ""),
 )
 
 # cmp/kernels.rs three ways: VMX128 (the target default), classic AltiVec
@@ -62,7 +74,7 @@ xbox360_title(
         ":kernels[kernels.rs]": "src/kernels.rs",
         ":kernels[kernels.s]": "src/kernels.s",
         ":ext_table[ext_table.rs]": "src/ext_table.rs",
-    },
+    } | ({":msvc_kernels": "src/ext/msvc_kernels.s"} if HAS_SDK else {}),
     crate_root = "src/main.rs",
     edition = "2024",
     manifest = "xex.toml",

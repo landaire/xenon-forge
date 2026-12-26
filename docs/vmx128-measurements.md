@@ -269,8 +269,8 @@ to vector instructions alone does not improve large-buffer bandwidth.
 
 ## Reproduction
 
-From the repository root, set `XBOX` and `XEEDEE` if the default development
-kit or client path is unsuitable. The runners hold the shared console lock,
+From the repository root, set `XBOX` to the address of the development kit,
+and `XEEDEE` if `xeedee` is not on PATH. The runners hold the shared console lock,
 remove stale result files, save debug output and return failure on test
 failures, exceptions or timeout.
 
@@ -282,19 +282,21 @@ TIMEOUT=1800 src/examples/vmx128bench/run.sh /tmp/vmx128bench
 ```
 
 Compiler-comparison functions are generated from project C/Rust sources. Regeneration
-requires the selected LLVM compiler, the pinned Rust toolchain, and an
-installed SDK compiler. On Linux, `make_sdk.sh` runs that compiler under Wine.
-It converts our COFF object and generates project-written ABI/runtime helpers;
-it does not copy an SDK library.
+requires the selected LLVM compiler and the pinned Rust toolchain:
 
 ```sh
-SDK=/path/to/sdk WINE=/path/to/wine WINEPREFIX=/path/to/prefix \
-  CLANG=/path/to/clang src/examples/vmx128bench/cmp/make.sh
+CLANG=/path/to/clang src/examples/vmx128bench/cmp/make.sh
 ```
 
-`CLEXE` may select another installed compiler executable. Compiler flags and
-versions are recorded in the generated assembly headers. The COFF converter
-refuses unverified relocation addends rather than inferring their meaning.
+Compiler flags and versions are recorded in the generated assembly headers.
+
+The kernels of the SDK compiler are not in the repository. The build makes them
+when `[xbox360] xdk_root` is set (`buck/xdk.bzl`): it compiles `cmp/kernels.c`
+with cl.exe and converts the COFF object, with ABI and runtime helpers written
+for this project; it does not copy an SDK library. The converter refuses
+unverified relocation addends rather than inferring their meaning. Without the
+SDK the benchmark has no such kernels, and the scalar clang kernels are the
+reference for the checksums.
 
 Generate full tables from the recorded data:
 

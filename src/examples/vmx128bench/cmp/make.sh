@@ -4,9 +4,10 @@
 #            or speed.c, one file per configuration (see gen/gen_ext.py)
 #   r_<p>.s  rustc output of kernels.rs (Buck libraries kernels_<p>,
 #            subtarget [static][asm])
-# Symbols carry the prefix "<p>_". make_sdk.sh compiles the same kernels.c
-# with the SDK compiler and generates project-written runtime helpers.
-# Set SDK (installation root), WINE and optionally WINEPREFIX for that step.
+#   msvc_runtime.s  the runtime helpers that cl.exe output calls, written for
+#            this project (gen_runtime.py)
+# Symbols carry the prefix "<p>_". Buck builds the same kernels.c with the SDK
+# compiler on hosts that have it (../sdk_kernels.bzl).
 #
 # Every file goes through fixup.py so local labels get a per-file prefix.
 # All included files share one assembler scope.
@@ -55,4 +56,4 @@ for p in rv ra rs; do
     "kernels.rs: rustc of the PPC64 toolchain (rustc_bootstrap cell)" "Buck target //src/examples/vmx128bench:kernels_$p"
 done
 
-"$here/make_sdk.sh" "$dest"
+python3 "$here/gen_runtime.py" "$dest/msvc_runtime.s"

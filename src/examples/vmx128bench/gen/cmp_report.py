@@ -6,8 +6,9 @@ results.csv files and the static statistics of gen/insn_stats.py.
 
 Values are core cycles per element (64 cycles per timebase tick), the
 median over runs of the per-run medians. Checksums: every LLVM/Rust
-variant of a kernels.c kernel is compared with msvc_, every form and
-variant of a speed kernel with cs_sp_<op>_s (scalar source, scalar build).
+variant of a kernels.c kernel is compared with msvc_, or with l3s_ in runs
+without the SDK kernels, which have no SDK tables; every form and variant of
+a speed kernel with cs_sp_<op>_s (scalar source, scalar build).
 """
 
 import collections
@@ -69,11 +70,12 @@ def main():
             return None
         return a == b and len(a) == 1
 
+    autovec_reference = "msvc_" if any(sym.startswith("msvc_") for sym, _, _ in ck) else "l3s_"
     bad = []
     for (sym, n, off), c in ck.items():
         base = sym.split("_", 1)[1]
         if base.startswith("k_"):
-            ref = "msvc_" + base
+            ref = autovec_reference + base
         else:
             op = base.split("_")[1]
             ref = "cs_sp_%s_s" % op
