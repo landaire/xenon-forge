@@ -165,6 +165,9 @@ def sysroot_crates(library_source: str):
             name = alias,
             actual = ":" + name,
             incoming_transition = "//platforms:sysroot-build-transition",
+            # Without it, `buck2 build //...` fails on the alias rather than
+            # skips it: its crate is only for the console.
+            target_compatible_with = ["//platforms:target[xbox]"],
             visibility = ["PUBLIC"],
         )
 
