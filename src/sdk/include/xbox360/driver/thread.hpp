@@ -75,9 +75,7 @@ XBOX360_DRIVER_CODE inline void StartThread(PKSTART_ROUTINE Routine, ThreadClass
 /* Gives the module the thread of the class. `Thread` is its plain name. XBOX360_MODULE lists it. */
 #define XBOX360_THREAD(Thread)                                                                     \
     XBOX360_CALLBACK_AS(::xbox360::detail::ModuleThread<Thread>::Run, Thread##_run);               \
-    template <> struct xbox360::Registration<Thread> {                                             \
-        static bool Prepare(HANDLE) { return true; }                                               \
-        static void Discard() {}                                                                   \
+    template <> struct xbox360::Registration<Thread> : ::xbox360::RegistrationBase {               \
         static void Register() {                                                                   \
             using Entry = ::xbox360::detail::ModuleThread<Thread>;                                 \
                                                                                                    \

@@ -814,7 +814,7 @@ private:
 };
 
 /* The driver as the kernel sees it. XBOX360_USB_DRIVER uses it. */
-template <typename Driver> class Host {
+template <typename Driver> class Host : public RegistrationBase {
     static constexpr Limits kLimits = Driver::kLimits;
 
     static_assert(kLimits.Devices != 0, "set Devices in kLimits");

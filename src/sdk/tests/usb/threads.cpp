@@ -54,10 +54,8 @@ public:
 
 } // namespace
 
-template <> struct xbox360::Registration<Filter> {
-    static bool Prepare(HANDLE) { return true; }
-    static void Discard() {}
-    static bool Register() {
+template <> struct xbox360::Registration<Filter> : xbox360::RegistrationBase {
+    static bool TryRegister() {
         static bool Asked;
         bool Works = Asked;
 

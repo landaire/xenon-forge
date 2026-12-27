@@ -107,10 +107,6 @@ XBOX360_CALLBACK_AS(xbox360::MethodEntry<&Worker::Many>::Call, WorkerMany);
 // expected-error@xbox360/driver/module.hpp:* {{a callback has at most 8 arguments}}
 
 /* A module lists a driver once. */
-template <> struct xbox360::Registration<Small> {
-    static bool Prepare(HANDLE);
-    static void Discard();
-    static void Register();
-};
+template <> struct xbox360::Registration<Small> : xbox360::RegistrationBase {};
 BOOL Twice() { return xbox360::LoadModule<Small, Small>(nullptr); }
 // expected-error@xbox360/driver/module.hpp:* {{a module lists a driver only once}}

@@ -143,33 +143,23 @@ struct MethodEntry<Method> : detail::MethodCall<Method, const Class, Result, Arg
 
 /*
  * What a module does with a driver. The macro of the driver's kind, such as XBOX360_USB_DRIVER,
- * defines it: Prepare does everything that can fail, Discard takes that back, and Register gives
- * the driver to the kernel, which keeps it. A Register that can still fail returns whether it
- * worked. It is one that does not count when the module returns FALSE from its entry point.
+ * defines a class with this base:
+ *
+ * - Prepare does everything that can fail, and Discard takes that back. A driver that needs more
+ *   than the kernel asks here whether it is there.
+ * - TryRegister is for a registration that does not count when the module returns FALSE from its
+ *   entry point, such as one with a module host. It returns whether it worked.
+ * - Register gives the driver to the kernel, which keeps it. It comes after every TryRegister, so
+ *   nothing can fail any more.
  */
 template <typename Driver> struct Registration;
 
-namespace detail {
-
-/* Whether the registration can fail. */
-template <typename Driver>
-constexpr bool kCanRefuse = kSame<decltype(Registration<Driver>::Register()), bool>;
-
-template <typename Driver> bool RegisterRefusable() {
-    if constexpr (kCanRefuse<Driver>) {
-        return Registration<Driver>::Register();
-    } else {
-        return true;
-    }
-}
-
-template <typename Driver> void RegisterSure() {
-    if constexpr (!kCanRefuse<Driver>) {
-        Registration<Driver>::Register();
-    }
-}
-
-} // namespace detail
+struct RegistrationBase {
+    static bool Prepare(HANDLE) { return true; }
+    static void Discard() {}
+    static bool TryRegister() { return true; }
+    static void Register() {}
+};
 
 /* Registers all of `Drivers`, or none and returns FALSE when one of them fails. */
 template <typename... Drivers> BOOL LoadModule(HANDLE Module) {
@@ -179,8 +169,8 @@ template <typename... Drivers> BOOL LoadModule(HANDLE Module) {
     ULONG Index = 0;
 
     if (((Registration<Drivers>::Prepare(Module) && ++Prepared != 0) && ...) &&
-        (detail::RegisterRefusable<Drivers>() && ...)) {
-        (detail::RegisterSure<Drivers>(), ...);
+        (Registration<Drivers>::TryRegister() && ...)) {
+        (Registration<Drivers>::Register(), ...);
         return TRUE;
     }
     ((Index++ < Prepared ? Registration<Drivers>::Discard() : void()), ...);
