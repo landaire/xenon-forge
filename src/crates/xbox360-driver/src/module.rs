@@ -61,7 +61,8 @@ impl Module {
 pub unsafe trait Component {
     type Prepared: Prepared;
 
-    /// Does everything that can fail.
+    /// Does everything that can fail. A driver that needs more than the
+    /// kernel asks here whether it is there.
     ///
     /// # Safety
     ///
@@ -72,13 +73,9 @@ pub unsafe trait Component {
 /// A [`Component`] that only has to be registered.
 #[doc(hidden)]
 pub trait Prepared: Sized {
-    /// How many registrations [`try_register`](Self::try_register) makes. A
-    /// module can have one: the first could not be taken back when another
-    /// fails.
-    const REFUSABLE: usize = 0;
-
-    /// Makes the registration that can fail. It comes before every
-    /// [`register`](Self::register).
+    /// Makes a registration that does not count when the module is not loaded
+    /// in the end, such as one with a module host. All of them come before the
+    /// first [`register`](Self::register).
     fn try_register(&mut self) -> Result<(), Failure> {
         Ok(())
     }
@@ -119,8 +116,6 @@ where
     First: Prepared,
     Rest: Prepared,
 {
-    const REFUSABLE: usize = First::REFUSABLE + Rest::REFUSABLE;
-
     fn try_register(&mut self) -> Result<(), Failure> {
         self.0.try_register()?;
         self.1.try_register()
@@ -150,15 +145,6 @@ impl Prepared for () {
     fn register(self) {}
 
     fn discard(self) {}
-}
-
-/// How many registrations of `C` can fail.
-#[doc(hidden)]
-pub const fn refusable<C>() -> usize
-where
-    C: Component,
-{
-    C::Prepared::REFUSABLE
 }
 
 /// The entry point of a module: registers `C` when the module is loaded, or
@@ -231,11 +217,6 @@ macro_rules! module {
             trait ListedOnce {}
             $(impl ListedOnce for $driver {})+
         };
-
-        const _: () = ::core::assert!(
-            $crate::module::refusable::<$crate::__components!($($driver),+)>() <= 1,
-            "a module has only one driver whose registration can fail, such as a volume"
-        );
 
         $crate::__start!(__driver_module_enter);
 

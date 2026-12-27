@@ -53,8 +53,6 @@ unsafe impl Component for Filter {
 }
 
 impl Prepared for PreparedFilter {
-    const REFUSABLE: usize = 1;
-
     fn try_register(&mut self) -> Result<(), Failure> {
         if REFUSED.get() {
             Err(Failure::UNSUCCESSFUL)
