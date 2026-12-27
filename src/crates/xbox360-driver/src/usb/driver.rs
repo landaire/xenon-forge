@@ -20,7 +20,6 @@ use super::device::Blocks;
 use super::device::Connection;
 use super::device::Offer;
 use super::handle::Transfer;
-use super::pinned;
 use super::raw::AddDevice;
 use super::raw::AsyncRequest;
 use super::raw::AsyncTransfer;
@@ -37,6 +36,7 @@ use crate::Failure;
 use crate::kernel;
 use crate::memory::PhysicalMemory;
 use crate::module::Prepared;
+use crate::pinned;
 
 /// How much a driver can serve at a time. The blocks for it are part of the
 /// module, and the buffers of the transfers are allocated when it loads.

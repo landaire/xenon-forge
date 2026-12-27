@@ -31,6 +31,8 @@ mod memory;
 pub mod module;
 #[cfg(any(target_os = "xbox360", xbox360_docs))]
 mod panic;
+#[doc(hidden)]
+pub mod pinned;
 mod pool;
 pub mod print;
 mod spin_lock;

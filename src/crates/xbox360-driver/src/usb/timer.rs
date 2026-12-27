@@ -22,9 +22,9 @@ use xbox360_sys::xboxkrnl::TimerType;
 use super::block::Link;
 use super::deferred::USB_THREAD;
 use super::driver::Driver;
-use super::pinned;
 use super::raw::DeferredRoutine;
 use crate::kernel;
+use crate::pinned;
 
 /// The kernel's timer and the deferred call that it makes.
 #[repr(C)]

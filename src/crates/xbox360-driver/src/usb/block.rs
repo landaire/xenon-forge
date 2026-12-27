@@ -19,7 +19,6 @@ use super::code::EndpointAddress;
 use super::code::LittleEndian16;
 use super::code::PacketSize;
 use super::code::TransferType;
-use super::pinned;
 use super::raw::AsyncRequest;
 use super::raw::AsyncTransfer;
 use super::raw::ControlTransfer;
@@ -30,6 +29,7 @@ use super::raw::SetupPacket;
 use super::raw::TransferCompleted;
 use crate::Failure;
 use crate::kernel;
+use crate::pinned;
 
 /// The start of a device's slot, by which its blocks find the device.
 #[repr(C)]

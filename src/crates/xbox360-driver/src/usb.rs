@@ -219,7 +219,6 @@ mod driver;
 mod handle;
 mod mailbox;
 mod outlet;
-mod pinned;
 #[doc(hidden)]
 pub mod raw;
 mod timer;
@@ -289,3 +288,12 @@ pub use self::timer::TimerId;
 pub use crate::usb_driver as driver;
 pub use crate::usb_mailbox as mailbox;
 pub use crate::usb_outlet as outlet;
+
+// The kernel or the controller has the address of each.
+crate::__assert_not_unpin!(
+    self::raw::DriverObject,
+    self::block::Link,
+    self::block::EndpointBlock,
+    self::block::TransferBlock,
+    self::timer::TimerBlock,
+);

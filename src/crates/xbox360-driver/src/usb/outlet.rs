@@ -26,11 +26,11 @@ use super::driver::DriverStatic;
 use super::handle::Endpoint;
 use super::handle::Output;
 use super::handle::TooLong;
-use super::pinned;
 use super::raw::AsyncTransfer;
 use super::raw::DeferredRoutine;
 use super::raw::TransferCompleted;
 use crate::Failure;
+use crate::pinned;
 use crate::spin_lock::SpinLock;
 
 /// A driver that lets other threads send to a device, through an [`Outlet`].

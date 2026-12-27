@@ -33,7 +33,6 @@ use super::outlet::NotOpened;
 use super::outlet::OpenOutlet;
 use super::outlet::Outlet;
 use super::outlet::Sender;
-use super::pinned;
 use super::raw::DeviceNode;
 use super::raw::RawEndpointDescriptor;
 use super::raw::SetupPacket;
@@ -41,6 +40,7 @@ use super::timer::Timer;
 use super::timer::TimerBlock;
 use crate::Failure;
 use crate::kernel;
+use crate::pinned;
 
 /// The blocks of one device, and its node while a routine of the driver runs.
 #[derive(Clone, Copy)]
