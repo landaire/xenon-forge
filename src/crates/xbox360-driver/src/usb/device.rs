@@ -47,7 +47,8 @@ use crate::pinned;
 pub(super) struct Blocks {
     pub link: NonNull<Link>,
     pub node: NonNull<DeviceNode>,
-    pub default: Pin<&'static EndpointBlock>,
+    /// For requests, if the driver makes any.
+    pub default: Option<Pin<&'static EndpointBlock>>,
     pub endpoints: Pin<&'static [EndpointBlock]>,
     pub transfers: Pin<&'static [TransferBlock]>,
     pub timers: Pin<&'static [TimerBlock]>,
@@ -227,8 +228,8 @@ where
 
     /// Serves the device, with `device` as the driver's part of it.
     pub fn accept(self, device: D::Device) -> Connection<'a, D> {
-        if const { D::LIMITS.control } {
-            self.blocks.default.open_default(self.blocks.node);
+        if let Some(endpoint) = self.blocks.default {
+            endpoint.open_default(self.blocks.node);
         }
 
         Connection {
@@ -379,7 +380,10 @@ where
             input,
         };
 
-        NotStarted::check(transfer.start(self.blocks.default, run))
+        NotStarted::check(match self.blocks.default {
+            Some(endpoint) => transfer.start(endpoint, run),
+            None => Some(transfer),
+        })
     }
 }
 

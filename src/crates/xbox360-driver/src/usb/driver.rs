@@ -193,14 +193,21 @@ pub struct Entries {
 
 /// A device's place in the storage of its driver.
 #[repr(C)]
-struct Slot<D: Driver, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize> {
+struct Slot<
+    D: Driver,
+    const ENDPOINTS: usize,
+    const TRANSFERS: usize,
+    const TIMERS: usize,
+    const CONTROLS: usize,
+> {
     /// First: the blocks and the node have the address of the slot as that of
     /// its link.
     link: Link,
     removing: Cell<bool>,
     device: UnsafeCell<Option<D::Device>>,
 
-    default: EndpointBlock,
+    /// The one for requests, if the driver makes any.
+    default: [EndpointBlock; CONTROLS],
     endpoints: [EndpointBlock; ENDPOINTS],
     transfers: [TransferBlock; TRANSFERS],
     timers: [TimerBlock; TIMERS],
@@ -208,8 +215,8 @@ struct Slot<D: Driver, const ENDPOINTS: usize, const TRANSFERS: usize, const TIM
     _pinned: PhantomPinned,
 }
 
-impl<D, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
-    Slot<D, ENDPOINTS, TRANSFERS, TIMERS>
+impl<D, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize, const CONTROLS: usize>
+    Slot<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>
 where
     D: Driver,
 {
@@ -219,7 +226,7 @@ where
             removing: Cell::new(false),
             device: UnsafeCell::new(None),
 
-            default: EndpointBlock::new(),
+            default: [const { EndpointBlock::new() }; CONTROLS],
             endpoints: [const { EndpointBlock::new() }; ENDPOINTS],
             transfers: [const { TransferBlock::new() }; TRANSFERS],
             timers: [const { TimerBlock::new() }; TIMERS],
@@ -247,17 +254,20 @@ where
         Blocks {
             link: self.link(),
             node,
-            default: pinned::part(self, |slot| &slot.default),
+            default: self.default(),
             endpoints: pinned::part(self, |slot| slot.endpoints.as_slice()),
             transfers: pinned::part(self, |slot| slot.transfers.as_slice()),
             timers: pinned::part(self, |slot| slot.timers.as_slice()),
         }
     }
 
-    /// Whether `test` is true for all endpoints, with the default one if the
-    /// driver uses it.
+    fn default(self: Pin<&'static Self>) -> Option<Pin<&'static EndpointBlock>> {
+        pinned::elements(pinned::part(self, |slot| slot.default.as_slice())).next()
+    }
+
+    /// Whether `test` is true for all endpoints, with the default one.
     fn all_endpoints(&self, test: impl Fn(&EndpointBlock) -> bool) -> bool {
-        (!const { D::LIMITS.control } || test(&self.default)) && self.endpoints.iter().all(test)
+        self.default.iter().all(&test) && self.endpoints.iter().all(test)
     }
 
     /// Whether the kernel has endpoints or close requests of the device.
@@ -279,8 +289,8 @@ where
             endpoint.close();
         }
 
-        if const { D::LIMITS.control } {
-            pinned::part(self, |slot| &slot.default).close_default();
+        if let Some(endpoint) = self.default() {
+            endpoint.close_default();
         }
     }
 
@@ -316,10 +326,11 @@ pub struct Storage<
     const ENDPOINTS: usize,
     const TRANSFERS: usize,
     const TIMERS: usize,
+    const CONTROLS: usize,
 > {
     object: UnsafeCell<DriverObject>,
     driver: UnsafeCell<Option<D>>,
-    slots: [Slot<D, ENDPOINTS, TRANSFERS, TIMERS>; DEVICES],
+    slots: [Slot<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>; DEVICES],
     _pinned: PhantomPinned,
 }
 
@@ -335,14 +346,21 @@ unsafe impl<
     const ENDPOINTS: usize,
     const TRANSFERS: usize,
     const TIMERS: usize,
-> Sync for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
+    const CONTROLS: usize,
+> Sync for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>
 where
     D: Driver,
 {
 }
 
-impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
-    Default for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
+impl<
+    D,
+    const DEVICES: usize,
+    const ENDPOINTS: usize,
+    const TRANSFERS: usize,
+    const TIMERS: usize,
+    const CONTROLS: usize,
+> Default for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>
 where
     D: Driver,
 {
@@ -351,8 +369,14 @@ where
     }
 }
 
-impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
-    Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
+impl<
+    D,
+    const DEVICES: usize,
+    const ENDPOINTS: usize,
+    const TRANSFERS: usize,
+    const TIMERS: usize,
+    const CONTROLS: usize,
+> Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>
 where
     D: Driver,
 {
@@ -399,8 +423,7 @@ where
 
         for (index, slot) in pinned::elements(slots).enumerate() {
             let link = slot.link();
-            slot.default.prepare(link, entries.closed);
-            for endpoint in &slot.endpoints {
+            for endpoint in slot.default.iter().chain(&slot.endpoints) {
                 endpoint.prepare(link, entries.closed);
             }
 
@@ -443,7 +466,9 @@ where
         unsafe { (*self.driver.get()).as_mut() }
     }
 
-    fn free_slot(&'static self) -> Option<Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS>>> {
+    fn free_slot(
+        &'static self,
+    ) -> Option<Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>>> {
         let slots = pinned::part(pinned::storage(self), |storage| storage.slots.as_slice());
 
         pinned::elements(slots).find(|slot| slot.is_free())
@@ -530,7 +555,7 @@ where
     pub unsafe fn remove(node: NonNull<DeviceNode>) {
         // SAFETY: `add` stored the link of a slot of this storage.
         let slot = unsafe {
-            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link((*node.as_ptr()).extension)
+            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>::from_link((*node.as_ptr()).extension)
         };
 
         slot.removing.set(true);
@@ -551,7 +576,9 @@ where
         // whose link is that of a slot.
         let (slot, block) = unsafe {
             (
-                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link((*transfer.as_ptr()).context),
+                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>::from_link(
+                    (*transfer.as_ptr()).context,
+                ),
                 TransferBlock::from_raw(transfer),
             )
         };
@@ -573,7 +600,7 @@ where
     #[allow(clippy::mut_from_ref)]
     unsafe fn served<'a>(
         &'a self,
-        slot: Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS>>,
+        slot: Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>>,
     ) -> Option<(&'a mut D, Connection<'a, D>)> {
         let node = slot.link.node.get().filter(|_| !slot.removing.get())?;
         // SAFETY: by the caller, these are the only references.
@@ -601,7 +628,7 @@ where
     ) -> bool {
         // SAFETY: by the caller.
         let served = unsafe {
-            let slot = Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(link);
+            let slot = Slot::<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>::from_link(link);
 
             self.served(slot)
         };
@@ -631,7 +658,7 @@ where
             let block = TimerBlock::from_call(call);
 
             (
-                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(block.link()),
+                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>::from_link(block.link()),
                 block,
             )
         };
@@ -656,7 +683,7 @@ where
             let block = EndpointBlock::from_request(request);
             block.closed();
 
-            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(block.link())
+            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS, CONTROLS>::from_link(block.link())
         };
 
         // SAFETY: this routine has no reference to the device.
@@ -714,6 +741,7 @@ macro_rules! usb_driver {
                 { LIMITS.endpoints },
                 { LIMITS.transfers },
                 { LIMITS.timers },
+                { LIMITS.control as usize },
             >;
 
             static STORAGE: Storage = Storage::new();

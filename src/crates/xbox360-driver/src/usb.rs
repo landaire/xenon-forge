@@ -203,8 +203,8 @@
 //! # use xbox360_driver::usb::Driver;
 //! # use xbox360_driver::usb::Storage;
 //! fn exchange<D: Driver>(
-//!     first: Pin<&mut Storage<D, 1, 1, 1, 0>>,
-//!     second: Pin<&mut Storage<D, 1, 1, 1, 0>>,
+//!     first: Pin<&mut Storage<D, 1, 1, 1, 0, 0>>,
+//!     second: Pin<&mut Storage<D, 1, 1, 1, 0, 0>>,
 //! ) {
 //!     std::mem::swap(first.get_mut(), second.get_mut());
 //! }
