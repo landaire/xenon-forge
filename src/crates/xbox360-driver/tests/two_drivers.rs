@@ -5,6 +5,7 @@ mod simulation;
 
 use simulation::REPORT;
 use xbox360_driver::Failure;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::Connection;
 use xbox360_driver::usb::DeviceDescriptor;
@@ -32,18 +33,13 @@ struct Device<const PROTOCOL: u8, const SIZE: usize> {
 const DEVICES: usize = 2;
 
 impl<const PROTOCOL: u8, const SIZE: usize> usb::Driver for Reader<PROTOCOL, SIZE> {
-    const LIMITS: Limits = Limits {
-        devices: DEVICES,
-        endpoints: 1,
-        transfers: 2,
-        transfer_size: SIZE,
-        timers: 0,
-        control: false,
-    };
+    const LIMITS: Limits = Limits::new(DEVICES)
+        .with_transfers(2)
+        .with_transfer_size(SIZE);
 
     type Device = Device<PROTOCOL, SIZE>;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         Ok(Self)
     }
 

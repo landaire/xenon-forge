@@ -10,6 +10,7 @@ use std::num::NonZeroU16;
 use simulation::Interface;
 use simulation::bulk;
 use xbox360_driver::Failure;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::Connection;
 use xbox360_driver::usb::Descriptor;
@@ -68,19 +69,15 @@ impl Drop for Device {
 }
 
 impl usb::Driver for Adapter {
-    const LIMITS: Limits = Limits {
-        devices: 1,
-        endpoints: 1,
-        transfers: 2,
-        // The second buffer does not start at the begin of a page.
-        transfer_size: 0x5004,
-        timers: 0,
-        control: true,
-    };
+    // The second buffer does not start at the begin of a page.
+    const LIMITS: Limits = Limits::new(1)
+        .with_transfers(2)
+        .with_transfer_size(0x5004)
+        .with_control();
 
     type Device = Device;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         Ok(Self)
     }
 

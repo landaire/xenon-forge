@@ -10,6 +10,7 @@ use simulation::GAMEPAD;
 use simulation::choose;
 use simulation::choose_next;
 use xbox360_driver::Failure;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::Connection;
 use xbox360_driver::usb::DeviceDescriptor;
@@ -65,18 +66,11 @@ thread_local! {
 }
 
 impl usb::Driver for Blinker {
-    const LIMITS: Limits = Limits {
-        devices: 2,
-        endpoints: 1,
-        transfers: 1,
-        transfer_size: 8,
-        timers: 2,
-        control: false,
-    };
+    const LIMITS: Limits = Limits::new(2).with_transfer_size(8).with_timers(2);
 
     type Device = Device;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         Ok(Self)
     }
 

@@ -9,6 +9,7 @@ use std::cell::RefCell;
 
 use simulation::GAMEPAD;
 use xbox360_driver::Failure;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::Connection;
 use xbox360_driver::usb::DeviceDescriptor;
@@ -67,18 +68,13 @@ usb::outlet! {
 }
 
 impl usb::Driver for Adapter {
-    const LIMITS: Limits = Limits {
-        devices: DEVICES,
-        endpoints: 1,
-        transfers: 2,
-        transfer_size: 16,
-        timers: 0,
-        control: false,
-    };
+    const LIMITS: Limits = Limits::new(DEVICES)
+        .with_transfers(2)
+        .with_transfer_size(16);
 
     type Device = Device;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         Ok(Self)
     }
 

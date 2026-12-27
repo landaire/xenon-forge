@@ -11,6 +11,7 @@ use simulation::GAMEPAD;
 use simulation::choose;
 use simulation::choose_next;
 use xbox360_driver::Failure;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::ClassCode;
 use xbox360_driver::usb::Connection;
@@ -99,18 +100,15 @@ impl Drop for Live {
 }
 
 impl usb::Driver for Anything {
-    const LIMITS: Limits = Limits {
-        devices: DEVICES,
-        endpoints: 2,
-        transfers: 2,
-        transfer_size: 8,
-        timers: 0,
-        control: true,
-    };
+    const LIMITS: Limits = Limits::new(DEVICES)
+        .with_endpoints(2)
+        .with_transfers(2)
+        .with_transfer_size(8)
+        .with_control();
 
     type Device = Device;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         Ok(Self)
     }
 

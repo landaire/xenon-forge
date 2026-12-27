@@ -35,12 +35,20 @@ use super::timer::TimerId;
 use crate::Failure;
 use crate::kernel;
 use crate::memory::PhysicalMemory;
+use crate::module::Module;
 use crate::module::Prepared;
 use crate::pinned;
 
 /// How much a driver can serve at a time. The blocks for it are part of the
 /// module, and the buffers of the transfers are allocated when it loads.
+///
+/// ```
+/// # use xbox360_driver::usb::Limits;
+/// const LIMITS: Limits = Limits::new(4).with_endpoints(2).with_transfers(3).with_timers(1);
+/// # assert_eq!((LIMITS.devices, LIMITS.endpoints, LIMITS.transfers, LIMITS.timers), (4, 2, 3, 1));
+/// ```
 #[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
 pub struct Limits {
     /// Devices, where each interface of a device counts.
     pub devices: usize,
@@ -56,6 +64,52 @@ pub struct Limits {
     /// Whether the driver sends requests to the default endpoint
     /// ([`Connection::request`]).
     pub control: bool,
+}
+
+impl Limits {
+    /// For `devices` at a time, each with one endpoint and one transfer of 64
+    /// bytes, which is enough for the reports of a gamepad.
+    pub const fn new(devices: usize) -> Self {
+        Self {
+            devices,
+            endpoints: 1,
+            transfers: 1,
+            transfer_size: 64,
+            timers: 0,
+            control: false,
+        }
+    }
+
+    /// Sets [`endpoints`](Self::endpoints).
+    pub const fn with_endpoints(self, endpoints: usize) -> Self {
+        Self { endpoints, ..self }
+    }
+
+    /// Sets [`transfers`](Self::transfers).
+    pub const fn with_transfers(self, transfers: usize) -> Self {
+        Self { transfers, ..self }
+    }
+
+    /// Sets [`transfer_size`](Self::transfer_size).
+    pub const fn with_transfer_size(self, transfer_size: usize) -> Self {
+        Self {
+            transfer_size,
+            ..self
+        }
+    }
+
+    /// Sets [`timers`](Self::timers).
+    pub const fn with_timers(self, timers: usize) -> Self {
+        Self { timers, ..self }
+    }
+
+    /// Sets [`control`](Self::control).
+    pub const fn with_control(self) -> Self {
+        Self {
+            control: true,
+            ..self
+        }
+    }
 }
 
 /// A USB driver. [`usb::driver!`](super::driver!) defines what the kernel
@@ -77,8 +131,9 @@ pub trait Driver: Send + Sized + 'static {
     type Device: 'static;
 
     /// Makes the driver, as the last step before the registration that may
-    /// fail. After a failure the module is unloaded.
-    fn load() -> Result<Self, Failure>;
+    /// fail. After a failure the module is unloaded. `module` has the
+    /// resources, such as the firmware of a device.
+    fn load(module: Module) -> Result<Self, Failure>;
 
     /// Whether the driver serves this interface. The kernel offers it to
     /// [`add`](Self::add) at once if so, and else asks the next driver. It
@@ -316,7 +371,11 @@ where
     ///
     /// The loader's thread calls it once, before anything else uses the
     /// storage. The entries run the functions of this storage.
-    pub unsafe fn prepare(&'static self, entries: &Entries) -> Result<PreparedDriver<D>, Failure> {
+    pub unsafe fn prepare(
+        &'static self,
+        module: Module,
+        entries: &Entries,
+    ) -> Result<PreparedDriver<D>, Failure> {
         let size = const {
             assert!(
                 ENDPOINTS != 0 || D::LIMITS.control,
@@ -363,7 +422,7 @@ where
         object.remove_device = Some(entries.remove);
 
         // SAFETY: by the caller, nothing else refers to the driver.
-        unsafe { *self.driver.get() = Some(D::load()?) };
+        unsafe { *self.driver.get() = Some(D::load(module)?) };
 
         Ok(PreparedDriver {
             object: pinned::address(pinned::part(storage, |storage| &storage.object)),
@@ -713,7 +772,7 @@ macro_rules! usb_driver {
                 type Prepared = $crate::usb::PreparedDriver<$driver>;
 
                 unsafe fn prepare(
-                    _module: $crate::module::Module,
+                    module: $crate::module::Module,
                 ) -> Result<Self::Prepared, $crate::Failure> {
                     let entries = $crate::usb::Entries {
                         supports: $crate::__entry!(raw::SupportsDevice, supports),
@@ -724,7 +783,7 @@ macro_rules! usb_driver {
                         expired: $crate::__entry!(raw::DeferredRoutine, expired),
                     };
 
-                    unsafe { STORAGE.prepare(&entries) }
+                    unsafe { STORAGE.prepare(module, &entries) }
                 }
             }
         };

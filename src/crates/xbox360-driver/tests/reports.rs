@@ -10,6 +10,7 @@ use simulation::SECOND_GAMEPAD;
 use simulation::interrupt;
 use xbox360_driver::Failure;
 use xbox360_driver::debug_print;
+use xbox360_driver::module::Module;
 use xbox360_driver::usb;
 use xbox360_driver::usb::ClassCode;
 use xbox360_driver::usb::Connection;
@@ -32,18 +33,11 @@ struct Reader {
 }
 
 impl usb::Driver for Reports {
-    const LIMITS: Limits = Limits {
-        devices: DEVICES,
-        endpoints: 1,
-        transfers: 1,
-        transfer_size: 64,
-        timers: 0,
-        control: false,
-    };
+    const LIMITS: Limits = Limits::new(DEVICES);
 
     type Device = Reader;
 
-    fn load() -> Result<Self, Failure> {
+    fn load(_module: Module) -> Result<Self, Failure> {
         debug_print!("ready\n");
 
         Ok(Self)
