@@ -10,6 +10,7 @@ use core::ptr::NonNull;
 use xbox360_sys::status::NtStatus;
 use xbox360_sys::xboxkrnl::Boolean;
 use xbox360_sys::xboxkrnl::Boolean8;
+use xbox360_sys::xboxkrnl::Handle;
 use xbox360_sys::xboxkrnl::Irql;
 use xbox360_sys::xboxkrnl::Kdpc;
 use xbox360_sys::xboxkrnl::KspinLock;
@@ -19,8 +20,10 @@ use xbox360_sys::xboxkrnl::PoolTag;
 use xbox360_sys::xboxkrnl::PoolType;
 use xbox360_sys::xboxkrnl::ProcessType;
 use xbox360_sys::xboxkrnl::RtlCriticalSection;
+use xbox360_sys::xboxkrnl::ThreadCreationFlags;
 use xbox360_sys::xboxkrnl::TimerType;
 
+use crate::thread::StartRoutine;
 use crate::usb::descriptor::DeviceDescriptor;
 use crate::usb::raw::AsyncRequest;
 use crate::usb::raw::AsyncTransfer;
@@ -58,6 +61,17 @@ functions! {
     fn RtlInitializeCriticalSection(section: *mut RtlCriticalSection) -> ();
     fn RtlEnterCriticalSection(section: *mut RtlCriticalSection) -> ();
     fn RtlLeaveCriticalSection(section: *mut RtlCriticalSection) -> ();
+
+    fn ExCreateThread(
+        thread: *mut Handle,
+        stack_size: usize,
+        id: *mut Handle,
+        system_routine: Option<unsafe extern "C" fn()>,
+        start: StartRoutine,
+        context: *mut c_void,
+        flags: ThreadCreationFlags,
+    ) -> NtStatus;
+    fn NtClose(handle: Handle) -> NtStatus;
 
     fn XexGetModuleSection(
         module: u32,

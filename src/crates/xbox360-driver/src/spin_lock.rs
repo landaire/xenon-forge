@@ -1,4 +1,5 @@
 use core::cell::UnsafeCell;
+use core::fmt;
 use core::marker::PhantomData;
 use core::ops::Deref;
 use core::ops::DerefMut;
@@ -8,9 +9,28 @@ use xbox360_sys::xboxkrnl::KspinLock;
 
 use crate::kernel;
 
-/// A value for all hardware threads, also at `DISPATCH_LEVEL`. The others spin
-/// until the owner is done, so it does no more than a copy with it.
-pub(crate) struct SpinLock<T> {
+/// A value for all hardware threads, also at `DISPATCH_LEVEL`, where a
+/// [`Lock`](crate::Lock) cannot be used. The others spin until the owner is
+/// done, so it does no more than a copy with it.
+///
+/// ```
+/// # use xbox360_driver::SpinLock;
+/// static SEEN: SpinLock<[u32; 4]> = SpinLock::new([0; 4]);
+///
+/// fn count(kind: usize) {
+///     SEEN.with(|seen| seen[kind] += 1);
+/// }
+/// ```
+///
+/// The value does not leave the lock:
+///
+/// ```compile_fail
+/// # use xbox360_driver::SpinLock;
+/// fn keep<'a>(shared: &'a SpinLock<Vec<u8>>) -> &'a mut Vec<u8> {
+///     shared.with(|value| value)
+/// }
+/// ```
+pub struct SpinLock<T> {
     lock: KspinLock,
     value: UnsafeCell<T>,
 }
@@ -26,7 +46,13 @@ impl<T> SpinLock<T> {
         }
     }
 
-    pub fn lock(&self) -> SpinLocked<'_, T> {
+    /// Runs `work` with the value, at `DISPATCH_LEVEL`. So `work` must not
+    /// wait, and the same lock in it is never free.
+    pub fn with<R>(&self, work: impl FnOnce(&mut T) -> R) -> R {
+        work(&mut self.lock())
+    }
+
+    pub(crate) fn lock(&self) -> SpinLocked<'_, T> {
         // SAFETY: the lock is that of this value. `SpinLocked` releases it with
         // the level that it returns.
         let level = unsafe { kernel::KfAcquireSpinLock(self.lock.as_ptr()) };
@@ -39,7 +65,15 @@ impl<T> SpinLock<T> {
     }
 }
 
-/// The value of a [`SpinLock`] while a thread has it.
+impl<T> fmt::Debug for SpinLock<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SpinLock").finish_non_exhaustive()
+    }
+}
+
+/// The value of a [`SpinLock`] while a thread has it. Only this crate gets
+/// one: guards that end in another order than they began would leave a thread
+/// at the wrong level.
 pub(crate) struct SpinLocked<'a, T> {
     lock: &'a SpinLock<T>,
     /// That of the thread before.

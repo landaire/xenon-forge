@@ -39,6 +39,7 @@ use std::sync::atomic::Ordering;
 use xbox360_driver::sys::status::NtStatus;
 use xbox360_driver::sys::xboxkrnl::Boolean;
 use xbox360_driver::sys::xboxkrnl::Boolean8;
+use xbox360_driver::sys::xboxkrnl::Handle;
 use xbox360_driver::sys::xboxkrnl::Irql;
 use xbox360_driver::sys::xboxkrnl::Kdpc;
 use xbox360_driver::sys::xboxkrnl::KspinLock;
@@ -46,7 +47,9 @@ use xbox360_driver::sys::xboxkrnl::Ktimer;
 use xbox360_driver::sys::xboxkrnl::MemoryRegion;
 use xbox360_driver::sys::xboxkrnl::PageProtection;
 use xbox360_driver::sys::xboxkrnl::ProcessType;
+use xbox360_driver::sys::xboxkrnl::ThreadCreationFlags;
 use xbox360_driver::sys::xboxkrnl::TimerType;
+use xbox360_driver::thread::StartRoutine;
 use xbox360_driver::usb::DeviceDescriptor;
 use xbox360_driver::usb::LittleEndian16;
 use xbox360_driver::usb::raw::AsyncRequest;
@@ -302,6 +305,11 @@ struct Kernel {
     /// The kernel took these timers off its list, and will call their
     /// routines whatever the driver does until then.
     due_calls: Vec<NonNull<Kdpc>>,
+
+    /// The threads that a module has started, and the handles that it holds.
+    threads: Vec<(StartRoutine, ThreadCreationFlags)>,
+    open_handles: usize,
+    no_threads: bool,
 
     in_driver: bool,
     answers: usize,
@@ -1227,6 +1235,61 @@ extern "C" fn MmFreePhysicalMemory(_region: u32, base: *mut u8) {
         // SAFETY: `MmAllocatePhysicalMemory` got it with this layout.
         unsafe { std::alloc::dealloc(base, layout) };
     });
+}
+
+/// The threads that the module has started since the last call. None of them
+/// runs by itself.
+pub fn take_threads() -> Vec<(StartRoutine, ThreadCreationFlags)> {
+    with(|kernel| {
+        kernel.check(kernel.open_handles == 0, "the handle of a thread is open");
+
+        std::mem::take(&mut kernel.threads)
+    })
+}
+
+/// Whether the next threads cannot be started.
+pub fn refuse_threads(refuse: bool) {
+    with(|kernel| kernel.no_threads = refuse);
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn ExCreateThread(
+    thread: *mut Handle,
+    _stack_size: usize,
+    _id: *mut Handle,
+    _system_routine: Option<unsafe extern "C" fn()>,
+    start: StartRoutine,
+    _context: *mut c_void,
+    flags: ThreadCreationFlags,
+) -> NtStatus {
+    with(|kernel| {
+        kernel.check(
+            flags.contains(ThreadCreationFlags::SYSTEM_PROCESS),
+            "a thread of a module that ends with the title",
+        );
+        if kernel.no_threads {
+            return INSUFFICIENT_RESOURCES;
+        }
+        kernel.threads.push((start, flags));
+        kernel.open_handles += 1;
+        // SAFETY: the caller passes the address of its handle.
+        unsafe { *thread = Handle::from_raw(kernel.threads.len() as u32) };
+
+        SUCCESS
+    })
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn NtClose(handle: Handle) -> NtStatus {
+    with(|kernel| {
+        kernel.check(
+            !handle.is_null() && kernel.open_handles != 0,
+            "a close of no handle",
+        );
+        kernel.open_handles -= 1;
+    });
+
+    SUCCESS
 }
 
 #[unsafe(no_mangle)]

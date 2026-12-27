@@ -43,6 +43,7 @@ rust_test(
         "memory",
         "reports",
         "senders",
+        "threads",
         "timers",
         "two_drivers",
     ]
