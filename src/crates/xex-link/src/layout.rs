@@ -38,9 +38,7 @@ pub fn image_page_size(address: u32) -> Option<u32> {
 /// The loader protects whole pages, and takes a page as one kind: code,
 /// writable data or read-only data.
 pub fn free_rva(sections: &[pe::Section], size: u32, characteristics: u32, align: u32, page: u32) -> Option<u32> {
-    const RIGHTS: u32 = pe::SCN_MEM_EXECUTE | pe::SCN_MEM_WRITE;
-
-    let has_same_rights = |section: &pe::Section| (section.characteristics ^ characteristics) & RIGHTS == 0;
+    let has_same_rights = |section: &pe::Section| has_rights(section, characteristics);
     let is_free = |start: u32| {
         let Some(end) = start.checked_add(size) else {
             return false;
@@ -61,6 +59,31 @@ pub fn free_rva(sections: &[pe::Section], size: u32, characteristics: u32, align
         .min()
         .or_else(|| image_end(sections).checked_next_multiple_of(page))
         .filter(|start| start.checked_add(size).is_some())
+}
+
+/// As [`free_rva`], for bytes that are placed last and are not all zero. They
+/// go behind zeros at the end of the image: the file leaves zeros out only
+/// where other bytes follow them.
+pub fn last_free_rva(
+    sections: &[pe::Section],
+    size: u32,
+    characteristics: u32,
+    align: u32,
+    page: u32,
+) -> Option<u32> {
+    let last = sections.iter().max_by_key(|section| section.rva);
+    if last.is_some_and(|section| section.data.is_empty() && has_rights(section, characteristics)) {
+        return image_end(sections).checked_next_multiple_of(align).filter(|start| start.checked_add(size).is_some());
+    }
+
+    free_rva(sections, size, characteristics, align, page)
+}
+
+/// Whether `section` can share a page with bytes that get `characteristics`.
+fn has_rights(section: &pe::Section, characteristics: u32) -> bool {
+    const RIGHTS: u32 = pe::SCN_MEM_EXECUTE | pe::SCN_MEM_WRITE;
+
+    (section.characteristics ^ characteristics) & RIGHTS == 0
 }
 
 pub fn image_end(sections: &[pe::Section]) -> u32 {
@@ -102,6 +125,28 @@ mod tests {
         assert_eq!(place(0x90, DATA, 4), Some(0x312c));
         // The last pages can grow.
         assert_eq!(place(0x5000, DATA, 4), Some(0x312c));
+    }
+
+    #[test]
+    fn the_last_part_goes_behind_zeros_at_the_end() {
+        let mut sections = sections(0x8f1);
+        let place = |sections: &[pe::Section], rights| last_free_rva(sections, 4, rights, 4, SMALL_PAGE);
+
+        // Data in front of the zeros, with room between them.
+        sections[2].data = vec![1; 0xb8];
+        sections[3].rva += 0x100;
+        assert_eq!(free_rva(&sections, 4, DATA, 4, SMALL_PAGE), Some(0x30b8));
+        assert_eq!(place(&sections, DATA), Some(0x322c));
+
+        // Something else is last, so the zeros stay out of the file anyway.
+        sections.push(pe::Section {
+            name: [0; 8],
+            rva: 0x4000,
+            virtual_size: 4,
+            data: vec![1; 4],
+            characteristics: READ_ONLY,
+        });
+        assert_eq!(place(&sections, DATA), Some(0x30b8));
     }
 
     #[test]

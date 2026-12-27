@@ -26,6 +26,7 @@ use crate::imports::collect_variable_libraries;
 use crate::imports::collect_variables;
 use crate::imports::prepare_direct_imports;
 use crate::layout::free_rva;
+use crate::layout::last_free_rva;
 use crate::layout::page_size;
 use crate::manifest::Manifest;
 use crate::pdata::exception_directory;
@@ -130,32 +131,7 @@ fn elf_module(data: &[u8], manifest: &Manifest, resources: &[ResourceFile], relo
     let variables = collect_variables(&elf, &custom_libraries, &variable_libraries)?;
     let exports = collect_exports(&elf)?;
     let too_large = || XexLinkError::ImageTooLarge.into_report();
-    // Each thunk has one word in the IAT.
-    let iat_size = thunks.len() as u32 * WORD;
-    let loader_rva = free_rva(&sections, iat_size, IAT_ACCESS, WORD, page).ok_or_else(too_large)?;
-    let DirectImports { libraries: imports, iat: loader_data } = prepare_direct_imports(
-        &thunks,
-        &variables,
-        &mut sections,
-        base,
-        base + loader_rva,
-        manifest.imports.version,
-        manifest.imports.min_version,
-    )?;
-    let export_table = manifest_export_table(manifest, &exports, &sections, base)?;
-
-    if !loader_data.is_empty() {
-        debug_assert_eq!(loader_data.len() as u32, iat_size);
-        sections.push(pe::Section {
-            name: LOADER_SECTION,
-            rva: loader_rva,
-            virtual_size: iat_size,
-            data: loader_data,
-            characteristics: IAT_ACCESS,
-        });
-    }
-
-    let export_table = match export_table {
+    let export_table = match manifest_export_table(manifest, &exports, &sections, base)? {
         Some(table) => {
             let size = table.len() as u32;
             let rva = free_rva(&sections, size, EXPORT_TABLE_ACCESS, WORD, page).ok_or_else(too_large)?;
@@ -179,6 +155,29 @@ fn elf_module(data: &[u8], manifest: &Manifest, resources: &[ResourceFile], relo
         sections.push(placed.section);
         placed.entries
     };
+
+    // Each thunk has one word in the IAT.
+    let iat_size = thunks.len() as u32 * WORD;
+    let loader_rva = last_free_rva(&sections, iat_size, IAT_ACCESS, WORD, page).ok_or_else(too_large)?;
+    let DirectImports { libraries: imports, iat: loader_data } = prepare_direct_imports(
+        &thunks,
+        &variables,
+        &mut sections,
+        base,
+        base + loader_rva,
+        manifest.imports.version,
+        manifest.imports.min_version,
+    )?;
+    if !loader_data.is_empty() {
+        debug_assert_eq!(loader_data.len() as u32, iat_size);
+        sections.push(pe::Section {
+            name: LOADER_SECTION,
+            rva: loader_rva,
+            virtual_size: iat_size,
+            data: loader_data,
+            characteristics: IAT_ACCESS,
+        });
+    }
     // The section table of a PE file is in the order of the addresses.
     sections.sort_by_key(|section| section.rva);
 
