@@ -47,9 +47,11 @@ pub use crate::memory::PhysicalMemory;
 #[cfg(any(target_os = "xbox360", xbox360_docs))]
 pub use crate::panic::panic;
 pub use crate::pool::PoolBox;
+pub use crate::print::debug_print_text;
 pub use crate::spin_lock::SpinLock;
 pub use crate::thread::Thread;
 pub use crate::thread::ThreadClass;
+pub use crate::thread::sleep;
 
 /// The raw bindings this crate is built on.
 pub use xbox360_sys as sys;

@@ -63,6 +63,17 @@ where
         unsafe { core::slice::from_raw_parts(buffer.as_ptr(), self.block.filled() as usize) }
     }
 
+    /// As [`data`](Self::data), to be changed in place, for example by the
+    /// system that gets a received frame.
+    pub fn data_mut(&mut self) -> &mut [u8] {
+        let Some(buffer) = self.block.buffer() else {
+            return &mut [];
+        };
+
+        // SAFETY: as in `data`, and the handle is borrowed exclusively.
+        unsafe { core::slice::from_raw_parts_mut(buffer.as_ptr(), self.block.filled() as usize) }
+    }
+
     /// The bytes that the buffer can hold.
     pub fn capacity(&self) -> usize {
         self.block.capacity() as usize

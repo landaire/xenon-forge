@@ -103,7 +103,7 @@ impl TimerBlock {
     fn start(self: Pin<&'static Self>, after: Duration) {
         // The kernel takes a negative time as one from now on, and 0 as one
         // that has passed.
-        let after = units(after).max(1);
+        let after = kernel::time_units(after).max(1);
 
         // SAFETY: the objects are initialized and stay in place for ever. The
         // time is read first, so the kernel's is not before this one.
@@ -140,23 +140,6 @@ impl TimerBlock {
         }
 
         has_expired
-    }
-}
-
-/// In the kernel's units of 100 ns, up to the most that it can count.
-const fn units(time: Duration) -> i64 {
-    const PER_SECOND: u64 = 10_000_000;
-
-    // Without `as_nanos`, whose 128 bits need a large division.
-    let units = time
-        .as_secs()
-        .saturating_mul(PER_SECOND)
-        .saturating_add(time.subsec_nanos() as u64 / 100);
-
-    if units > i64::MAX as u64 {
-        i64::MAX
-    } else {
-        units as i64
     }
 }
 
@@ -228,16 +211,3 @@ where
 /// Which [`Timer`] of a device has expired.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TimerId(usize);
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn times_in_units_of_the_kernel() {
-        assert_eq!(units(Duration::ZERO), 0);
-        assert_eq!(units(Duration::from_nanos(199)), 1);
-        assert_eq!(units(Duration::from_millis(1500)), 15_000_000);
-        assert_eq!(units(Duration::MAX), i64::MAX);
-    }
-}

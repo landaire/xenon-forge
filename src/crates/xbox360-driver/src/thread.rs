@@ -1,6 +1,7 @@
 //! Threads of a module.
 
 use core::ffi::c_void;
+use core::time::Duration;
 
 use xbox360_sys::xboxkrnl::Handle;
 use xbox360_sys::xboxkrnl::ThreadCreationFlags;
@@ -43,6 +44,27 @@ pub enum ThreadClass {
     /// At once, and before the normal threads of a title. For a thread that
     /// waits nearly all the time, or works only for a moment.
     High,
+}
+
+/// Lets the thread sleep for at least `duration`, as a [`Thread`] does between
+/// two looks at what a driver has left for it. Like [`Lock`](crate::Lock), it
+/// is only for code below `DISPATCH_LEVEL`.
+#[cfg(any(target_os = "xbox360", xbox360_docs))]
+pub fn sleep(duration: Duration) {
+    use xbox360_sys::xboxkrnl::KeDelayExecutionThread;
+    use xbox360_sys::xboxkrnl::ProcessorMode;
+
+    // Below 0 for a time from now on.
+    let interval = -kernel::time_units(duration);
+
+    // SAFETY: the interval is valid for the call.
+    unsafe { KeDelayExecutionThread(ProcessorMode::Kernel, false, &interval) };
+}
+
+/// As on the console.
+#[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
+pub fn sleep(duration: Duration) {
+    std::thread::sleep(duration);
 }
 
 /// `KSTART_ROUTINE`.

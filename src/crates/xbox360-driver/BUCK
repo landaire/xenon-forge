@@ -23,6 +23,13 @@ rust_test(
     deps = ["//src/crates/xbox360-sys:xbox360-sys"],
 )
 
+# For the tests of other crates with USB drivers.
+export_file(
+    name = "simulation.rs",
+    src = "tests/simulation/mod.rs",
+    visibility = ["PUBLIC"],
+)
+
 # Drivers on a simulated kernel, which makes its calls in every order.
 [
     rust_test(

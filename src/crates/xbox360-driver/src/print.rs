@@ -38,6 +38,26 @@ macro_rules! debug_print {
     }};
 }
 
+/// Prints a text to the debug output as it is, such as a line that the program
+/// has put together with [`core::fmt::Write`]. The kernel ends it at a NUL and
+/// after 512 bytes.
+#[cfg(any(target_os = "xbox360", xbox360_docs))]
+pub fn debug_print_text(text: &str) {
+    // SAFETY: `%.*s` takes the length and the address of a text.
+    unsafe {
+        crate::sys::xboxkrnl::DbgPrint(c"%.*s".as_ptr().cast(), text.len() as u32, text.as_ptr());
+    }
+}
+
+/// As on the console.
+#[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
+pub fn debug_print_text(text: &str) {
+    let text = text.split('\0').next().unwrap_or_default();
+    let format = std::ffi::CString::new(text.replace('%', "%%")).unwrap_or_default();
+
+    print(&format, &[]);
+}
+
 /// A value that [`debug_print!`](crate::debug_print!) prints as a whole
 /// number of 32 bits.
 pub trait Print {

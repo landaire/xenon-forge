@@ -6,6 +6,7 @@
 
 use core::ffi::c_void;
 use core::ptr::NonNull;
+use core::time::Duration;
 
 use xbox360_sys::status::NtStatus;
 use xbox360_sys::xboxkrnl::Boolean;
@@ -123,9 +124,42 @@ functions! {
     fn UsbdQueueAsyncTransfer(device: NonNull<DeviceNode>, transfer: NonNull<AsyncTransfer>) -> ();
 }
 
+/// `time` in the kernel's units of 100 ns, up to the most that it can count.
+/// A part of a unit counts as one, so that nothing ends too early.
+pub(crate) const fn time_units(time: Duration) -> i64 {
+    const PER_SECOND: u64 = 10_000_000;
+
+    // Without `as_nanos`, whose 128 bits need a large division.
+    let units = time
+        .as_secs()
+        .saturating_mul(PER_SECOND)
+        .saturating_add(time.subsec_nanos().div_ceil(100) as u64);
+
+    if units > i64::MAX as u64 {
+        i64::MAX
+    } else {
+        units as i64
+    }
+}
+
 #[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
 unsafe extern "C" {
     /// `DbgPrint` with its arguments in an array: Rust programs cannot define
     /// a function with a variable number of them.
     pub(crate) fn SimulationPrint(format: *const u8, arguments: *const u32, count: usize);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn times_in_units_of_the_kernel() {
+        assert_eq!(time_units(Duration::ZERO), 0);
+        assert_eq!(time_units(Duration::from_nanos(1)), 1);
+        assert_eq!(time_units(Duration::from_nanos(200)), 2);
+        assert_eq!(time_units(Duration::from_nanos(201)), 3);
+        assert_eq!(time_units(Duration::from_millis(1500)), 15_000_000);
+        assert_eq!(time_units(Duration::MAX), i64::MAX);
+    }
 }
