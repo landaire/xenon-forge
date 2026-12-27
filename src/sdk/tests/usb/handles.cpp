@@ -16,8 +16,12 @@ int Live; /* the devices that are not destroyed yet */
 
 class Handles {
 public:
+    /* What SimulationChoose returns to Add, and to Completed. */
     static constexpr unsigned kRefuseAndKeep = 3;
-    static constexpr usb::Limits kLimits = {DEVICES, 2, 2, 8, true};
+    static constexpr unsigned kClose = 2;
+    static constexpr unsigned kReadAll = 8;
+    static constexpr usb::Limits kLimits = {
+        .Devices = DEVICES, .Endpoints = 2, .Transfers = 2, .TransferSize = 8, .Control = true};
 
     struct Device {
         usb::Input<Handles> Input;
@@ -36,7 +40,12 @@ public:
     };
     static Kept Keeps;
 
-    NTSTATUS Load() { return STATUS_SUCCESS; }
+    NTSTATUS Load(HANDLE Module) {
+        if (Module != SIMULATION_MODULE) {
+            SimulationFail("the driver gets the handle of another module");
+        }
+        return STATUS_SUCCESS;
+    }
 
     bool Supports(const usb::DeviceDescriptor &, const usb::InterfaceDescriptor &Interface) {
         return Interface && Interface.Class() == usb::ClassCode::Hid &&
@@ -125,6 +134,10 @@ public:
         if (Transfer.Length() > Transfer.Capacity()) {
             SimulationFail("a transfer with more data than it asked for");
         }
+        /* The simulation cancels with a byte at most. */
+        if (Status == STATUS_CANCELLED && Transfer.Length() > 1) {
+            SimulationFail("a cancelled transfer has the data of the last one");
+        }
         switch (SimulationChoose(10)) {
         case 0: /* reads on, after an error too */
             if (!NT_SUCCESS(Status)) {
@@ -146,7 +159,7 @@ public:
                 SimulationFail("an empty handle has something");
             }
             break;
-        case 2:
+        case kClose:
             Device->Input = {};
             Device->Output = {};
             break;
@@ -179,7 +192,7 @@ public:
                 (void)Keeps.Output.Write(Move(Transfer));
             }
             break;
-        case 8: /* reads with all transfers at a time; one that runs is not free */
+        case kReadAll: /* with all transfers at a time; one that runs is not free */
             Device->Input.Read(Move(Transfer));
             Device->Input.Read(Device.TakeTransfer());
             Device->Input.Read(Device.TakeTransfer());
@@ -250,6 +263,16 @@ void SimulationCases() {
         SimulationCheckRoom(DEVICES - 1);
         SimulationReset();
     }
+
+    /* A read is cancelled whose transfer had data before: Completed looks at its length. */
+    SimulationPlugIn();
+    SimulationChooseNext(Handles::kReadAll);
+    SimulationEndTransfer(0, 8);
+    SimulationChooseNext(Handles::kClose);
+    SimulationEndTransfer(1, 8);
+    SimulationEndCloses();
+    SimulationFinish();
+    SimulationReset();
 }
 
 void SimulationReset() {

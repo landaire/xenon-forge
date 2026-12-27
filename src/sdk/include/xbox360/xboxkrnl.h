@@ -5,6 +5,7 @@
 
 #include <xbox360/xboxkrnl/ntdef.h>
 #include <xbox360/xboxkrnl/ke.h>
+#include <xbox360/xboxkrnl/thread.h>
 #include <xbox360/xboxkrnl/ob.h>
 #include <xbox360/xboxkrnl/rtl.h>
 #include <xbox360/xboxkrnl/ex.h>

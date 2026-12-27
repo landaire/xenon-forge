@@ -3,7 +3,7 @@
  * comment (-verify): the error comes, and no other. Notes are not checked.
  */
 
-#include <xbox360/driver/usb.hpp>
+#include <xbox360/driver/usb_threads.hpp>
 
 namespace usb = xbox360::usb;
 using xbox360::Move;
@@ -11,17 +11,24 @@ using xbox360::Move;
 namespace {
 
 template <ULONG kSize> struct Driver {
-    static constexpr usb::Limits kLimits = {1, 1, 1, kSize, true};
+    static constexpr usb::Limits kLimits = {.Devices = 1, .TransferSize = kSize, .Control = true};
 
     struct Device {
         usb::Input<Driver> Input;
     };
 
-    NTSTATUS Load();
+    NTSTATUS Load(HANDLE);
     bool Supports(const usb::DeviceDescriptor &, const usb::InterfaceDescriptor &);
     void Add(usb::Offer<Driver> &);
     void Completed(usb::Connection<Driver> &, usb::Transfer<Driver>, NTSTATUS);
+    void Received(usb::Connection<Driver> &, int);
+    void SendFailed(usb::Connection<Driver> &, NTSTATUS);
 };
+
+struct Uncounted {
+    static constexpr usb::Limits kLimits = {.Endpoints = 2};
+};
+ULONG Size = sizeof(usb::Host<Uncounted>); // expected-error@xbox360/driver/usb.hpp:* {{set Devices in kLimits}}
 
 using Small = Driver<8>;
 using Large = Driver<64>;
@@ -57,6 +64,25 @@ void Keep(usb::Offer<Large> &Offer) {
     Keeps Kept = {Descriptor}; // expected-error {{implicitly-deleted copy constructor}}
 }
 
+/* What a driver gives to other threads has one place, and belongs to one driver. */
+void Share(usb::Offer<Small> &Offer, usb::Mailbox<Large, int, 4> &Commands,
+           usb::Outlet<Large, 1> &Frames, usb::Output<Small> Other, usb::Timer<Large> &Clock) {
+    usb::OutletOutcome Result;
+    usb::Mailbox<Large, int, 4> SecondMailbox = Commands; // expected-error {{implicitly-deleted copy constructor}}
+    usb::Outlet<Large, 1> SecondOutlet = Frames; // expected-error {{implicitly-deleted copy constructor}}
+    usb::Timer<Large> SecondTimer = Clock; // expected-error {{implicitly-deleted copy constructor}}
+    (void)Commands.Open(Offer); // expected-error@xbox360/driver/usb_threads.hpp:* {{no matching function for call to 'DeviceOf'}}
+    (void)Frames.Open(Offer, Move(Other), Result); // expected-error {{no matching member function for call to 'Open'}}
+}
+
+/* A driver that did not ask for timers has none, and an outlet has at most all transfers. */
+void Exceed(usb::Connection<Large> &Device, usb::Outlet<Large, 2> &Frames,
+            usb::Output<Large> Endpoint) {
+    usb::OutletOutcome Result;
+    (void)Device.TakeTimer(); // expected-error@xbox360/driver/usb.hpp:* {{set Timers in kLimits}} expected-error@xbox360/driver/usb.hpp:* {{no member named 'Blocks'}}
+    (void)Frames.Open(Device, Move(Endpoint), Result); // expected-error@xbox360/driver/usb_threads.hpp:* {{an outlet needs as many transfers}}
+}
+
 /* An offer and a connection stay where they are. */
 void Take(usb::Offer<Large> &Offer, usb::Connection<Large> &Device) {
     usb::Offer<Large> TakenOffer = Offer; // expected-error {{implicitly-deleted copy constructor}}
@@ -82,9 +108,9 @@ XBOX360_CALLBACK_AS(xbox360::MethodEntry<&Worker::Many>::Call, WorkerMany);
 
 /* A module lists a driver once. */
 template <> struct xbox360::Registration<Small> {
-    static bool Prepare();
+    static bool Prepare(HANDLE);
     static void Discard();
     static void Register();
 };
-BOOL Twice() { return xbox360::LoadModule<Small, Small>(); }
+BOOL Twice() { return xbox360::LoadModule<Small, Small>(nullptr); }
 // expected-error@xbox360/driver/module.hpp:* {{a module lists a driver only once}}

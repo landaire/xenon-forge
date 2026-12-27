@@ -28,6 +28,42 @@ xbox360_usb_driver_test(
     steps = 4,
 )
 
+# Timers of a device.
+xbox360_usb_driver_test(
+    name = "timers-test",
+    srcs = ["timers.cpp"],
+    devices = 2,
+    steps = 4,
+)
+
+# <xbox360/driver/usb_threads.hpp>, also with threads that send all the time.
+xbox360_usb_driver_test(
+    name = "senders-test",
+    srcs = ["senders.cpp"],
+    compatible_with = [
+        "prelude//os:linux",
+        "prelude//os:macos",
+    ],
+    devices = 2,
+    steps = 6,
+)
+
+# Handles of a device that the driver keeps, or gives to another device.
+xbox360_usb_driver_test(
+    name = "kept-handles-test",
+    srcs = ["kept_handles.cpp"],
+    devices = 2,
+    steps = 4,
+)
+
+# The threads of a module, which wait for the registration that can fail.
+xbox360_usb_driver_test(
+    name = "threads-test",
+    srcs = ["threads.cpp"],
+    devices = 1,
+    steps = 2,
+)
+
 # What the types forbid does not compile.
 xbox360_usb_misuse_test(
     name = "misuse-test",

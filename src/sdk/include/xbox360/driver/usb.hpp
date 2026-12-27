@@ -5,12 +5,14 @@
  * scope defines its entries for the kernel, and XBOX360_MODULE(Class) the
  * entry point of the module, which registers it.
  *
- *     static constexpr usb::Limits kLimits = ...;
+ *     static constexpr usb::Limits kLimits = {.Devices = 4};
  *     struct Device;     // what the driver keeps of one device
- *     NTSTATUS Load();   // the last step before the registration that can fail
+ *     // The last step before the registration that can fail. Module is for XexGetModuleSection.
+ *     NTSTATUS Load(HANDLE Module);
  *     bool Supports(const usb::DeviceDescriptor &, const usb::InterfaceDescriptor &);
  *     void Add(usb::Offer<Class> &);
  *     void Completed(usb::Connection<Class> &, usb::Transfer<Class>, NTSTATUS);
+ *     void Expired(usb::Connection<Class> &, usb::TimerId); // with Limits::Timers
  *
  * All but Load, and the destructor of Device, run at DISPATCH_LEVEL on
  * hardware thread 2, one at a time, and must not wait.
@@ -27,9 +29,12 @@
  * not mix. The kernel gives a transfer back to the driver that it belongs to,
  * and only that one knows the device and the buffer.
  *
+ * Other threads must not call any of this. <xbox360/driver/usb_threads.hpp> has
+ * what they give a device.
+ *
  * When a device is removed, its endpoints are closed, then its Device object
- * is destroyed, then the kernel gets the device back. Completed does not run
- * for it any more.
+ * is destroyed, then the kernel gets the device back. Completed and Expired do
+ * not run for it any more.
  */
 
 #ifndef XBOX360_DRIVER_USB_HPP
@@ -40,13 +45,14 @@
 
 namespace xbox360::usb {
 
-/* How many blocks a driver has. */
+/* How many blocks a driver has. Set by name what differs from these. */
 struct Limits {
-    ULONG Devices;        /* that it serves at a time; each interface counts */
-    ULONG Endpoints;      /* of a device, without the default endpoint */
-    ULONG Transfers;      /* of a device */
-    ULONG TransferSize;   /* bytes in the buffer of a transfer; at least one packet */
-    bool Control = false; /* whether the driver calls ControlIn and ControlOut */
+    ULONG Devices;           /* that it serves at a time; each interface counts */
+    ULONG Endpoints = 1;     /* of a device, without the default endpoint */
+    ULONG Transfers = 1;     /* of a device */
+    ULONG TransferSize = 64; /* bytes in the buffer of a transfer; at least one packet */
+    bool Control = false;    /* whether the driver calls ControlIn and ControlOut */
+    ULONG Timers = 0;        /* of a device */
 };
 
 /* The numbers of the USB specification. */
@@ -165,6 +171,15 @@ struct Request {
     USHORT Index; /* the interface or the endpoint, if the request is for one */
 };
 
+struct Milliseconds {
+    ULONG Count;
+};
+
+/* Which Timer of a device has expired. */
+enum class TimerId : ULONG {
+    None = 0xFFFFFFFF, /* of an empty handle */
+};
+
 namespace detail {
 
 /* The state of an endpoint block, 0 when it is free. */
@@ -190,7 +205,54 @@ struct TransferBlock : Pinned {
 /* An endpoint that is Open has a connection with a node. */
 struct ConnectionBase : Pinned {
     PUSBD_DEVICE_NODE Node;
+    /*
+     * How many mailboxes the device has open. What comes through one is for this device, so the
+     * next one gets another place until they are closed.
+     */
+    ULONG Mailboxes;
 };
+
+/* Prepares a call that the kernel makes in the order of the routines of USB drivers. */
+XBOX360_DRIVER_CODE inline void PrepareCall(PKDPC Call, PKDEFERRED_ROUTINE Routine,
+                                            PVOID Context) {
+    KeInitializeDpc(Call, Routine, Context);
+    Call->TargetNumber = 3; /* hardware thread 2, on which the kernel runs all of them */
+}
+
+/*
+ * The kernel can call the routine of a timer that was stopped: it takes all timers that are due off
+ * its list, and then calls their routines one after the other. The first can stop the second, or
+ * close its device. So a timer lies in the module, where nothing frees it, and remembers from when
+ * on it was meant to expire.
+ */
+struct TimerBlock : Pinned {
+    KDPC Call; /* its context is the ConnectionBase; first: the routine gets its address */
+    KTIMER Timer;
+    ULONGLONG Due; /* 0 while it is stopped */
+    TimerId Id;
+    bool Held;
+};
+
+template <ULONG kCount> struct TimerBlocks {
+    TimerBlock Blocks[kCount];
+};
+template <> struct TimerBlocks<0> {};
+
+XBOX360_DRIVER_CODE inline void StartTimer(TimerBlock *Block, ULONG Milliseconds) {
+    /* In units of 100 ns. The kernel takes a negative time as one from now on, and 0 as passed. */
+    LONGLONG After = Milliseconds != 0 ? Milliseconds * 10000LL : 1;
+
+    /* Read first, so the kernel's time is not before this one. */
+    Block->Due = KeQueryInterruptTime() + After;
+    KeSetTimerEx(&Block->Timer, -After, 0, &Block->Call);
+}
+
+XBOX360_DRIVER_CODE inline void StopTimer(TimerBlock *Block) {
+    if (Block->Due != 0) {
+        Block->Due = 0;
+        KeCancelTimer(&Block->Timer);
+    }
+}
 
 inline ConnectionBase *ConnectionOf(EndpointBlock *Endpoint) {
     return static_cast<ConnectionBase *>(Endpoint->Close.CompletionContext);
@@ -202,19 +264,27 @@ XBOX360_DRIVER_CODE inline void BeginClose(EndpointBlock *Endpoint, UCHAR State)
     UsbdQueueCloseEndpoint(ConnectionOf(Endpoint)->Node, &Endpoint->Close);
 }
 
-/* Gives the block and its buffer to the kernel. */
-XBOX360_DRIVER_CODE inline void Start(EndpointBlock *Endpoint, TransferBlock *Block, ULONG Length,
-                                      bool Input) {
+/* Gives the block and its buffer to the kernel, and the routine of the block the context. */
+__attribute__((always_inline)) inline void StartFor(PVOID Context, EndpointBlock *Endpoint,
+                                                    TransferBlock *Block, ULONG Length,
+                                                    bool Input) {
     PUSBD_ASYNC_TRANSFER Transfer = &Block->Request.Transfer;
 
     Block->Endpoint = Endpoint->Address;
-    Transfer->CompletionContext = ConnectionOf(Endpoint);
+    Transfer->CompletionContext = Context;
     Transfer->EndpointHandle = Endpoint->Close.EndpointHandle;
     Transfer->AllowShortTransfer = Input;
     /* Without data only a control transfer is allowed, and only with no buffer. */
     Transfer->TransferBuffer = Length != 0 ? Block->Buffer : nullptr;
     Transfer->TransferLength = Length;
+    /* The driver of a high-speed controller cancels without a count, and the last one would stay. */
+    Transfer->TransferLengthCompleted = 0;
     UsbdQueueAsyncTransfer(ConnectionOf(Endpoint)->Node, Transfer);
+}
+
+XBOX360_DRIVER_CODE inline void Start(EndpointBlock *Endpoint, TransferBlock *Block, ULONG Length,
+                                      bool Input) {
+    StartFor(ConnectionOf(Endpoint), Endpoint, Block, Length, Input);
 }
 
 /*
@@ -223,6 +293,9 @@ XBOX360_DRIVER_CODE inline void Start(EndpointBlock *Endpoint, TransferBlock *Bl
  * first.
  */
 constexpr ULONG kRequestLimit = 0x4000;
+
+/* What <xbox360/driver/usb_threads.hpp> does with the handles. */
+template <typename Driver> struct Access;
 
 } // namespace detail
 
@@ -284,6 +357,7 @@ private:
     template <typename, typename> friend class Endpoint;
     friend Connection<Driver>;
     friend Host<Driver>;
+    friend detail::Access<Driver>;
 
     explicit Transfer(detail::TransferBlock *Owned) : Block(Owned) {}
 
@@ -372,6 +446,7 @@ public:
 
 private:
     friend Connection<Driver>;
+    friend detail::Access<Driver>;
 
     explicit Endpoint(detail::EndpointBlock *Owned) : Block(Owned) {}
 
@@ -405,6 +480,69 @@ private:
 template <typename Driver> using Input = Endpoint<Driver, In>;
 template <typename Driver> using Output = Endpoint<Driver, Out>;
 
+/*
+ * A timer of a device. It expires once for each start, with a call of Expired. One that is to
+ * repeat is started again there. The destructor stops it. After that, and after the removal of the
+ * device, no call comes.
+ */
+template <typename Driver> class Timer {
+public:
+    Timer() = default;
+    Timer(Timer &&Other) noexcept : Block(Other.Release()) {}
+    Timer &operator=(Timer &&Other) noexcept {
+        detail::TimerBlock *Owned = Other.Release();
+
+        Free();
+        Block = Owned;
+        return *this;
+    }
+    ~Timer() { Free(); }
+
+    explicit operator bool() const { return Block != nullptr; }
+
+    /*
+     * Lets the timer expire once, after this time or up to some milliseconds later. If it runs
+     * already, only the new time counts.
+     */
+    void Start(Milliseconds After) const {
+        if (Block != nullptr) {
+            detail::StartTimer(Block, After.Count);
+        }
+    }
+    void Stop() const {
+        if (Block != nullptr) {
+            detail::StopTimer(Block);
+        }
+    }
+
+    /* Whether Expired will still be called. */
+    bool IsRunning() const { return Block != nullptr && Block->Due != 0; }
+
+    /* Tells the timers of a device apart. */
+    TimerId Id() const { return Block != nullptr ? Block->Id : TimerId::None; }
+
+private:
+    friend Connection<Driver>;
+
+    explicit Timer(detail::TimerBlock *Owned) : Block(Owned) {}
+
+    detail::TimerBlock *Release() {
+        detail::TimerBlock *Owned = Block;
+
+        Block = nullptr;
+        return Owned;
+    }
+
+    void Free() {
+        if (Block != nullptr) {
+            detail::StopTimer(Block);
+            Block->Held = false;
+        }
+    }
+
+    detail::TimerBlock *Block = nullptr;
+};
+
 /* A device that the driver serves. `Connection->Member` is a member of its Device object. */
 template <typename Driver> class Connection : private detail::ConnectionBase {
 public:
@@ -422,6 +560,18 @@ public:
             }
         }
         return Transfer<Driver>();
+    }
+
+    /* A timer of the device that is free, or an empty handle. */
+    Timer<Driver> TakeTimer() {
+        static_assert(Driver::kLimits.Timers != 0, "set Timers in kLimits");
+        for (detail::TimerBlock &Block : Timers.Blocks) {
+            if (!Block.Held) {
+                Block.Held = true;
+                return Timer<Driver>(&Block);
+            }
+        }
+        return Timer<Driver>();
     }
 
     /*
@@ -454,6 +604,7 @@ public:
 private:
     friend Host<Driver>;
     friend Offer<Driver>;
+    friend detail::Access<Driver>;
 
     static constexpr ULONG kBlocks = Driver::kLimits.Endpoints + Driver::kLimits.Control;
 
@@ -536,12 +687,19 @@ private:
      * that is open or closing has a node.
      */
     bool IsFree() const {
-        if (Node != nullptr || !IsNone(detail::kHeld)) {
+        if (Node != nullptr || Mailboxes != 0 || !IsNone(detail::kHeld)) {
             return false;
         }
         for (const detail::TransferBlock &Block : Transfers) {
             if (Block.Held) {
                 return false;
+            }
+        }
+        if constexpr (Driver::kLimits.Timers != 0) {
+            for (const detail::TimerBlock &Block : Timers.Blocks) {
+                if (Block.Held) {
+                    return false;
+                }
             }
         }
         return true;
@@ -595,6 +753,7 @@ private:
     Place<typename Driver::Device> Object;
     detail::EndpointBlock Endpoints[kBlocks];
     detail::TransferBlock Transfers[Driver::kLimits.Transfers];
+    [[no_unique_address]] detail::TimerBlocks<Driver::kLimits.Timers> Timers;
 };
 
 /*
@@ -629,6 +788,7 @@ public:
 
     /* As those of Connection. */
     Transfer<Driver> TakeTransfer() { return Offered.TakeTransfer(); }
+    Timer<Driver> TakeTimer() { return Offered.TakeTimer(); }
 
     template <typename Direction>
     [[nodiscard]] Endpoint<Driver, Direction> Open(const EndpointDescriptor<Direction> &Descriptor,
@@ -647,6 +807,7 @@ public:
 
 private:
     friend Host<Driver>;
+    friend detail::Access<Driver>;
 
     explicit Offer(Connection<Driver> &Free) : Offered(Free) {}
 
@@ -657,13 +818,14 @@ private:
 template <typename Driver> class Host {
     static constexpr Limits kLimits = Driver::kLimits;
 
-    static_assert(kLimits.Devices != 0 && kLimits.Transfers != 0 && kLimits.TransferSize != 0);
+    static_assert(kLimits.Devices != 0, "set Devices in kLimits");
+    static_assert(kLimits.Transfers != 0 && kLimits.TransferSize != 0);
     static_assert(kLimits.Endpoints != 0 || kLimits.Control);
-    static_assert(1ULL * kLimits.Devices * kLimits.Transfers <= 0xFFFFFFFF / kLimits.TransferSize,
+    static_assert(1ULL * kLimits.Devices * kLimits.Transfers <= 0x7FFFFFFF / kLimits.TransferSize,
                   "the buffers of the driver do not fit in memory");
 
 public:
-    XBOX360_DRIVER_CODE static bool Prepare(PUSBD_DRIVER_SUPPORTS_DEVICE Supports,
+    XBOX360_DRIVER_CODE static bool Prepare(HANDLE Module, PUSBD_DRIVER_SUPPORTS_DEVICE Supports,
                                             PUSBD_DRIVER_ADD_DEVICE Add,
                                             PUSBD_DRIVER_REMOVE_DEVICE Remove,
                                             PUSBD_ASYNC_TRANSFER_COMPLETION Completed,
@@ -692,11 +854,27 @@ public:
         Object.AddDevice = Add;
         Object.RemoveDevice = Remove;
         Instance.Create();
-        if (!NT_SUCCESS(Instance.Get().Load())) {
+        if (!NT_SUCCESS(Instance.Get().Load(Module))) {
             Discard();
             return false;
         }
         return true;
+    }
+
+    /* Before the registration. A driver without timers does not refer to the routine. */
+    static void PrepareTimers([[maybe_unused]] PKDEFERRED_ROUTINE Expired) {
+        if constexpr (kLimits.Timers != 0) {
+            for (Connection<Driver> &Device : Devices) {
+                ULONG Index = 0;
+
+                for (detail::TimerBlock &Block : Device.Timers.Blocks) {
+                    detail::PrepareCall(&Block.Call, Expired,
+                                        static_cast<detail::ConnectionBase *>(&Device));
+                    KeInitializeTimerEx(&Block.Timer, NotificationTimer, PROCESS_TYPE_SYSTEM);
+                    Block.Id = TimerId{Index++};
+                }
+            }
+        }
     }
 
     static void Discard() {
@@ -765,6 +943,30 @@ public:
         ConnectionOf(Raw->CompletionContext)->FinishRemoval();
     }
 
+    XBOX360_DRIVER_CODE static VOID TimerExpired(PKDPC Call, PVOID Context, PVOID, PVOID) {
+        if constexpr (kLimits.Timers != 0) {
+            detail::TimerBlock *Block = reinterpret_cast<detail::TimerBlock *>(Call);
+            Connection<Driver> *Device = ConnectionOf(Context);
+
+            /* Else it was stopped, or started anew, after the kernel had decided to call. */
+            if (Block->Due != 0 && Block->Due <= KeQueryInterruptTime()) {
+                Block->Due = 0;
+                if (Device->IsServed()) {
+                    Instance.Get().Expired(*Device, Block->Id);
+                }
+            }
+        }
+    }
+
+    /* Calls the function with the driver and the device. False if the device was removed. */
+    template <typename Function> static bool Serve(Connection<Driver> &Device, Function Call) {
+        if (!Device.IsServed()) {
+            return false;
+        }
+        Call(Instance.Get(), Device);
+        return true;
+    }
+
 private:
     static Connection<Driver> *ConnectionOf(PVOID Context) {
         return static_cast<Connection<Driver> *>(static_cast<detail::ConnectionBase *>(Context));
@@ -795,10 +997,14 @@ private:
     XBOX360_CALLBACK_AS(::xbox360::usb::Host<Driver>::RemoveDevice, Driver##_remove);              \
     XBOX360_CALLBACK_AS(::xbox360::usb::Host<Driver>::TransferCompleted, Driver##_completed);      \
     XBOX360_CALLBACK_AS(::xbox360::usb::Host<Driver>::EndpointClosed, Driver##_closed);            \
+    XBOX360_CALLBACK_AS(::xbox360::usb::Host<Driver>::TimerExpired, Driver##_expired);             \
     template <> struct xbox360::Registration<Driver> : ::xbox360::usb::Host<Driver> {              \
-        static bool Prepare() {                                                                    \
+        static bool Prepare(HANDLE Module) {                                                       \
             using Host = ::xbox360::usb::Host<Driver>;                                             \
-            return Host::Prepare(XBOX360_CALLBACK_AS_OF(Host::SupportsDevice, Driver##_supports),  \
+                                                                                                   \
+            Host::PrepareTimers(XBOX360_CALLBACK_AS_OF(Host::TimerExpired, Driver##_expired));     \
+            return Host::Prepare(Module,                                                           \
+                                 XBOX360_CALLBACK_AS_OF(Host::SupportsDevice, Driver##_supports),  \
                                  XBOX360_CALLBACK_AS_OF(Host::AddDevice, Driver##_add),            \
                                  XBOX360_CALLBACK_AS_OF(Host::RemoveDevice, Driver##_remove),      \
                                  XBOX360_CALLBACK_AS_OF(Host::TransferCompleted,                   \

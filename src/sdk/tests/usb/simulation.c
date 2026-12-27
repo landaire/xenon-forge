@@ -14,7 +14,12 @@
  *
  * With ODD_KERNEL the kernel also does what it does only when something else is
  * at fault: it counts more bytes than a transfer asked for, and it removes a
- * device a second time, as when the driver of another interface answers late.
+ * device a second time, as when the driver of another interface answers late. It
+ * also cancels as its driver of high-speed controllers does, without a count.
+ *
+ * A timer expires in two steps, as in the kernel: it leaves the list, and later its routine is
+ * called, which a stop in between does not prevent. Calls for the queue and spin locks may come
+ * from other threads.
  */
 
 #include "simulation.h"
@@ -38,6 +43,9 @@
 #define EVENTS_MAX      1024
 #define ALLOCATIONS_MAX 8
 #define DRIVERS_MAX     8
+#define TIMERS_MAX      64
+#define THREADS_MAX     4
+#define CALLS_MAX       256
 
 /* What the driver finds in memory that is not its own any more. */
 #define GONE 0xDD
@@ -145,6 +153,33 @@ static ULONG RunCount;
 static CLOSE Closes[CLOSES_MAX];
 static ULONG CloseCount;
 
+/* A timer that is set. */
+typedef struct _TIMER {
+    PKTIMER Timer;
+    PKDPC Call;
+    ULONGLONG Due;
+} TIMER;
+
+static TIMER Timers[TIMERS_MAX];
+static ULONG TimerCount;
+static PKDPC DueCalls[CALLS_MAX]; /* of timers that left the list */
+static ULONG DueCount;
+static ULONGLONG Time = 1000;
+
+/* Every thread puts calls in the queue, so it has a lock. */
+static KSPIN_LOCK QueueLock;
+static PKDPC Queue[CALLS_MAX];
+static ULONG QueueCount;
+static _Thread_local ULONG LocksHeld;
+
+/* The threads that the module has started, and how many of their handles are open. */
+static struct {
+    PKSTART_ROUTINE Routine;
+    ULONG Flags;
+} Threads[THREADS_MAX];
+static ULONG ThreadCount;
+static ULONG HandleCount;
+
 static BOOL InDriver; /* a routine of the driver runs */
 static ULONG Answers;
 static BOOL OpenFails;
@@ -215,6 +250,8 @@ unsigned SimulationChoose(unsigned Count) {
 
 __attribute__((weak)) void SimulationReset(void) {}
 __attribute__((weak)) void SimulationCases(void) {}
+__attribute__((weak)) unsigned SimulationRequests(void) { return 0; }
+__attribute__((weak)) void SimulationRequest(unsigned Request) { (void)Request; }
 
 void SimulationChooseNext(unsigned Next) { NextChoice = Next; }
 
@@ -300,9 +337,12 @@ static void EndRun(ULONG Index, NTSTATUS Status, ULONG Length) {
     EndRunCounting(Index, Status, Length, Length);
 }
 
-/* Cancels the transfers of an endpoint that closes; of the first a part may have come. */
+/*
+ * Cancels the transfers of an endpoint that closes; of the first a part may have come. Without a
+ * count a transfer keeps the one that it was queued with.
+ */
 static void CancelRuns(const CLOSE *Close) {
-    ULONG Length = 1;
+    BOOL IsFirst = TRUE;
     ULONG Run;
 
     for (Run = 0; Run < RunCount;) {
@@ -310,8 +350,12 @@ static void CancelRuns(const CLOSE *Close) {
 
         if (Runs[Run].Owner == Close->Owner &&
             Transfer->EndpointHandle == Close->Copy.EndpointHandle) {
-            EndRun(Run, STATUS_CANCELLED, Transfer->TransferLength != 0 ? Length : 0);
-            Length = 0;
+            if (!ODD_KERNEL && IsFirst && Transfer->TransferLength != 0) {
+                EndRun(Run, STATUS_CANCELLED, 1);
+            } else {
+                EndRunCounting(Run, STATUS_CANCELLED, 0, Transfer->TransferLengthCompleted);
+            }
+            IsFirst = FALSE;
             Run = 0;
         } else {
             Run++;
@@ -362,6 +406,43 @@ static void EndCloses(ULONG First, ULONG Count) {
             EndClose(&Ended[Index]);
         }
     }
+}
+
+/* `Copy` is what the kernel read when it took the call, which can be asked for again since. */
+static void CallDeferred(PKDPC Call, KDPC Copy) {
+    CHECK(Copy.TargetNumber == 3, "a call on another hardware thread than the other routines");
+    InDriver = TRUE;
+    Copy.DeferredRoutine(Call, Copy.DeferredContext, Copy.SystemArgument1, Copy.SystemArgument2);
+    InDriver = FALSE;
+    CHECK(LocksHeld == 0, "a routine returned with a lock");
+}
+
+/* The timer expires, and leaves the list. */
+static void MakeDue(ULONG Index) {
+    CHECK(DueCount < CALLS_MAX, "a sequence with too many calls");
+    if (Time < Timers[Index].Due) {
+        Time = Timers[Index].Due;
+    }
+    DueCalls[DueCount++] = Timers[Index].Call;
+    memmove(&Timers[Index], &Timers[Index + 1], (--TimerCount - Index) * sizeof(TIMER));
+}
+
+static void CallDue(ULONG Index) {
+    PKDPC Call = DueCalls[Index];
+
+    memmove(&DueCalls[Index], &DueCalls[Index + 1], (--DueCount - Index) * sizeof(PKDPC));
+    CallDeferred(Call, *Call);
+}
+
+/* A call leaves the queue before its routine runs, so that can ask for it again. */
+static void CallQueued(void) {
+    KIRQL Level = KfAcquireSpinLock(&QueueLock);
+    PKDPC Call = Queue[0];
+    KDPC Copy = *Call;
+
+    memmove(&Queue[0], &Queue[1], --QueueCount * sizeof(PKDPC));
+    KfReleaseSpinLock(&QueueLock, Level);
+    CallDeferred(Call, Copy);
 }
 
 /* Offers the interfaces of a device one after the other. */
@@ -498,6 +579,13 @@ static void Finish(void) {
         EndCloses(0, CloseCount);
     }
     CHECK(RunCount == 0, "a transfer runs without an endpoint");
+    CHECK(TimerCount == 0, "a timer runs after the end of its device");
+    while (DueCount != 0) {
+        CallDue(0);
+    }
+    while (SimulationQueued() != 0) {
+        CallQueued();
+    }
     for (Index = 0; Index < ENDPOINTS_MAX; Index++) {
         CHECK(Endpoints[Index].Owner == NULL, "an endpoint was never closed");
     }
@@ -525,6 +613,11 @@ typedef enum _STEP {
     FAIL,
     CLOSE_ONE,
     CLOSE_ALL,
+    TIMER_EXPIRES,
+    TIMER_IS_DUE,
+    CALL_DUE,
+    CALL_QUEUED,
+    REQUEST,
 } STEP;
 
 typedef struct _MOVE {
@@ -576,6 +669,19 @@ static ULONG FindMoves(MOVE *Moves) {
     if (CloseCount > 1) {
         Count = AddMove(Moves, Count, CLOSE_ALL, 0);
     }
+    for (Index = 0; Index < TimerCount; Index++) {
+        Count = AddMove(Moves, Count, TIMER_EXPIRES, Index);
+        Count = AddMove(Moves, Count, TIMER_IS_DUE, Index);
+    }
+    for (Index = 0; Index < DueCount; Index++) {
+        Count = AddMove(Moves, Count, CALL_DUE, Index);
+    }
+    if (SimulationQueued() != 0) {
+        Count = AddMove(Moves, Count, CALL_QUEUED, 0);
+    }
+    for (Index = 0; Index < SimulationRequests(); Index++) {
+        Count = AddMove(Moves, Count, REQUEST, Index);
+    }
     return Count;
 }
 
@@ -626,10 +732,96 @@ static void Make(MOVE Move) {
         Event("all closes end", 0, 0);
         EndCloses(0, CloseCount);
         break;
+    case TIMER_EXPIRES:
+        SimulationExpire(Move.Index);
+        break;
+    case TIMER_IS_DUE:
+        SimulationExpireLater(Move.Index);
+        break;
+    case CALL_DUE:
+        SimulationCallDue(Move.Index);
+        break;
+    case CALL_QUEUED:
+        SimulationCallQueued();
+        break;
+    case REQUEST:
+        Event("request %u of another thread", Move.Index, 0);
+        SimulationRequest(Move.Index);
+        break;
     }
 }
 
 void SimulationPlugIn(void) { PlugInOne(0, &Gamepad); }
+
+void SimulationUnplug(void) { Unplug(0); }
+
+void SimulationEndTransfer(unsigned Index, unsigned Length) {
+    CHECK(Index < RunCount && Length <= Runs[Index].Copy.Transfer.TransferLength,
+          "no transfer %u of %u bytes", Index, Length);
+    EndRun(Index, STATUS_SUCCESS, Length);
+}
+
+void SimulationFailTransfer(unsigned Index) {
+    CHECK(Index < RunCount, "no transfer %u", Index);
+    EndRun(Index, STATUS_UNSUCCESSFUL, 0);
+}
+
+unsigned SimulationTransfers(void) { return RunCount; }
+
+const unsigned char *SimulationSent(unsigned Index, unsigned *Length) {
+    CHECK(Index < RunCount && !Runs[Index].Input, "no transfer %u to the device", Index);
+    *Length = Runs[Index].Copy.Transfer.TransferLength;
+    return Runs[Index].Copy.Transfer.TransferBuffer;
+}
+
+unsigned long long SimulationTime(void) { return Time; }
+
+unsigned SimulationTimers(void) { return TimerCount; }
+
+void SimulationExpire(unsigned Index) {
+    Event("timer %u expires", Index, 0);
+    MakeDue(Index);
+    CallDue(DueCount - 1);
+}
+
+void SimulationExpireLater(unsigned Index) {
+    Event("timer %u expires, and is called later", Index, 0);
+    MakeDue(Index);
+}
+
+void SimulationCallDue(unsigned Index) {
+    Event("the call %u of a timer comes", Index, 0);
+    CallDue(Index);
+}
+
+unsigned SimulationQueued(void) {
+    KIRQL Level = KfAcquireSpinLock(&QueueLock);
+    unsigned Count = QueueCount;
+
+    KfReleaseSpinLock(&QueueLock, Level);
+    return Count;
+}
+
+void SimulationCallQueued(void) {
+    Event("the queued call comes", 0, 0);
+    CallQueued();
+}
+
+unsigned SimulationThreads(void) {
+    return ThreadCount;
+}
+
+unsigned SimulationThreadFlags(unsigned Index) {
+    return Threads[Index].Flags;
+}
+
+void SimulationRunThread(unsigned Index) {
+    Threads[Index].Routine(NULL);
+}
+
+void SimulationCheckUnlocked(void) {
+    CHECK(LocksHeld == 0, "code of the driver runs with a lock");
+}
 
 void SimulationEndCloses(void) { EndCloses(0, CloseCount); }
 
@@ -771,13 +963,14 @@ int main(void) {
 
     printf("the module loads\n");
     /* With memory for only some of its drivers a module does not load and leaves nothing behind. */
-    while (AllocationsLeft = Allocations, !DllMain(NULL, DLL_PROCESS_ATTACH, NULL)) {
-        CHECK(DriverCount == 0 && AllocationCount == 0,
+    while (AllocationsLeft = Allocations, !DllMain(SIMULATION_MODULE, DLL_PROCESS_ATTACH, NULL)) {
+        CHECK(DriverCount == 0 && AllocationCount == 0 && ThreadCount == 0,
               "a module that did not load left something behind");
         CHECK(Allocations++ < ALLOCATIONS_MAX, "the module does not load");
     }
     CHECK(Allocations != 0, "the module loaded without memory");
     CHECK(DriverCount != 0, "the module loaded without a driver");
+    CHECK(HandleCount == 0, "the module keeps the handle of a thread");
 
     CheckNoInterface();
     CheckRoom();
@@ -787,9 +980,30 @@ int main(void) {
     CheckRoom();
     Sequences = RunSequences();
     CheckRoom();
-    CHECK(DllMain(NULL, DLL_PROCESS_DETACH, NULL), "the module lets itself be unloaded");
+    CHECK(DllMain(SIMULATION_MODULE, DLL_PROCESS_DETACH, NULL), "the module lets itself be unloaded");
     fprintf(stderr, "%lu sequences of %d steps\n", Sequences, STEPS);
     return 0;
+}
+
+/* Starts none: SimulationRunThread runs it. */
+NTSTATUS ExCreateThread(HANDLE *Handle, SIZE_T StackSize, HANDLE *Id, PKSYSTEM_ROUTINE System,
+                        PKSTART_ROUTINE Routine, PVOID Context, ULONG Flags) {
+    (void)StackSize;
+    (void)Id;
+    CHECK((Flags & EX_CREATE_FLAG_SYSTEM) != 0, "a thread of a module that ends with the title");
+    CHECK(System == NULL && Context == NULL, "a thread that the simulation does not run");
+    CHECK(ThreadCount < THREADS_MAX, "a module with too many threads");
+    Threads[ThreadCount].Routine = Routine;
+    Threads[ThreadCount++].Flags = Flags;
+    HandleCount++;
+    *Handle = &Threads[ThreadCount - 1];
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS NtClose(HANDLE Handle) {
+    CHECK(Handle != NULL && HandleCount != 0, "a close of no handle");
+    HandleCount--;
+    return STATUS_SUCCESS;
 }
 
 VOID DbgPrint(const char *Format, ...) {
@@ -832,6 +1046,91 @@ VOID MmFreePhysicalMemory(LONG MemoryRegionType, PVOID BaseAddress) {
     CHECK(Index < AllocationCount, "a release of memory that is not allocated");
     free(BaseAddress);
     Allocations[Index] = Allocations[--AllocationCount];
+}
+
+VOID KeInitializeDpc(PKDPC Dpc, PKDEFERRED_ROUTINE DeferredRoutine, PVOID DeferredContext) {
+    KIRQL Level = KfAcquireSpinLock(&QueueLock);
+    ULONG Index;
+
+    for (Index = 0; Index < QueueCount; Index++) {
+        CHECK(Queue[Index] != Dpc, "a call was initialized while the kernel had it");
+    }
+    KfReleaseSpinLock(&QueueLock, Level);
+    for (Index = 0; Index < DueCount; Index++) {
+        CHECK(DueCalls[Index] != Dpc, "a call was initialized while the kernel had it");
+    }
+    memset(Dpc, 0, sizeof(*Dpc));
+    Dpc->Type = 0x13;
+    Dpc->DeferredRoutine = DeferredRoutine;
+    Dpc->DeferredContext = DeferredContext;
+}
+
+LOGICAL KeInsertQueueDpc(PKDPC Dpc, PVOID SystemArgument1, PVOID SystemArgument2) {
+    KIRQL Level = KfAcquireSpinLock(&QueueLock);
+    LOGICAL New = TRUE;
+    ULONG Index;
+
+    CHECK(Dpc->DeferredRoutine != NULL, "a call that is not initialized");
+    for (Index = 0; Index < QueueCount; Index++) {
+        New &= Queue[Index] != Dpc;
+    }
+    if (New) {
+        CHECK(QueueCount < CALLS_MAX, "a sequence with too many calls");
+        Dpc->SystemArgument1 = SystemArgument1;
+        Dpc->SystemArgument2 = SystemArgument2;
+        Queue[QueueCount++] = Dpc;
+    }
+    KfReleaseSpinLock(&QueueLock, Level);
+    return New;
+}
+
+VOID KeInitializeTimerEx(PKTIMER Timer, TIMER_TYPE Type, KPROCESS_TYPE ProcessType) {
+    CHECK(!InDriver && Type == NotificationTimer && ProcessType == PROCESS_TYPE_SYSTEM,
+          "a timer that is not one of the system, or that is initialized while it is used");
+    memset(Timer, 0, sizeof(*Timer));
+    Timer->Header.Type = 8;
+}
+
+static BOOL RemoveTimer(PKTIMER Timer) {
+    ULONG Index;
+
+    CHECK(InDriver && Timer->Header.Type == 8, "a timer that is not initialized");
+    for (Index = 0; Index < TimerCount; Index++) {
+        if (Timers[Index].Timer == Timer) {
+            memmove(&Timers[Index], &Timers[Index + 1], (--TimerCount - Index) * sizeof(TIMER));
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+BOOLEAN KeSetTimerEx(PKTIMER Timer, LONGLONG DueTime, LONG Period, PKDPC Dpc) {
+    BOOL Set = RemoveTimer(Timer);
+
+    CHECK(DueTime < 0 && Period == 0, "a time that is not from now on");
+    CHECK(Dpc->DeferredRoutine != NULL, "a call that is not initialized");
+    CHECK(TimerCount < TIMERS_MAX, "a sequence with too many timers");
+    Timers[TimerCount].Timer = Timer;
+    Timers[TimerCount].Call = Dpc;
+    Timers[TimerCount++].Due = Time - DueTime;
+    return Set;
+}
+
+BOOLEAN KeCancelTimer(PKTIMER Timer) { return RemoveTimer(Timer); }
+
+ULONGLONG KeQueryInterruptTime(VOID) { return Time; }
+
+KIRQL KfAcquireSpinLock(PKSPIN_LOCK SpinLock) {
+    while (__atomic_exchange_n(SpinLock, 1, __ATOMIC_ACQUIRE) != 0) {
+    }
+    LocksHeld++;
+    return 0;
+}
+
+VOID KfReleaseSpinLock(PKSPIN_LOCK SpinLock, KIRQL OldIrql) {
+    (void)OldIrql;
+    LocksHeld--;
+    __atomic_store_n(SpinLock, 0, __ATOMIC_RELEASE);
 }
 
 VOID UsbdRegisterDriverObject(PUSBD_DRIVER_OBJECT DriverObject) {

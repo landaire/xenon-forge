@@ -16,7 +16,8 @@ namespace {
 /* Reads the reports of the interfaces with this protocol. */
 template <usb::ProtocolCode kProtocol, usb::TransferType kType, ULONG kSize> class Reader {
 public:
-    static constexpr usb::Limits kLimits = {DEVICES, 1, 2, kSize, true};
+    static constexpr usb::Limits kLimits = {
+        .Devices = DEVICES, .Transfers = 2, .TransferSize = kSize, .Control = true};
 
     struct Device {
         usb::Input<Reader> Input;
@@ -24,7 +25,7 @@ public:
         const ULONG Size;           /* constant, though the place is used again */
     };
 
-    NTSTATUS Load() { return STATUS_SUCCESS; }
+    NTSTATUS Load(HANDLE) { return STATUS_SUCCESS; }
 
     bool Supports(const usb::DeviceDescriptor &, const usb::InterfaceDescriptor &Interface) {
         return Interface && Interface.Protocol() == kProtocol;

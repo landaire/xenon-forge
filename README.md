@@ -273,6 +273,8 @@ A USB driver is a system module that registers with the kernel. There are types 
 - For C++, [`<xbox360/driver/usb.hpp>`](/src/sdk/include/xbox360/driver/usb.hpp).
 - For Rust, the crate [`xbox360-driver`](/src/crates/xbox360-driver).
 
+Both have timers, threads of a module, locks, and messages and data that other threads give a driver. In C++ those are in [`usb_threads.hpp`, `thread.hpp`, `lock.hpp` and `spin_lock.hpp`](/src/sdk/include/xbox360/driver) beside it.
+
 In C, call the kernel's functions in `<xbox360/xboxkrnl/usbd.h>`.
 
 `xbox360_usb_driver_test` runs a driver in C or C++ on your computer. A simulated kernel plugs devices in, pulls them out and ends transfers, in every order. The test fails when the driver breaks a rule of the kernel:

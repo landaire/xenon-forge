@@ -15,6 +15,18 @@
 /* Functions of these headers are as small as possible, also in a module compiled for speed. */
 #define XBOX360_DRIVER_CODE __attribute__((minsize))
 
+/*
+ * Before a static that must have its value when the module loads. With a constructor that would
+ * have to run, it does not compile. It is `constinit`, also before C++20.
+ */
+#if __cplusplus >= 202002L
+#define XBOX360_CONSTINIT constinit
+#elif defined(__clang__)
+#define XBOX360_CONSTINIT [[clang::require_constant_initialization]]
+#else
+#define XBOX360_CONSTINIT __constinit
+#endif
+
 namespace xbox360 {
 
 namespace detail {
@@ -132,19 +144,45 @@ struct MethodEntry<Method> : detail::MethodCall<Method, const Class, Result, Arg
 /*
  * What a module does with a driver. The macro of the driver's kind, such as XBOX360_USB_DRIVER,
  * defines it: Prepare does everything that can fail, Discard takes that back, and Register gives
- * the driver to the kernel, which keeps it.
+ * the driver to the kernel, which keeps it. A Register that can fail returns whether it did.
  */
 template <typename Driver> struct Registration;
 
-/* Registers all of `Drivers`, or none and returns FALSE when one of them cannot be prepared. */
-template <typename... Drivers> BOOL LoadModule() {
+namespace detail {
+
+/* Whether the registration can fail. */
+template <typename Driver>
+constexpr bool kCanRefuse = kSame<decltype(Registration<Driver>::Register()), bool>;
+
+template <typename Driver> bool RegisterRefusable() {
+    if constexpr (kCanRefuse<Driver>) {
+        return Registration<Driver>::Register();
+    } else {
+        return true;
+    }
+}
+
+template <typename Driver> void RegisterSure() {
+    if constexpr (!kCanRefuse<Driver>) {
+        Registration<Driver>::Register();
+    }
+}
+
+} // namespace detail
+
+/* Registers all of `Drivers`, or none and returns FALSE when one of them fails. */
+template <typename... Drivers> BOOL LoadModule(HANDLE Module) {
     /* The kernel's list of drivers would not end if it got one twice. */
     static_assert(detail::AreDistinct<Drivers...>(), "a module lists a driver only once");
+    /* After one that has worked, the module cannot be unloaded when the other fails. */
+    static_assert((ULONG(detail::kCanRefuse<Drivers>) + ... + 0) <= 1,
+                  "a module has only one driver whose registration can fail, such as a volume");
     ULONG Prepared = 0;
     ULONG Index = 0;
 
-    if (((Registration<Drivers>::Prepare() && ++Prepared != 0) && ...)) {
-        (Registration<Drivers>::Register(), ...);
+    if (((Registration<Drivers>::Prepare(Module) && ++Prepared != 0) && ...) &&
+        (detail::RegisterRefusable<Drivers>() && ...)) {
+        (detail::RegisterSure<Drivers>(), ...);
         return TRUE;
     }
     ((Index++ < Prepared ? Registration<Drivers>::Discard() : void()), ...);
@@ -158,8 +196,8 @@ template <typename... Drivers> BOOL LoadModule() {
  * registered driver cannot be unloaded by a failure.
  */
 #define XBOX360_MODULE(...)                                                                        \
-    extern "C" BOOL DllMain(HANDLE, DWORD Reason, PVOID) {                                         \
-        return Reason != DLL_PROCESS_ATTACH || ::xbox360::LoadModule<__VA_ARGS__>();               \
+    extern "C" BOOL DllMain(HANDLE Module, DWORD Reason, PVOID) {                                  \
+        return Reason != DLL_PROCESS_ATTACH || ::xbox360::LoadModule<__VA_ARGS__>(Module);         \
     }                                                                                              \
     static_assert(true)
 

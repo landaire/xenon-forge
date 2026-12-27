@@ -49,6 +49,7 @@ def _misuse_test_impl(ctx: AnalysisContext) -> list[Provider]:
         ctx.attrs._clang[RunInfo],
         ctx.attrs.flags,
         "-fsyntax-only",
+        "-ferror-limit=0",
         ["-Xclang", "-verify", "-Xclang", "-verify-ignore-unexpected=note"],
         ctx.attrs.src,
     )
@@ -70,12 +71,16 @@ _misuse_test = rule(
     },
 )
 
-def xbox360_usb_misuse_test(name: str, src: str, **kwargs):
+def xbox360_misuse_test(name: str, src: str, includes: list[str], **kwargs):
     """Checks that each line of the C++ source `src` with an `expected-error` comment does not
     compile, with that error, and that everything else does."""
     _misuse_test(
         name = name,
         src = src,
-        flags = _CXX_FLAGS + _INCLUDES,
+        flags = _CXX_FLAGS + includes,
         **kwargs
     )
+
+def xbox360_usb_misuse_test(name: str, src: str, **kwargs):
+    """xbox360_misuse_test for USB drivers."""
+    xbox360_misuse_test(name = name, src = src, includes = _INCLUDES, **kwargs)

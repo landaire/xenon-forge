@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+/* The handle of the module that DllMain gets. */
+#define SIMULATION_MODULE ((HANDLE)0x91C00000)
+
 /*
  * A number below Count. The simulation runs a sequence once for every number,
  * so a driver that asks here what to do is tested with each of its answers.
@@ -35,6 +38,48 @@ void SimulationChooseNext(unsigned Next);
 
 /* Plugs a gamepad in at port 0. */
 void SimulationPlugIn(void);
+
+/* Takes the device at port 0 out; its closes go on. */
+void SimulationUnplug(void);
+
+/* How many transfers run, and the end of number `Index`, the oldest first. */
+unsigned SimulationTransfers(void);
+void SimulationEndTransfer(unsigned Index, unsigned Length);
+void SimulationFailTransfer(unsigned Index);
+
+/* What transfer `Index` sends to the device. */
+const unsigned char *SimulationSent(unsigned Index, unsigned *Length);
+
+/* In units of 100 ns. It goes on when a timer expires. */
+unsigned long long SimulationTime(void);
+
+/*
+ * How many timers are set, and the end of number `Index`: the kernel calls its routine at once, or
+ * later with SimulationCallDue, for call `Index` of those that are left.
+ */
+unsigned SimulationTimers(void);
+void SimulationExpire(unsigned Index);
+void SimulationExpireLater(unsigned Index);
+void SimulationCallDue(unsigned Index);
+
+/* How many deferred calls wait in the queue, and the first of them. */
+unsigned SimulationQueued(void);
+void SimulationCallQueued(void);
+
+/* How many threads the module has started, and the flags and the run of number `Index`. */
+unsigned SimulationThreads(void);
+unsigned SimulationThreadFlags(unsigned Index);
+void SimulationRunThread(unsigned Index);
+
+/* Fails when this thread has a spin lock. */
+void SimulationCheckUnlocked(void);
+
+/*
+ * What another thread does between two steps of a sequence: SimulationRequest is called with a
+ * number below SimulationRequests(). The defaults are nothing and 0.
+ */
+unsigned SimulationRequests(void);
+void SimulationRequest(unsigned Request);
 
 /* Ends all closes. */
 void SimulationEndCloses(void);

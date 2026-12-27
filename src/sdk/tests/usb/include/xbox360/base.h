@@ -19,8 +19,10 @@
 typedef void VOID, *PVOID;
 typedef unsigned char UCHAR, *PUCHAR, BOOLEAN;
 typedef unsigned short USHORT, *PUSHORT;
+typedef short SHORT;
 typedef int LONG, BOOL, NTSTATUS;
 typedef unsigned int ULONG, DWORD, LOGICAL;
+typedef long long LONGLONG;
 typedef unsigned long long ULONGLONG;
 typedef __SIZE_TYPE__ SIZE_T;
 typedef PVOID HANDLE;
