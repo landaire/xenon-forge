@@ -131,11 +131,11 @@ impl Blocks {
 /// [`Limits::devices`]: super::Limits::devices
 ///
 /// A driver cannot answer later. While an offer is open, the kernel sets up
-/// no other device of the controller, and a kernel for development stops 15
-/// seconds after the start of the controllers. If the device is unplugged
-/// before a late answer, the kernel removes its other interfaces twice. So a
-/// device that must be asked something first is accepted, and stays without
-/// function if the reply does not suit.
+/// no other device of the controller, and after 10 seconds the module is
+/// turned off. If the device is unplugged before a late answer, the kernel
+/// removes its other interfaces twice. So a device that must be asked
+/// something first is accepted, and stays without function if the reply does
+/// not suit.
 pub struct Offer<'a, D: Driver> {
     pub(super) blocks: Blocks,
     pub(super) device: &'a mut Option<D::Device>,

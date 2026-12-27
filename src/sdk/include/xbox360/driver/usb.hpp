@@ -767,11 +767,10 @@ private:
  * misses it: the kernel asks none after Supports said yes.
  *
  * A driver cannot answer later. While an offer is open, the kernel sets up no
- * other device of the controller, and a kernel for development stops 15 seconds
- * after the start of the controllers. If the device is unplugged before a late
- * answer, the kernel removes its other interfaces twice. So a device that must
- * be asked something first is accepted, and stays without function if the reply
- * does not suit.
+ * other device of the controller, and after 10 seconds the module is turned off.
+ * If the device is unplugged before a late answer, the kernel removes its other
+ * interfaces twice. So a device that must be asked something first is accepted,
+ * and stays without function if the reply does not suit.
  */
 template <typename Driver> class Offer : Pinned {
 public:
