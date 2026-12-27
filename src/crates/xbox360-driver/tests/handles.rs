@@ -104,6 +104,7 @@ impl usb::Driver for Anything {
         endpoints: 2,
         transfers: 2,
         transfer_size: 8,
+        timers: 0,
         control: true,
     };
 

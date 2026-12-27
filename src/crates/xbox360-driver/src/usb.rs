@@ -163,8 +163,8 @@
 //! # use xbox360_driver::usb::Driver;
 //! # use xbox360_driver::usb::Storage;
 //! fn exchange<D: Driver>(
-//!     first: Pin<&mut Storage<D, 1, 1, 1>>,
-//!     second: Pin<&mut Storage<D, 1, 1, 1>>,
+//!     first: Pin<&mut Storage<D, 1, 1, 1, 0>>,
+//!     second: Pin<&mut Storage<D, 1, 1, 1, 0>>,
 //! ) {
 //!     std::mem::swap(first.get_mut(), second.get_mut());
 //! }
@@ -179,6 +179,7 @@ mod handle;
 mod pinned;
 #[doc(hidden)]
 pub mod raw;
+mod timer;
 
 pub use self::code::AlternateSetting;
 pub use self::code::ClassCode;
@@ -225,5 +226,7 @@ pub use self::handle::Output;
 pub use self::handle::Reason;
 pub use self::handle::TooLong;
 pub use self::handle::Transfer;
+pub use self::timer::Timer;
+pub use self::timer::TimerId;
 
 pub use crate::usb_driver as driver;

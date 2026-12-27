@@ -4,17 +4,24 @@
 
 #![allow(non_snake_case)]
 
+use core::ffi::c_void;
 use core::ptr::NonNull;
 
 use xbox360_sys::status::NtStatus;
+use xbox360_sys::xboxkrnl::Boolean8;
+use xbox360_sys::xboxkrnl::Kdpc;
+use xbox360_sys::xboxkrnl::Ktimer;
 use xbox360_sys::xboxkrnl::PageProtection;
 use xbox360_sys::xboxkrnl::PoolTag;
 use xbox360_sys::xboxkrnl::PoolType;
+use xbox360_sys::xboxkrnl::ProcessType;
 use xbox360_sys::xboxkrnl::RtlCriticalSection;
+use xbox360_sys::xboxkrnl::TimerType;
 
 use crate::usb::descriptor::DeviceDescriptor;
 use crate::usb::raw::AsyncRequest;
 use crate::usb::raw::AsyncTransfer;
+use crate::usb::raw::DeferredRoutine;
 use crate::usb::raw::DeviceNode;
 use crate::usb::raw::DriverObject;
 use crate::usb::raw::EndpointHandle;
@@ -55,6 +62,12 @@ functions! {
         address: *mut *const u8,
         length: *mut u32,
     ) -> NtStatus;
+
+    fn KeQueryInterruptTime() -> u64;
+    fn KeInitializeDpc(call: *mut Kdpc, routine: DeferredRoutine, context: *mut c_void) -> ();
+    fn KeInitializeTimerEx(timer: *mut Ktimer, kind: TimerType, process: ProcessType) -> ();
+    fn KeSetTimerEx(timer: *mut Ktimer, due_time: i64, period: u32, call: *mut Kdpc) -> Boolean8;
+    fn KeCancelTimer(timer: *mut Ktimer) -> Boolean8;
 
     fn UsbdRegisterDriverObject(driver: NonNull<DriverObject>) -> ();
     fn UsbdAddDeviceComplete(device: NonNull<DeviceNode>, status: NtStatus) -> ();

@@ -27,6 +27,8 @@ use super::pinned;
 use super::raw::DeviceNode;
 use super::raw::RawEndpointDescriptor;
 use super::raw::SetupPacket;
+use super::timer::Timer;
+use super::timer::TimerBlock;
 use crate::Failure;
 use crate::kernel;
 
@@ -37,6 +39,7 @@ pub(super) struct Blocks {
     pub default: Pin<&'static EndpointBlock>,
     pub endpoints: Pin<&'static [EndpointBlock]>,
     pub transfers: Pin<&'static [TransferBlock]>,
+    pub timers: Pin<&'static [TimerBlock]>,
 }
 
 impl Blocks {
@@ -49,6 +52,24 @@ impl Blocks {
         block.take();
 
         Some(Transfer::new(block))
+    }
+
+    /// For the driver of the blocks.
+    fn timer<D>(&self) -> Option<Timer<D>>
+    where
+        D: Driver,
+    {
+        const {
+            assert!(
+                D::LIMITS.timers != 0,
+                "set `timers` in the `LIMITS` of the driver"
+            );
+        }
+
+        let block = pinned::elements(self.timers).find(|block| block.is_free())?;
+        block.take();
+
+        Some(Timer::new(block))
     }
 
     fn open(
@@ -162,6 +183,12 @@ where
         self.blocks.transfer()
     }
 
+    /// A timer of the device that is free. The driver needs
+    /// [`Limits::timers`](super::Limits::timers).
+    pub fn timer(&self) -> Option<Timer<D>> {
+        self.blocks.timer()
+    }
+
     /// Serves the device, with `device` as the driver's part of it.
     pub fn accept(self, device: D::Device) -> Connection<'a, D> {
         if const { D::LIMITS.control } {
@@ -210,6 +237,12 @@ where
     /// A transfer of the device that is free.
     pub fn transfer(&self) -> Option<Transfer<D>> {
         self.blocks.transfer()
+    }
+
+    /// A timer of the device that is free. The driver needs
+    /// [`Limits::timers`](super::Limits::timers).
+    pub fn timer(&self) -> Option<Timer<D>> {
+        self.blocks.timer()
     }
 
     /// Sends a request that asks the device for `length` bytes, which come

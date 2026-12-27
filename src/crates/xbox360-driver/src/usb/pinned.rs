@@ -13,6 +13,7 @@ use super::block::EndpointBlock;
 use super::block::Link;
 use super::block::TransferBlock;
 use super::raw::DriverObject;
+use super::timer::TimerBlock;
 
 /// Does not compile for a type that is `Unpin`: `check` is ambiguous then.
 macro_rules! assert_not_unpin {
@@ -31,7 +32,7 @@ macro_rules! assert_not_unpin {
 }
 
 // The kernel or the controller has the address of each.
-assert_not_unpin!(DriverObject, Link, EndpointBlock, TransferBlock);
+assert_not_unpin!(DriverObject, Link, EndpointBlock, TransferBlock, TimerBlock);
 
 /// The storage of a driver.
 pub(super) fn storage<T>(storage: &'static T) -> Pin<&'static T> {

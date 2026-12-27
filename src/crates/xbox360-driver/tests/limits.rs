@@ -74,6 +74,7 @@ impl usb::Driver for Adapter {
         transfers: 2,
         // The second buffer does not start at the begin of a page.
         transfer_size: 0x5004,
+        timers: 0,
         control: true,
     };
 

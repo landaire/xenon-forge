@@ -8,6 +8,7 @@ use core::ptr::NonNull;
 
 use xbox360_sys::status::NtStatus;
 use xbox360_sys::xboxkrnl::Boolean;
+use xbox360_sys::xboxkrnl::Kdpc;
 
 use super::block::Link;
 use super::code::LittleEndian16;
@@ -95,6 +96,8 @@ pub type AddDevice = unsafe extern "C" fn(NonNull<DeviceNode>);
 pub type RemoveDevice = unsafe extern "C" fn(NonNull<DeviceNode>);
 pub type TransferCompleted = unsafe extern "C" fn(NonNull<AsyncTransfer>, NtStatus);
 pub type EndpointClosed = unsafe extern "C" fn(NonNull<AsyncRequest>, NtStatus);
+/// `KDEFERRED_ROUTINE`, with its call, the context and two arguments.
+pub type DeferredRoutine = unsafe extern "C" fn(NonNull<Kdpc>, *mut c_void, u32, u32);
 
 /// `USBD_DRIVER_OBJECT`.
 #[repr(C)]

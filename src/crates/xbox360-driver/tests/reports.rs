@@ -37,6 +37,7 @@ impl usb::Driver for Reports {
         endpoints: 1,
         transfers: 1,
         transfer_size: 64,
+        timers: 0,
         control: false,
     };
 

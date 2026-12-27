@@ -9,6 +9,7 @@ use core::ptr::NonNull;
 
 use xbox360_sys::status::NtStatus;
 use xbox360_sys::xboxkrnl::Boolean;
+use xbox360_sys::xboxkrnl::Kdpc;
 
 use super::block::EndpointBlock;
 use super::block::Link;
@@ -23,12 +24,15 @@ use super::pinned;
 use super::raw::AddDevice;
 use super::raw::AsyncRequest;
 use super::raw::AsyncTransfer;
+use super::raw::DeferredRoutine;
 use super::raw::DeviceNode;
 use super::raw::DriverObject;
 use super::raw::EndpointClosed;
 use super::raw::RemoveDevice;
 use super::raw::SupportsDevice;
 use super::raw::TransferCompleted;
+use super::timer::TimerBlock;
+use super::timer::TimerId;
 use crate::Failure;
 use crate::kernel;
 use crate::memory::PhysicalMemory;
@@ -47,6 +51,8 @@ pub struct Limits {
     /// Bytes in the buffer of a transfer. A packet of each endpoint has to
     /// fit.
     pub transfer_size: usize,
+    /// Timers of a device.
+    pub timers: usize,
     /// Whether the driver sends requests to the default endpoint
     /// ([`Connection::request`]).
     pub control: bool,
@@ -93,6 +99,10 @@ pub trait Driver: Send + Sized + 'static {
         transfer: Transfer<Self>,
         result: Result<(), Failure>,
     );
+
+    /// A timer of the device has expired ([`Timer`](super::Timer)). Not called
+    /// after the removal of the device.
+    fn expired(&mut self, _device: &mut Connection<'_, Self>, _timer: TimerId) {}
 }
 
 /// The entries of a driver for the kernel.
@@ -103,11 +113,12 @@ pub struct Entries {
     pub remove: RemoveDevice,
     pub completed: TransferCompleted,
     pub closed: EndpointClosed,
+    pub expired: DeferredRoutine,
 }
 
 /// A device's place in the storage of its driver.
 #[repr(C)]
-struct Slot<D: Driver, const ENDPOINTS: usize, const TRANSFERS: usize> {
+struct Slot<D: Driver, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize> {
     /// First: the blocks and the node have the address of the slot as that of
     /// its link.
     link: Link,
@@ -117,11 +128,13 @@ struct Slot<D: Driver, const ENDPOINTS: usize, const TRANSFERS: usize> {
     default: EndpointBlock,
     endpoints: [EndpointBlock; ENDPOINTS],
     transfers: [TransferBlock; TRANSFERS],
+    timers: [TimerBlock; TIMERS],
 
     _pinned: PhantomPinned,
 }
 
-impl<D, const ENDPOINTS: usize, const TRANSFERS: usize> Slot<D, ENDPOINTS, TRANSFERS>
+impl<D, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
+    Slot<D, ENDPOINTS, TRANSFERS, TIMERS>
 where
     D: Driver,
 {
@@ -134,6 +147,7 @@ where
             default: EndpointBlock::new(),
             endpoints: [const { EndpointBlock::new() }; ENDPOINTS],
             transfers: [const { TransferBlock::new() }; TRANSFERS],
+            timers: [const { TimerBlock::new() }; TIMERS],
 
             _pinned: PhantomPinned,
         }
@@ -160,6 +174,7 @@ where
             default: pinned::part(self, |slot| &slot.default),
             endpoints: pinned::part(self, |slot| slot.endpoints.as_slice()),
             transfers: pinned::part(self, |slot| slot.transfers.as_slice()),
+            timers: pinned::part(self, |slot| slot.timers.as_slice()),
         }
     }
 
@@ -180,6 +195,7 @@ where
         self.link.node.get().is_none()
             && self.all_endpoints(EndpointBlock::is_free)
             && self.transfers.iter().all(TransferBlock::is_free)
+            && self.timers.iter().all(TimerBlock::is_free)
     }
 
     fn close_all(self: Pin<&'static Self>) {
@@ -218,11 +234,16 @@ where
 /// The static of a driver, which [`usb::driver!`](super::driver!) defines.
 /// The kernel has the address of the driver object and of each block in it.
 #[doc(hidden)]
-pub struct Storage<D: Driver, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize>
-{
+pub struct Storage<
+    D: Driver,
+    const DEVICES: usize,
+    const ENDPOINTS: usize,
+    const TRANSFERS: usize,
+    const TIMERS: usize,
+> {
     object: UnsafeCell<DriverObject>,
     driver: UnsafeCell<Option<D>>,
-    slots: [Slot<D, ENDPOINTS, TRANSFERS>; DEVICES],
+    slots: [Slot<D, ENDPOINTS, TRANSFERS, TIMERS>; DEVICES],
     _pinned: PhantomPinned,
 }
 
@@ -232,15 +253,20 @@ pub struct Storage<D: Driver, const DEVICES: usize, const ENDPOINTS: usize, cons
 // for another, and no kernel function that they call runs one before it
 // returns. The registration hands the driver itself to that thread, which
 // `Driver: Send` allows. The device objects are made, used and dropped there.
-unsafe impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize> Sync
-    for Storage<D, DEVICES, ENDPOINTS, TRANSFERS>
+unsafe impl<
+    D,
+    const DEVICES: usize,
+    const ENDPOINTS: usize,
+    const TRANSFERS: usize,
+    const TIMERS: usize,
+> Sync for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
 where
     D: Driver,
 {
 }
 
-impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize> Default
-    for Storage<D, DEVICES, ENDPOINTS, TRANSFERS>
+impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
+    Default for Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
 where
     D: Driver,
 {
@@ -249,8 +275,8 @@ where
     }
 }
 
-impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize>
-    Storage<D, DEVICES, ENDPOINTS, TRANSFERS>
+impl<D, const DEVICES: usize, const ENDPOINTS: usize, const TRANSFERS: usize, const TIMERS: usize>
+    Storage<D, DEVICES, ENDPOINTS, TRANSFERS, TIMERS>
 where
     D: Driver,
 {
@@ -304,6 +330,9 @@ where
                 let buffer = unsafe { memory.base().add(offset) };
                 transfer.prepare(buffer, D::LIMITS.transfer_size as u32, entries.completed);
             }
+            for (timer_index, timer) in slot.timers.iter().enumerate() {
+                timer.prepare(link, timer_index, entries.expired);
+            }
         }
 
         // SAFETY: by the caller, nothing else refers to the object.
@@ -334,7 +363,7 @@ where
         unsafe { (*self.driver.get()).as_mut() }
     }
 
-    fn free_slot(&'static self) -> Option<Pin<&'static Slot<D, ENDPOINTS, TRANSFERS>>> {
+    fn free_slot(&'static self) -> Option<Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS>>> {
         let slots = pinned::part(pinned::storage(self), |storage| storage.slots.as_slice());
 
         pinned::elements(slots).find(|slot| slot.is_free())
@@ -420,8 +449,9 @@ where
     /// twice before it has the node back.
     pub unsafe fn remove(node: NonNull<DeviceNode>) {
         // SAFETY: `add` stored the link of a slot of this storage.
-        let slot =
-            unsafe { Slot::<D, ENDPOINTS, TRANSFERS>::from_link((*node.as_ptr()).extension) };
+        let slot = unsafe {
+            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link((*node.as_ptr()).extension)
+        };
 
         slot.removing.set(true);
         slot.close_all();
@@ -441,7 +471,7 @@ where
         // whose link is that of a slot.
         let (slot, block) = unsafe {
             (
-                Slot::<D, ENDPOINTS, TRANSFERS>::from_link((*transfer.as_ptr()).context),
+                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link((*transfer.as_ptr()).context),
                 TransferBlock::from_raw(transfer),
             )
         };
@@ -449,21 +479,66 @@ where
         let transfer = Transfer::new(block);
 
         // The transfers of a removed device and of a refused one end here.
-        let Some(node) = slot.link.node.get().filter(|_| !slot.removing.get()) else {
-            return;
-        };
-        // SAFETY: these are the only references to the device and the driver.
-        let (Some(device), Some(driver)) =
-            (unsafe { ((*slot.get_ref().device.get()).as_mut(), self.driver()) })
-        else {
-            return;
-        };
+        // SAFETY: by the caller; nothing here refers to the device.
+        if let Some((driver, mut device)) = unsafe { self.served(slot) } {
+            driver.completed(&mut device, transfer, Failure::check(status));
+        }
+    }
 
-        let mut connection = Connection {
-            blocks: slot.blocks(node),
-            device,
+    /// The driver and the device of a slot, unless it was removed or refused.
+    ///
+    /// # Safety
+    ///
+    /// A routine of the driver calls, without a reference to either.
+    #[allow(clippy::mut_from_ref)]
+    unsafe fn served<'a>(
+        &'a self,
+        slot: Pin<&'static Slot<D, ENDPOINTS, TRANSFERS, TIMERS>>,
+    ) -> Option<(&'a mut D, Connection<'a, D>)> {
+        let node = slot.link.node.get().filter(|_| !slot.removing.get())?;
+        // SAFETY: by the caller, these are the only references.
+        let (device, driver) =
+            unsafe { ((*slot.get_ref().device.get()).as_mut()?, self.driver()?) };
+
+        Some((
+            driver,
+            Connection {
+                blocks: slot.blocks(node),
+                device,
+            },
+        ))
+    }
+
+    /// The routine of all timers.
+    ///
+    /// # Safety
+    ///
+    /// The kernel calls, for a timer of this storage, on the hardware thread
+    /// of the other routines. So none of them runs before this one returns.
+    pub unsafe fn expired(&'static self, call: NonNull<Kdpc>) {
+        // The entry is there for each driver, but nothing calls it.
+        if const { TIMERS == 0 } {
+            return;
+        }
+
+        // SAFETY: the kernel has the address from a block of this storage,
+        // whose link is that of a slot.
+        let (slot, block) = unsafe {
+            let block = TimerBlock::from_call(call);
+
+            (
+                Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(block.link()),
+                block,
+            )
         };
-        driver.completed(&mut connection, transfer, Failure::check(status));
+        if !block.has_expired() {
+            return;
+        }
+
+        // SAFETY: by the caller; nothing here refers to the device.
+        if let Some((driver, mut device)) = unsafe { self.served(slot) } {
+            driver.expired(&mut device, block.id());
+        }
     }
 
     /// The completion routine of all close requests.
@@ -477,7 +552,7 @@ where
             let block = EndpointBlock::from_request(request);
             block.closed();
 
-            Slot::<D, ENDPOINTS, TRANSFERS>::from_link(block.link())
+            Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(block.link())
         };
 
         // SAFETY: this routine has no reference to the device.
@@ -522,6 +597,7 @@ macro_rules! usb_driver {
 
             use $crate::sys::status::NtStatus;
             use $crate::sys::xboxkrnl::Boolean;
+            use $crate::sys::xboxkrnl::Kdpc;
             use $crate::usb::DeviceDescriptor;
             use $crate::usb::InterfaceDescriptor;
             use $crate::usb::raw;
@@ -533,6 +609,7 @@ macro_rules! usb_driver {
                 { LIMITS.devices },
                 { LIMITS.endpoints },
                 { LIMITS.transfers },
+                { LIMITS.timers },
             >;
 
             static STORAGE: Storage = Storage::new();
@@ -566,6 +643,15 @@ macro_rules! usb_driver {
                 unsafe { Storage::closed(request) }
             }
 
+            unsafe extern "C" fn expired(
+                call: NonNull<Kdpc>,
+                _context: *mut ::core::ffi::c_void,
+                _argument1: u32,
+                _argument2: u32,
+            ) {
+                unsafe { STORAGE.expired(call) }
+            }
+
             // SAFETY: `prepare` has the contract of `Storage::prepare`.
             unsafe impl $crate::module::Component for $driver {
                 type Prepared = $crate::usb::PreparedDriver<$driver>;
@@ -579,6 +665,7 @@ macro_rules! usb_driver {
                         remove: $crate::__entry!(raw::RemoveDevice, remove),
                         completed: $crate::__entry!(raw::TransferCompleted, completed),
                         closed: $crate::__entry!(raw::EndpointClosed, closed),
+                        expired: $crate::__entry!(raw::DeferredRoutine, expired),
                     };
 
                     unsafe { STORAGE.prepare(&entries) }

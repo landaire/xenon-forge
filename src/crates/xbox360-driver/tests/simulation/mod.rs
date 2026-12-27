@@ -26,6 +26,7 @@ use std::cell::Cell;
 use std::cell::RefCell;
 use std::ffi::CStr;
 use std::ffi::c_char;
+use std::ffi::c_void;
 use std::fmt::Display;
 use std::mem::MaybeUninit;
 use std::ptr::NonNull;
@@ -33,13 +34,19 @@ use std::rc::Rc;
 
 use xbox360_driver::sys::status::NtStatus;
 use xbox360_driver::sys::xboxkrnl::Boolean;
+use xbox360_driver::sys::xboxkrnl::Boolean8;
+use xbox360_driver::sys::xboxkrnl::Kdpc;
+use xbox360_driver::sys::xboxkrnl::Ktimer;
 use xbox360_driver::sys::xboxkrnl::MemoryRegion;
 use xbox360_driver::sys::xboxkrnl::PageProtection;
+use xbox360_driver::sys::xboxkrnl::ProcessType;
+use xbox360_driver::sys::xboxkrnl::TimerType;
 use xbox360_driver::usb::DeviceDescriptor;
 use xbox360_driver::usb::LittleEndian16;
 use xbox360_driver::usb::raw::AsyncRequest;
 use xbox360_driver::usb::raw::AsyncTransfer;
 use xbox360_driver::usb::raw::ControlTransfer;
+use xbox360_driver::usb::raw::DeferredRoutine;
 use xbox360_driver::usb::raw::DeviceNode;
 use xbox360_driver::usb::raw::DriverObject;
 use xbox360_driver::usb::raw::EndpointHandle;
@@ -227,6 +234,22 @@ struct Close {
     default: bool,
 }
 
+/// A timer that is set.
+#[derive(Clone, Copy)]
+struct SetTimer {
+    timer: *mut Ktimer,
+    call: NonNull<Kdpc>,
+    due: u64,
+}
+
+/// What the driver gave `KeInitializeDpc`.
+#[derive(Clone, Copy)]
+struct DeferredCall {
+    call: *mut Kdpc,
+    routine: DeferredRoutine,
+    context: *mut c_void,
+}
+
 /// What happened in a sequence, for the message of a failure.
 #[derive(Debug)]
 #[expect(dead_code, reason = "the fields are only printed")]
@@ -238,6 +261,9 @@ enum Event {
     TransferEnds { index: usize, length: usize },
     TransferFails { index: usize, length: usize },
     CloseEnds { index: usize },
+    TimerExpires { index: usize },
+    TimerIsDue { index: usize },
+    TimerIsCalled { index: usize },
     AllClosesEnd,
     Unplugged { port: usize },
     RemovedAgain { port: usize },
@@ -259,6 +285,15 @@ struct Kernel {
     endpoints: Vec<Endpoint>,
     runs: Vec<Run>,
     closes: Vec<Close>,
+
+    /// `KeQueryInterruptTime`.
+    time: u64,
+    calls: Vec<DeferredCall>,
+    initialized_timers: Vec<*mut Ktimer>,
+    timers: Vec<SetTimer>,
+    /// The kernel took these timers off its list, and will call their
+    /// routines whatever the driver does until then.
+    due_calls: Vec<NonNull<Kdpc>>,
 
     in_driver: bool,
     answers: usize,
@@ -602,6 +637,69 @@ fn remove_again(port: usize) {
     }
 }
 
+pub fn time() -> u64 {
+    with(|kernel| kernel.time)
+}
+
+pub fn set_timers() -> usize {
+    with(|kernel| kernel.timers.len())
+}
+
+/// The timer `index` of those that are set expires, and its routine is called.
+pub fn expire(index: usize) {
+    with(|kernel| kernel.event(Event::TimerExpires { index }));
+    let call = take_timer(index);
+    call_deferred(call);
+}
+
+/// The timer `index` of those that are set expires, but the kernel calls the
+/// routines of others first.
+pub fn expire_later(index: usize) {
+    with(|kernel| kernel.event(Event::TimerIsDue { index }));
+    let call = take_timer(index);
+    with(|kernel| kernel.due_calls.push(call));
+}
+
+/// Calls the routine `index` of those that [`expire_later`] left.
+pub fn call_due(index: usize) {
+    let call = with(|kernel| {
+        kernel.event(Event::TimerIsCalled { index });
+        kernel.due_calls.remove(index)
+    });
+    call_deferred(call);
+}
+
+fn take_timer(index: usize) -> NonNull<Kdpc> {
+    with(|kernel| {
+        let timer = kernel.timers.remove(index);
+        kernel.time = kernel.time.max(timer.due);
+
+        timer.call
+    })
+}
+
+fn call_deferred(address: NonNull<Kdpc>) {
+    const USB_THREAD: u8 = 2;
+
+    let call = with(|kernel| {
+        // SAFETY: the driver keeps its call in place. The byte is the target
+        // of the call.
+        let target = unsafe { address.cast::<u8>().add(3).read() };
+        kernel.check(
+            target == USB_THREAD + 1,
+            "a deferred call beside the other routines",
+        );
+        *kernel
+            .calls
+            .iter()
+            .find(|call| call.call == address.as_ptr())
+            .expect("checked by KeSetTimerEx")
+    });
+
+    // SAFETY: the driver gave the kernel this routine for its call.
+    call_driver(|| unsafe { (call.routine)(address, call.context, 0, 0) });
+}
+
 pub fn running() -> usize {
     with(|kernel| kernel.runs.len())
 }
@@ -764,6 +862,16 @@ pub fn finish() {
 
     with(|kernel| {
         kernel.check(
+            kernel.timers.is_empty(),
+            "a timer runs after the end of its device",
+        );
+    });
+    while with(|kernel| !kernel.due_calls.is_empty()) {
+        call_due(0);
+    }
+
+    with(|kernel| {
+        kernel.check(
             kernel.runs.is_empty(),
             "a transfer runs without an endpoint",
         );
@@ -787,6 +895,9 @@ enum Step {
     Fail(usize, usize),
     EndClose(usize),
     EndAllCloses,
+    Expire(usize),
+    ExpireLater(usize),
+    CallDue(usize),
 }
 
 fn possible_steps() -> Vec<Step> {
@@ -832,6 +943,14 @@ fn possible_steps() -> Vec<Step> {
             steps.push(Step::EndAllCloses);
         }
 
+        for index in 0..kernel.timers.len() {
+            steps.push(Step::Expire(index));
+            steps.push(Step::ExpireLater(index));
+        }
+        for index in 0..kernel.due_calls.len() {
+            steps.push(Step::CallDue(index));
+        }
+
         steps
     })
 }
@@ -856,6 +975,9 @@ fn make(step: Step) {
             with(|kernel| kernel.event(Event::AllClosesEnd));
             end_closes(with(|kernel| kernel.closes.clone()));
         }
+        Step::Expire(index) => expire(index),
+        Step::ExpireLater(index) => expire_later(index),
+        Step::CallDue(index) => call_due(index),
     }
 }
 
@@ -1032,6 +1154,83 @@ extern "C" fn MmFreePhysicalMemory(_region: u32, base: *mut u8) {
         // SAFETY: `MmAllocatePhysicalMemory` got it with this layout.
         unsafe { std::alloc::dealloc(base, layout) };
     });
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn KeQueryInterruptTime() -> u64 {
+    time()
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn KeInitializeDpc(
+    call: *mut Kdpc,
+    routine: DeferredRoutine,
+    context: *mut c_void,
+) {
+    with(|kernel| {
+        kernel.check(!kernel.in_driver, "a call is initialized while it is used");
+        kernel.calls.retain(|other| other.call != call);
+        kernel.calls.push(DeferredCall {
+            call,
+            routine,
+            context,
+        });
+    });
+    // SAFETY: the driver passes the address of its call.
+    unsafe { call.write_bytes(0, 1) };
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn KeInitializeTimerEx(timer: *mut Ktimer, _kind: TimerType, _process: ProcessType) {
+    with(|kernel| {
+        kernel.check(!kernel.in_driver, "a timer is initialized while it is used");
+        kernel.initialized_timers.push(timer);
+    });
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn KeSetTimerEx(
+    timer: *mut Ktimer,
+    due_time: i64,
+    period: u32,
+    call: *mut Kdpc,
+) -> Boolean8 {
+    with(|kernel| {
+        kernel.check(kernel.in_driver, "a timer is set outside the routines");
+        kernel.check(
+            kernel.initialized_timers.contains(&timer)
+                && kernel.calls.iter().any(|known| known.call == call),
+            "a timer that is not initialized",
+        );
+        kernel.check(
+            due_time < 0 && period == 0,
+            "a time that is not from now on",
+        );
+
+        let before = kernel.timers.len();
+        kernel.timers.retain(|set| set.timer != timer);
+        kernel.timers.push(SetTimer {
+            timer,
+            call: NonNull::new(call).expect("checked before"),
+            due: kernel.time.saturating_add(due_time.unsigned_abs()),
+        });
+
+        Boolean8(u32::from(kernel.timers.len() == before))
+    })
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn KeCancelTimer(timer: *mut Ktimer) -> Boolean8 {
+    with(|kernel| {
+        kernel.check(
+            kernel.initialized_timers.contains(&timer),
+            "a timer that is not initialized",
+        );
+        let before = kernel.timers.len();
+        kernel.timers.retain(|set| set.timer != timer);
+
+        Boolean8(u32::from(kernel.timers.len() != before))
+    })
 }
 
 #[unsafe(no_mangle)]

@@ -37,6 +37,7 @@ impl<const PROTOCOL: u8, const SIZE: usize> usb::Driver for Reader<PROTOCOL, SIZ
         endpoints: 1,
         transfers: 2,
         transfer_size: SIZE,
+        timers: 0,
         control: false,
     };
 
