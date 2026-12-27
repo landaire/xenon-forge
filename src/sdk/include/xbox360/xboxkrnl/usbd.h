@@ -106,6 +106,11 @@ typedef struct _USBD_DEVICE_NODE {
 
 C_ASSERT(sizeof(USBD_DEVICE_NODE) == 0x10);
 
+/* What UsbdGetDeviceSpeed returns. */
+#define USBD_DEVICE_SPEED_FULL 0
+#define USBD_DEVICE_SPEED_LOW  1
+#define USBD_DEVICE_SPEED_HIGH 2
+
 /* An open endpoint. */
 typedef struct _USBD_ENDPOINT USBD_ENDPOINT, *PUSBD_ENDPOINT;
 
