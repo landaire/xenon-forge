@@ -31,37 +31,49 @@ impl ResourceFile {
     }
 }
 
+pub const RESOURCE_ACCESS: u32 = pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ;
+
 /// The resource section and the header entries that describe its files.
 pub struct PlacedResources {
     pub section: pe::Section,
     pub entries: Vec<ResourceEntry>,
 }
 
-/// Lay the files out in one read-only section at `rva`, each at a 128-byte
-/// boundary as in the dashboard images, and read them into it.
-pub fn place_resources(files: &[ResourceFile], base: u32, rva: u32) -> Result<PlacedResources> {
+/// Lay the files out in one read-only section, each at a 128-byte boundary as
+/// in the dashboard images, and read them into it. `free_rva` gives an RVA for
+/// a number of bytes, at a multiple of its second argument.
+pub fn place_resources(
+    files: &[ResourceFile],
+    base: u32,
+    free_rva: impl FnOnce(u32, u32) -> Option<u32>,
+) -> Result<PlacedResources> {
     const SECTION_NAME: [u8; 8] = *b".xres\0\0\0";
     const ALIGN: u32 = 0x80;
 
-    let mut entries = Vec::with_capacity(files.len());
+    let mut offsets = Vec::with_capacity(files.len());
     let mut end = 0u32;
     for file in files {
         let len = io(&file.path, std::fs::metadata(&file.path))?.len();
         let too_large = || XexLinkError::ResourceTooLarge { path: file.path.clone(), len };
         let size = u32::try_from(len).map_err(|_| too_large())?;
         let offset = end.checked_next_multiple_of(ALIGN).ok_or_else(too_large)?;
-        let next_end = offset.checked_add(size).ok_or_else(too_large)?;
-
-        // The whole image, up to the end of this file, must stay addressable.
-        let address = base
-            .checked_add(rva)
-            .and_then(|start| start.checked_add(offset))
-            .filter(|address| address.checked_add(size).is_some())
-            .ok_or_else(too_large)?;
-
-        entries.push(ResourceEntry { name: file.name, address: VirtualAddress(address), size });
-        end = next_end;
+        end = offset.checked_add(size).ok_or_else(too_large)?;
+        offsets.push((offset, size));
     }
+
+    // The whole image, up to the end of the last file, must stay addressable.
+    let start = free_rva(end, ALIGN)
+        .and_then(|rva| Some((rva, base.checked_add(rva)?)))
+        .filter(|(_, start)| start.checked_add(end).is_some());
+    let Some((rva, start)) = start else {
+        let path = files.last().map(|file| file.path.clone()).unwrap_or_default();
+        return Err(XexLinkError::ResourceTooLarge { path, len: end.into() }.into_report());
+    };
+    let entries = files
+        .iter()
+        .zip(offsets)
+        .map(|(file, (offset, size))| ResourceEntry { name: file.name, address: VirtualAddress(start + offset), size })
+        .collect::<Vec<_>>();
 
     let mut data = vec![0u8; end as usize];
     for (file, entry) in files.iter().zip(&entries) {
@@ -70,13 +82,7 @@ pub fn place_resources(files: &[ResourceFile], base: u32, rva: u32) -> Result<Pl
         io(&file.path, reader.read_exact(&mut data[start..start + entry.size as usize]))?;
     }
 
-    let section = pe::Section {
-        name: SECTION_NAME,
-        rva,
-        virtual_size: end,
-        data,
-        characteristics: pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ,
-    };
+    let section = pe::Section { name: SECTION_NAME, rva, virtual_size: end, data, characteristics: RESOURCE_ACCESS };
 
     Ok(PlacedResources { section, entries })
 }
@@ -98,7 +104,14 @@ mod tests {
             ResourceFile::parse(&format!("FFFE07D1={}", second.display())).unwrap(),
         ];
 
-        let placed = place_resources(&files, 0x8200_0000, 0x3_0000).unwrap();
+        let too_large = place_resources(&files, 0x8200_0000, |_, _| Some(0x7DFF_FFFF)).err().unwrap();
+        assert!(matches!(too_large.current_context(), XexLinkError::ResourceTooLarge { len: 0x103, .. }));
+
+        let free_rva = |size, align| {
+            assert_eq!((size, align), (0x103, 0x80));
+            Some(0x3_0000)
+        };
+        let placed = place_resources(&files, 0x8200_0000, free_rva).unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
 
         let layout = placed

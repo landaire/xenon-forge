@@ -32,6 +32,11 @@ scripts_test(
 )
 
 export_file(
+    name = "check_image_pages.py",
+    visibility = ["PUBLIC"],
+)
+
+export_file(
     name = "check_expansion.py",
     visibility = ["PUBLIC"],
 )

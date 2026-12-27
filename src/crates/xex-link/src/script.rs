@@ -6,10 +6,10 @@ use crate::manifest::Manifest;
 
 /// The script for `manifest`. The first page of the image holds the headers
 /// that xex-link synthesizes, so code starts one page above the load
-/// address. Code, read-only data, writable data and zero-initialized data
-/// each start on a page of their own, because the loader protects whole
-/// pages. The import thunks follow the code: the loader rewrites them in
-/// place, and they run as code. The data import slots follow the data.
+/// address. Code, read-only data and writable data each start on a page of
+/// their own, because the loader protects whole pages. The import thunks
+/// follow the code: the loader rewrites them in place, and they run as code.
+/// The data import slots and the zero-initialized data follow the data.
 pub fn link_script(manifest: &Manifest) -> String {
     let base = manifest.load_address.0;
     let page = page_size(manifest.image_flags);
@@ -36,8 +36,6 @@ SECTIONS {{
     .init_array : {{ KEEP(*(.init_array .init_array.*)) }}
     .data : {{ *(.data .data.*) *(.sdata .sdata.*) }}
     .xvars : {{ *(.xvars .xvars.*) }}
-
-    . = ALIGN({page:#x});
     .bss : {{ *(.bss .bss.*) *(.sbss .sbss.*) *(COMMON) }}
 
     . = ALIGN(4);
@@ -67,6 +65,13 @@ mod tests {
         assert!(script.contains(". = 0x91c01000;"), "{script}");
         assert!(script.contains("ALIGN(0x1000)"), "{script}");
         assert!(!script.contains("ALIGN(0x10000)"), "{script}");
+    }
+
+    #[test]
+    fn only_a_change_of_the_rights_starts_a_page() {
+        let script = link_script(&Manifest::new(ModuleKind::SystemModule, false));
+
+        assert_eq!(script.matches("ALIGN(0x1000)").count(), 2, "{script}");
     }
 
     #[test]

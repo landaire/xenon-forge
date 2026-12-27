@@ -1,5 +1,6 @@
 load("//buck:xex.bzl", "xbox360_system_module", "xex_rebase")
 load("//src/examples:identical_files_test.bzl", "identical_files_test")
+load("//src/examples:image_pages_test.bzl", "image_pages_test")
 
 # The module at the address of xex.toml, and linked again at another one.
 [
@@ -29,4 +30,28 @@ identical_files_test(
     name = "cdll-rebase-test",
     actual = ":cdll-rebased",
     expected = ":cdll-moved",
+)
+
+# Code, read-only data, data, zeros, imports and exports take one page for each
+# protection, behind that of the headers.
+xbox360_system_module(
+    name = "cdll-data",
+    srcs = [
+        "data.c",
+        "dll.c",
+        "export.cpp",
+    ],
+    manifest = "xex.toml",
+    relocatable = True,
+)
+
+image_pages_test(
+    name = "cdll-pages-test",
+    pages = [
+        "read-only",
+        "code",
+        "read-only",
+        "data",
+    ],
+    xex = ":cdll-data",
 )

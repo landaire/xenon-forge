@@ -67,6 +67,8 @@ pub enum XexLinkError {
     SplitFunctionTable,
     #[error("the function at {first:#010x} overlaps the function at {second:#010x}")]
     OverlappingFunctions { first: u32, second: u32 },
+    #[error("the image is not addressable at its load address")]
+    ImageTooLarge,
     #[error("building the XEX failed: {0}")]
     Xex(String),
     #[error(transparent)]

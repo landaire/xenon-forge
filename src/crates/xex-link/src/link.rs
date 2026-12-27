@@ -25,12 +25,13 @@ use crate::imports::collect_thunks;
 use crate::imports::collect_variable_libraries;
 use crate::imports::collect_variables;
 use crate::imports::prepare_direct_imports;
-use crate::layout::image_end;
+use crate::layout::free_rva;
 use crate::layout::page_size;
 use crate::manifest::Manifest;
 use crate::pdata::exception_directory;
 use crate::pe;
 use crate::relocations::elf_relocations;
+use crate::resources::RESOURCE_ACCESS;
 use crate::resources::ResourceFile;
 use crate::resources::place_resources;
 use crate::xdk::xdk_module;
@@ -92,13 +93,19 @@ pub fn link(config: Config) -> Result<()> {
     Ok(())
 }
 
-/// Lay out the ELF `data` as a PE image, with the data that the loader reads
-/// after it.
+/// Lay out the ELF `data` as a PE image, with the data that the loader reads.
 fn elf_module(data: &[u8], manifest: &Manifest, resources: &[ResourceFile], relocatable: bool) -> Result<Module> {
-    // Loader-read data appended after the ELF image: the IAT, then the export
-    // table in a code section, then the resources.
+    // Loader-read data that the linker does not know: the IAT, the export
+    // table in a code section, and the resources. Each goes into pages of its
+    // access rights.
     const LOADER_SECTION: [u8; 8] = *b".xload\0\0";
     const EXPORT_TABLE_SECTION: [u8; 8] = *b".xexp\0\0\0";
+    const IAT_ACCESS: u32 = pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE;
+    // The hypervisor resolves imports only against an export table in pages it
+    // loads into protected memory, which are the code pages; stock xbdm.xex
+    // keeps its table in .text.
+    const EXPORT_TABLE_ACCESS: u32 = pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ;
+    const WORD: u32 = 4;
 
     let base = manifest.load_address.0;
     let page = page_size(manifest.image_flags);
@@ -122,7 +129,10 @@ fn elf_module(data: &[u8], manifest: &Manifest, resources: &[ResourceFile], relo
     let thunks = collect_thunks(&elf, &custom_libraries)?;
     let variables = collect_variables(&elf, &custom_libraries, &variable_libraries)?;
     let exports = collect_exports(&elf)?;
-    let loader_rva = image_end(&sections).div_ceil(page) * page;
+    let too_large = || XexLinkError::ImageTooLarge.into_report();
+    // Each thunk has one word in the IAT.
+    let iat_size = thunks.len() as u32 * WORD;
+    let loader_rva = free_rva(&sections, iat_size, IAT_ACCESS, WORD, page).ok_or_else(too_large)?;
     let DirectImports { libraries: imports, iat: loader_data } = prepare_direct_imports(
         &thunks,
         &variables,
@@ -134,43 +144,43 @@ fn elf_module(data: &[u8], manifest: &Manifest, resources: &[ResourceFile], relo
     )?;
     let export_table = manifest_export_table(manifest, &exports, &sections, base)?;
 
-    let next_rva = if loader_data.is_empty() {
-        loader_rva
-    } else {
-        let next_rva = (loader_rva + loader_data.len() as u32).div_ceil(page) * page;
+    if !loader_data.is_empty() {
+        debug_assert_eq!(loader_data.len() as u32, iat_size);
         sections.push(pe::Section {
             name: LOADER_SECTION,
             rva: loader_rva,
-            virtual_size: loader_data.len() as u32,
+            virtual_size: iat_size,
             data: loader_data,
-            characteristics: pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE,
+            characteristics: IAT_ACCESS,
         });
-        next_rva
+    }
+
+    let export_table = match export_table {
+        Some(table) => {
+            let size = table.len() as u32;
+            let rva = free_rva(&sections, size, EXPORT_TABLE_ACCESS, WORD, page).ok_or_else(too_large)?;
+            sections.push(pe::Section {
+                name: EXPORT_TABLE_SECTION,
+                rva,
+                virtual_size: size,
+                data: table,
+                characteristics: EXPORT_TABLE_ACCESS,
+            });
+            Some(VirtualAddress(base + rva))
+        }
+        None => None,
     };
 
-    // The hypervisor resolves imports only against an export table in pages it
-    // loads into protected memory, which are the code pages; stock xbdm.xex
-    // keeps its table in .text.
-    let export_table = export_table.map(|table| {
-        sections.push(pe::Section {
-            name: EXPORT_TABLE_SECTION,
-            rva: next_rva,
-            virtual_size: table.len() as u32,
-            data: table,
-            characteristics: pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ,
-        });
-        VirtualAddress(base + next_rva)
-    });
-
-    // Resources start on their own page, so their pages are read-only data.
     let resource_entries = if resources.is_empty() {
         Vec::new()
     } else {
-        let rva = image_end(&sections).div_ceil(page) * page;
-        let placed = place_resources(resources, base, rva)?;
+        let placed =
+            place_resources(resources, base, |size, align| free_rva(&sections, size, RESOURCE_ACCESS, align, page))?;
         sections.push(placed.section);
         placed.entries
     };
+    // The section table of a PE file is in the order of the addresses.
+    sections.sort_by_key(|section| section.rva);
 
     let image = pe::PeImage {
         image_base: base,

@@ -29,6 +29,98 @@ pub fn image_page_size(address: u32) -> Option<u32> {
     }
 }
 
+/// An RVA for `size` more bytes that get the access rights `characteristics`,
+/// at a multiple of `align`: the first free one in the pages of sections with
+/// the same rights, so that the image needs no page more than it must. Else a
+/// page of their own at the end. `None` when the image would not be
+/// addressable.
+///
+/// The loader protects whole pages, and takes a page as one kind: code,
+/// writable data or read-only data.
+pub fn free_rva(sections: &[pe::Section], size: u32, characteristics: u32, align: u32, page: u32) -> Option<u32> {
+    const RIGHTS: u32 = pe::SCN_MEM_EXECUTE | pe::SCN_MEM_WRITE;
+
+    let has_same_rights = |section: &pe::Section| (section.characteristics ^ characteristics) & RIGHTS == 0;
+    let is_free = |start: u32| {
+        let Some(end) = start.checked_add(size) else {
+            return false;
+        };
+        sections.iter().all(|section| {
+            let unit = if has_same_rights(section) { 1 } else { page };
+            let section_end = section.rva + section.virtual_size;
+
+            end <= section.rva / unit * unit || start >= section_end.next_multiple_of(unit)
+        })
+    };
+
+    sections
+        .iter()
+        .filter(|section| has_same_rights(section))
+        .map(|section| (section.rva + section.virtual_size).next_multiple_of(align))
+        .filter(|start| is_free(*start))
+        .min()
+        .or_else(|| image_end(sections).checked_next_multiple_of(page))
+        .filter(|start| start.checked_add(size).is_some())
+}
+
 pub fn image_end(sections: &[pe::Section]) -> u32 {
     sections.iter().map(|section| section.rva + section.virtual_size).max().unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CODE: u32 = pe::SCN_CODE | pe::SCN_MEM_EXECUTE | pe::SCN_MEM_READ;
+    const READ_ONLY: u32 = pe::SCN_INITIALIZED_DATA | pe::SCN_MEM_READ;
+    const DATA: u32 = READ_ONLY | pe::SCN_MEM_WRITE;
+    const ZEROS: u32 = pe::SCN_UNINITIALIZED_DATA | pe::SCN_MEM_READ | pe::SCN_MEM_WRITE;
+
+    /// Code of `code` bytes, read-only data, data and zeros.
+    fn sections(code: u32) -> Vec<pe::Section> {
+        let read_only = 0x1000 + code.next_multiple_of(SMALL_PAGE);
+        let data = read_only + SMALL_PAGE;
+
+        [(0x1000, code, CODE), (read_only, 0x9d, READ_ONLY), (data, 0xb8, DATA), (data + 0xb8, 0x72, ZEROS)]
+            .map(|(rva, virtual_size, characteristics)| pe::Section {
+                name: [0; 8],
+                rva,
+                virtual_size,
+                data: Vec::new(),
+                characteristics,
+            })
+            .into()
+    }
+
+    #[test]
+    fn a_part_shares_the_pages_of_its_rights() {
+        let place = |size, rights, align| free_rva(&sections(0x8f1), size, rights, align, SMALL_PAGE);
+
+        assert_eq!(place(0x48, CODE, 4), Some(0x18f4));
+        assert_eq!(place(0x100, READ_ONLY, 0x80), Some(0x2100));
+        // Behind the zeros, not over them.
+        assert_eq!(place(0x90, DATA, 4), Some(0x312c));
+        // The last pages can grow.
+        assert_eq!(place(0x5000, DATA, 4), Some(0x312c));
+    }
+
+    #[test]
+    fn a_part_without_room_gets_its_own_page() {
+        let place = |code, size, rights| free_rva(&sections(code), size, rights, 4, SMALL_PAGE);
+
+        assert_eq!(place(0xfb8, 0x48, CODE), Some(0x1fb8));
+        assert_eq!(place(0xfb9, 0x48, CODE), Some(0x4000));
+        assert_eq!(place(0x1000, 4, CODE), Some(0x4000));
+        assert_eq!(place(0x8f1, 0x1000, READ_ONLY), Some(0x4000));
+        assert_eq!(place(0x8f1, u32::MAX - 0x3000, READ_ONLY), None);
+    }
+
+    #[test]
+    fn a_page_has_one_kind_of_section() {
+        // A script of its own can leave code and data in one page.
+        let mut sections = sections(0x8f1);
+        sections[2].rva = 0x1a00;
+
+        assert_eq!(free_rva(&sections, 4, CODE, 4, SMALL_PAGE), Some(0x4000));
+    }
 }

@@ -20,9 +20,10 @@ file that the linker of the Xbox 360 SDK wrote, without /FIXED, and the XEX
 that ImageXex made from it, which holds its imports as the loader reads them.
 `link-script` writes the GNU ld script that places the sections of a module for
 the manifest: code at the load address plus one page (the first page holds the
-headers), each kind of section on its own pages. `imports` prints the imports
-of a XEX, one `<library> <ordinal> function|variable` line each, and with
---expect fails unless they are exactly the --expect lines.
+headers), and code, read-only data and writable data on pages of their own.
+`imports` prints the imports of a XEX, one `<library> <ordinal>
+function|variable` line each, and with --expect fails unless they are exactly
+the --expect lines.
 
 options:
   --kind KIND             title (default), title-dll or system-module: sets the

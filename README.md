@@ -425,7 +425,7 @@ xex-link input.elf output.xex \
   --resource FONT=<artifact path>
 ```
 
-`--kind title-dll` or `--kind system-module` makes a module of that kind; the build rules pass it. `xex-link link-script link.x --manifest xex.toml` writes the GNU ld script that the ELF is linked with: code one page above `load_address` (the first page holds the headers), and code, read-only data, data and zero-initialized data each on their own pages (4 KB with `SMALL_PAGES`, otherwise 64 KB). The title rules use it unless a target sets `link_script`, as [`src/examples/stdhello`](/src/examples/stdhello) does.
+`--kind title-dll` or `--kind system-module` makes a module of that kind; the build rules pass it. `xex-link link-script link.x --manifest xex.toml` writes the GNU ld script that the ELF is linked with: code one page above `load_address` (the first page holds the headers), and code, read-only data and writable data each on their own pages (4 KB with `SMALL_PAGES`, otherwise 64 KB). Zero-initialized data follows the data. `xex-link` puts the import table behind it, the export table behind the code and the resources behind the read-only data; a part for which these pages have no room gets pages of its own. The title rules use it unless a target sets `link_script`, as [`src/examples/stdhello`](/src/examples/stdhello) does.
 
 As part of our build integration, xex-link reads a manifest (`xex.toml` in the project's directory) which contains attributes that will make their way into the XEX header:
 

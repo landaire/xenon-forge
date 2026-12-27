@@ -221,7 +221,8 @@ def _xex_link_script_impl(ctx: AnalysisContext) -> list[Provider]:
 _KIND = attrs.enum(["title", "title-dll", "system-module"], default = "title")
 
 # The GNU ld script of a module for its xex-link manifest: code one page
-# above the load address and each kind of section on its own pages.
+# above the load address, and code, read-only data and writable data on pages
+# of their own.
 xex_link_script = rule(
     impl = _xex_link_script_impl,
     attrs = {
