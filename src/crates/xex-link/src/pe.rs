@@ -96,6 +96,12 @@ impl PeImage {
             }
         }
 
+        for (index, first) in self.sections.iter().enumerate() {
+            for second in &self.sections[index + 1..] {
+                self.check_neighbors(first, second)?;
+            }
+        }
+
         let image_size = align_up(
             self.sections.iter().map(|section| section.rva + section.virtual_size).max().unwrap_or(0),
             self.section_alignment,
@@ -111,6 +117,35 @@ impl PeImage {
         image[..header.len()].copy_from_slice(&header);
 
         Ok(image)
+    }
+
+    /// Fails when the sections overlap, or when a page holds code of one and
+    /// writable data of the other. The loader takes a page as one kind, and
+    /// data in a page of code could not be written.
+    fn check_neighbors(&self, first: &Section, second: &Section) -> Result<(), Report> {
+        let shared = |unit: u32| {
+            let start = first.rva.max(second.rva) / unit;
+            let last = |section: &Section| (section.rva + section.virtual_size - 1) / unit;
+            let is_empty = first.virtual_size == 0 || second.virtual_size == 0;
+
+            (!is_empty && start <= last(first).min(last(second))).then(|| start * unit)
+        };
+
+        if let Some(rva) = shared(1) {
+            let (first, second) = (name_str(&first.name), name_str(&second.name));
+            return Err(XexLinkError::SectionsOverlap { first, second, rva }.into_report());
+        }
+        for (code, data) in [(first, second), (second, first)] {
+            if code.characteristics & SCN_MEM_EXECUTE != 0
+                && data.characteristics & SCN_MEM_WRITE != 0
+                && let Some(rva) = shared(self.section_alignment)
+            {
+                let (code, data) = (name_str(&code.name), name_str(&data.name));
+                return Err(XexLinkError::WritableDataInCodePage { code, data, rva }.into_report());
+            }
+        }
+
+        Ok(())
     }
 
     fn build_headers(&self, image_size: u32, size_of_headers: u32) -> Result<Vec<u8>, Report> {
@@ -259,6 +294,59 @@ mod tests {
         // e_lfanew + "PE\0\0" + 18 bytes into the file header.
         let offset = DOS_HEADER_LEN as usize + 4 + 18;
         u16::from_le_bytes([bytes[offset], bytes[offset + 1]])
+    }
+
+    /// The message for an image with these sections, or "" if it builds.
+    fn message(sections: &[(&[u8; 8], u32, u32, u32)]) -> String {
+        let sections = sections.iter().map(|&(name, rva, virtual_size, characteristics)| Section {
+            name: *name,
+            rva,
+            virtual_size,
+            data: Vec::new(),
+            characteristics,
+        });
+        let image = PeImage {
+            image_base: 0x9000_0000,
+            entry_rva: 0x1000,
+            section_alignment: 0x1000,
+            file_alignment: 0x1000,
+            sections: sections.collect(),
+            exception_directory: None,
+            dll: true,
+        };
+
+        image.build().err().map_or(String::new(), |error| error.current_context().to_string())
+    }
+
+    const CODE: u32 = SCN_CODE | SCN_MEM_EXECUTE | SCN_MEM_READ;
+    const READ_ONLY: u32 = SCN_INITIALIZED_DATA | SCN_MEM_READ;
+    const DATA: u32 = READ_ONLY | SCN_MEM_WRITE;
+
+    #[test]
+    fn sections_do_not_overlap() {
+        let text = (b".text\0\0\0", 0x1000, 0x100, CODE);
+
+        assert_eq!(message(&[text, (b".rodata\0", 0x1100, 0x100, READ_ONLY)]), "");
+        for order in [[0, 1], [1, 0]] {
+            let sections = [text, (b".rodata\0", 0x10ff, 0x100, READ_ONLY)];
+            let message = message(&order.map(|index| sections[index]));
+            assert!(message.contains(".text") && message.contains(".rodata"), "{message}");
+            assert!(message.contains("overlap at rva 0x10ff"), "{message}");
+        }
+    }
+
+    #[test]
+    fn writable_data_is_not_in_a_page_of_code() {
+        let text = (b".text\0\0\0", 0x1000, 0x1100, CODE);
+        let rodata = (b".rodata\0", 0x2100, 0x100, READ_ONLY);
+
+        assert_eq!(message(&[text, rodata, (b".data\0\0\0", 0x3000, 4, DATA)]), "");
+        for sections in
+            [[text, rodata, (b".data\0\0\0", 0x2ffc, 4, DATA)], [(b".data\0\0\0", 0x2ffc, 4, DATA), rodata, text]]
+        {
+            let message = message(&sections);
+            assert!(message.contains("0x2000 holds \".text\" and \".data\""), "{message}");
+        }
     }
 
     #[test]

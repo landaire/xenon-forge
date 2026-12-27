@@ -27,6 +27,12 @@ pub enum XexLinkError {
     HeaderOverlap { name: String, rva: u32, headers: u32 },
     #[error("section {name:?} file data {data_len:#x} exceeds virtual size {virtual_size:#x}")]
     SectionDataOverflow { name: String, data_len: usize, virtual_size: u32 },
+    #[error("sections {first:?} and {second:?} overlap at rva {rva:#x}")]
+    SectionsOverlap { first: String, second: String, rva: u32 },
+    #[error(
+        "the page at rva {rva:#x} holds {code:?} and {data:?}: a page of code is not writable; start writable data on a page of its own"
+    )]
+    WritableDataInCodePage { code: String, data: String, rva: u32 },
     #[error("thunk at {va:#010x} has non-function record {record:#010x}")]
     BadThunk { va: u32, record: u32 },
     #[error("data import slot at {va:#010x} has invalid record {record:#010x}")]
