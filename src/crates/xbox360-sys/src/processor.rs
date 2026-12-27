@@ -291,7 +291,13 @@ const _: () = {
 pub fn current_irql() -> crate::xboxkrnl::Irql {
     let value: u8;
     // SAFETY: the processor control region in r13 is always mapped.
-    unsafe { core::arch::asm!("lbz {0}, 0x18(13)", out(reg) value) };
+    unsafe {
+        core::arch::asm!(
+            "lbz {0}, 0x18(13)",
+            out(reg) value,
+            options(readonly, nostack, preserves_flags),
+        )
+    };
 
     crate::xboxkrnl::Irql::new(value)
 }
@@ -302,9 +308,25 @@ pub fn current_irql() -> crate::xboxkrnl::Irql {
 pub fn current_thread() -> u32 {
     let value: u32;
     // SAFETY: the processor control region in r13 is always mapped.
-    unsafe { core::arch::asm!("lwz {0}, 0x100(13)", out(reg) value) };
+    unsafe {
+        core::arch::asm!(
+            "lwz {0}, 0x100(13)",
+            out(reg) value,
+            options(readonly, nostack, preserves_flags),
+        )
+    };
 
     value
+}
+
+/// Whether the current thread is in a critical region, between
+/// `KeEnterCriticalRegion` and `KeLeaveCriticalRegion`.
+#[cfg(any(target_os = "xbox360", xbox360_docs))]
+pub fn is_in_critical_region() -> bool {
+    let thread = current_thread() as *const crate::xboxkrnl::Kthread;
+
+    // SAFETY: the object of the thread that runs is valid.
+    unsafe { (*thread).kernel_apc_disable.load(Ordering::Relaxed) != 0 }
 }
 
 /// `lwsync`: order earlier loads and stores before later stores, and

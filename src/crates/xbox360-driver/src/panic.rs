@@ -66,7 +66,7 @@ pub fn panic(info: &PanicInfo<'_>) -> ! {
     }
 
     let loads = LOADER.load(Ordering::Relaxed) == processor::current_thread();
-    if loads || processor::current_irql() >= Irql::DISPATCH || is_in_critical_region() {
+    if loads || processor::current_irql() >= Irql::DISPATCH || processor::is_in_critical_region() {
         // The form of an exception that nobody handled, with an address in
         // this module as its place.
         KeBugCheckEx(
@@ -82,15 +82,4 @@ pub fn panic(info: &PanicInfo<'_>) -> ! {
         // SAFETY: the interval is a live constant, and the thread may wait.
         unsafe { KeDelayExecutionThread(ProcessorMode::Kernel, false, &HOUR) };
     }
-}
-
-fn is_in_critical_region() -> bool {
-    /// `KernelApcDisable` of the kernel's `KTHREAD`, which is 0 outside.
-    const KERNEL_APC_DISABLE: usize = 0xb0;
-
-    let count = processor::current_thread() as usize + KERNEL_APC_DISABLE;
-
-    // SAFETY: the object of the thread that runs is valid, and only that
-    // thread writes the field.
-    unsafe { (count as *const u32).read() != 0 }
 }

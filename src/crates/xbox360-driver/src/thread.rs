@@ -46,6 +46,27 @@ pub enum ThreadClass {
     High,
 }
 
+/// A thread, for code that several threads run and that keeps something for
+/// each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ThreadId(usize);
+
+impl ThreadId {
+    /// The thread that runs. A deferred call has that of the thread that it
+    /// interrupts.
+    pub fn current() -> Self {
+        #[cfg(any(target_os = "xbox360", xbox360_docs))]
+        let thread = xbox360_sys::processor::current_thread() as usize;
+        #[cfg(not(any(target_os = "xbox360", xbox360_docs)))]
+        let thread = {
+            std::thread_local!(static PLACE: u8 = const { 0 });
+            PLACE.with(|place| core::ptr::from_ref(place).addr())
+        };
+
+        Self(thread)
+    }
+}
+
 /// Lets the thread sleep for at least `duration`, as a [`Thread`] does between
 /// two looks at what a driver has left for it. Like [`Lock`](crate::Lock), it
 /// is only for code below `DISPATCH_LEVEL`.

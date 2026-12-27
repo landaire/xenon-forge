@@ -52,7 +52,12 @@ pub struct Kthread {
     _reserved_074: [AtomicU8; 0x10],
     /// Address of the [`Kprocess`] that owns the thread.
     pub process: u32,
-    _reserved_088: [AtomicU8; 0x30],
+    _reserved_088: [AtomicU8; 0x28],
+    /// Not 0 while the thread is in a critical region
+    /// ([`KeEnterCriticalRegion`](super::KeEnterCriticalRegion)). Only the
+    /// thread itself changes it.
+    pub kernel_apc_disable: KernelU32,
+    _reserved_0b4: [AtomicU8; 4],
     pub priority_boost: KernelU8,
     pub base_priority: KernelU8,
     _reserved_0ba: AtomicU8,
@@ -113,6 +118,7 @@ const _: () = {
     assert!(offset_of!(Kthread, process_type) == 0x72);
     assert!(offset_of!(Kthread, current_process_type) == 0x73);
     assert!(offset_of!(Kthread, process) == 0x84);
+    assert!(offset_of!(Kthread, kernel_apc_disable) == 0xb0);
     assert!(offset_of!(Kthread, priority_boost) == 0xb8);
     assert!(offset_of!(Kthread, base_priority) == 0xb9);
     assert!(offset_of!(Kthread, saturation) == 0xbb);

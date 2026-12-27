@@ -51,6 +51,7 @@ pub use crate::print::debug_print_text;
 pub use crate::spin_lock::SpinLock;
 pub use crate::thread::Thread;
 pub use crate::thread::ThreadClass;
+pub use crate::thread::ThreadId;
 pub use crate::thread::sleep;
 
 /// The raw bindings this crate is built on.
