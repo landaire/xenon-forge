@@ -36,6 +36,9 @@ use crate::kernel;
 pub struct Link {
     /// `None` while the slot has no device. An open endpoint has a node.
     pub(super) node: Cell<Option<NonNull<DeviceNode>>>,
+    /// How many mailboxes the device has open. What comes through one is for
+    /// this device, so the next one gets another slot until they are closed.
+    pub(super) mailboxes: Cell<u32>,
     _pinned: PhantomData<PhantomPinned>,
 }
 
@@ -43,8 +46,13 @@ impl Link {
     pub(super) const fn new() -> Self {
         Self {
             node: Cell::new(None),
+            mailboxes: Cell::new(0),
             _pinned: PhantomData,
         }
+    }
+
+    pub(super) fn is_free(&self) -> bool {
+        self.node.get().is_none() && self.mailboxes.get() == 0
     }
 }
 
@@ -333,6 +341,15 @@ impl TransferBlock {
 
         // SAFETY: nothing else refers to the request before the registration.
         unsafe { (*self.request.get()).transfer.routine = Some(routine) };
+    }
+
+    /// Another completion routine, only for the owner. Returns the last one.
+    pub(super) fn set_routine(
+        &self,
+        routine: Option<TransferCompleted>,
+    ) -> Option<TransferCompleted> {
+        // SAFETY: the owner of the block calls, so the kernel does not have it.
+        unsafe { core::mem::replace(&mut (*self.request.get()).transfer.routine, routine) }
     }
 
     /// The block of a transfer that the kernel gives back.

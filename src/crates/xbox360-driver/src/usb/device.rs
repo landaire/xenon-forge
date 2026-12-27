@@ -10,6 +10,7 @@ use core::ptr::NonNull;
 use xbox360_sys::status::NtStatus;
 
 use super::block::EndpointBlock;
+use super::block::Link;
 use super::block::Run;
 use super::block::TransferBlock;
 use super::code::Direction;
@@ -18,11 +19,20 @@ use super::code::TransferType;
 use super::descriptor::DeviceDescriptor;
 use super::descriptor::EndpointDescriptor;
 use super::driver::Driver;
+use super::driver::DriverStatic;
 use super::handle::Endpoint;
 use super::handle::NotStarted;
+use super::handle::Output;
 use super::handle::Reason;
 use super::handle::TooLong;
 use super::handle::Transfer;
+use super::mailbox::Mailbox;
+use super::mailbox::OpenMailbox;
+use super::mailbox::Receiver;
+use super::outlet::NotOpened;
+use super::outlet::OpenOutlet;
+use super::outlet::Outlet;
+use super::outlet::Sender;
 use super::pinned;
 use super::raw::DeviceNode;
 use super::raw::RawEndpointDescriptor;
@@ -35,6 +45,7 @@ use crate::kernel;
 /// The blocks of one device, and its node while a routine of the driver runs.
 #[derive(Clone, Copy)]
 pub(super) struct Blocks {
+    pub link: NonNull<Link>,
     pub node: NonNull<DeviceNode>,
     pub default: Pin<&'static EndpointBlock>,
     pub endpoints: Pin<&'static [EndpointBlock]>,
@@ -189,6 +200,31 @@ where
         self.blocks.timer()
     }
 
+    /// Opens a mailbox for the device. `None` when another device has it open.
+    pub fn mailbox<M, const N: usize>(
+        &self,
+        mailbox: &'static Mailbox<D, M, N>,
+    ) -> Option<OpenMailbox<D, M, N>>
+    where
+        D: Receiver<M> + DriverStatic,
+        M: Send + 'static,
+    {
+        mailbox.open(self.blocks.link)
+    }
+
+    /// Opens an outlet that sends to `output`, with `N` of the device's free
+    /// transfers.
+    pub fn outlet<const N: usize>(
+        &self,
+        outlet: &'static Outlet<D, N>,
+        output: Output<D>,
+    ) -> Result<OpenOutlet<D, N>, NotOpened<D>>
+    where
+        D: Sender + DriverStatic,
+    {
+        outlet.open(self.blocks.link, self.blocks.transfers, output)
+    }
+
     /// Serves the device, with `device` as the driver's part of it.
     pub fn accept(self, device: D::Device) -> Connection<'a, D> {
         if const { D::LIMITS.control } {
@@ -243,6 +279,31 @@ where
     /// [`Limits::timers`](super::Limits::timers).
     pub fn timer(&self) -> Option<Timer<D>> {
         self.blocks.timer()
+    }
+
+    /// Opens a mailbox for the device. `None` when another device has it open.
+    pub fn mailbox<M, const N: usize>(
+        &self,
+        mailbox: &'static Mailbox<D, M, N>,
+    ) -> Option<OpenMailbox<D, M, N>>
+    where
+        D: Receiver<M> + DriverStatic,
+        M: Send + 'static,
+    {
+        mailbox.open(self.blocks.link)
+    }
+
+    /// Opens an outlet that sends to `output`, with `N` of the device's free
+    /// transfers.
+    pub fn outlet<const N: usize>(
+        &self,
+        outlet: &'static Outlet<D, N>,
+        output: Output<D>,
+    ) -> Result<OpenOutlet<D, N>, NotOpened<D>>
+    where
+        D: Sender + DriverStatic,
+    {
+        outlet.open(self.blocks.link, self.blocks.transfers, output)
     }
 
     /// Sends a request that asks the device for `length` bytes, which come

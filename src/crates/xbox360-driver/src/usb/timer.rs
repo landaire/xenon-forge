@@ -14,20 +14,17 @@ use core::pin::Pin;
 use core::ptr::NonNull;
 use core::time::Duration;
 
-use xbox360_sys::processor::HardwareThread;
 use xbox360_sys::xboxkrnl::Kdpc;
 use xbox360_sys::xboxkrnl::Ktimer;
 use xbox360_sys::xboxkrnl::ProcessType;
 use xbox360_sys::xboxkrnl::TimerType;
 
 use super::block::Link;
+use super::deferred::USB_THREAD;
 use super::driver::Driver;
 use super::pinned;
 use super::raw::DeferredRoutine;
 use crate::kernel;
-
-/// On which the kernel runs all routines of USB drivers.
-const USB_THREAD: HardwareThread = HardwareThread::new(2).expect("one of six");
 
 /// The kernel's timer and the deferred call that it makes.
 #[repr(C)]

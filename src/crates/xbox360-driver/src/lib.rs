@@ -32,6 +32,7 @@ pub mod module;
 mod panic;
 mod pool;
 pub mod print;
+mod spin_lock;
 pub mod usb;
 
 pub use crate::failure::Failure;

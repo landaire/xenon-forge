@@ -171,6 +171,10 @@ where
         }
     }
 
+    pub(super) fn block(&self) -> Pin<&'static EndpointBlock> {
+        self.block
+    }
+
     pub fn address(&self) -> EndpointAddress {
         self.block.address()
     }

@@ -31,11 +31,17 @@ use std::fmt::Display;
 use std::mem::MaybeUninit;
 use std::ptr::NonNull;
 use std::rc::Rc;
+use std::sync::Mutex;
+use std::sync::PoisonError;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering;
 
 use xbox360_driver::sys::status::NtStatus;
 use xbox360_driver::sys::xboxkrnl::Boolean;
 use xbox360_driver::sys::xboxkrnl::Boolean8;
+use xbox360_driver::sys::xboxkrnl::Irql;
 use xbox360_driver::sys::xboxkrnl::Kdpc;
+use xbox360_driver::sys::xboxkrnl::KspinLock;
 use xbox360_driver::sys::xboxkrnl::Ktimer;
 use xbox360_driver::sys::xboxkrnl::MemoryRegion;
 use xbox360_driver::sys::xboxkrnl::PageProtection;
@@ -264,6 +270,8 @@ enum Event {
     TimerExpires { index: usize },
     TimerIsDue { index: usize },
     TimerIsCalled { index: usize },
+    QueuedCall,
+    Asked { number: usize },
     AllClosesEnd,
     Unplugged { port: usize },
     RemovedAgain { port: usize },
@@ -315,6 +323,14 @@ struct Choice {
     chosen: usize,
     count: usize,
 }
+
+/// The queue of deferred calls that other threads of the test can use too.
+static QUEUED: Mutex<Vec<QueuedCall>> = Mutex::new(Vec::new());
+
+struct QueuedCall(NonNull<Kdpc>);
+
+// SAFETY: the kernel's threads share the calls that are queued.
+unsafe impl Send for QueuedCall {}
 
 thread_local! {
     static KERNEL: RefCell<Kernel> = RefCell::default();
@@ -669,6 +685,20 @@ pub fn call_due(index: usize) {
     call_deferred(call);
 }
 
+pub fn queued() -> usize {
+    QUEUED.lock().unwrap_or_else(PoisonError::into_inner).len()
+}
+
+/// Makes the oldest of the calls that were asked for.
+pub fn call_queued() {
+    with(|kernel| kernel.event(Event::QueuedCall));
+    let call = QUEUED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .remove(0);
+    call_deferred(call.0);
+}
+
 fn take_timer(index: usize) -> NonNull<Kdpc> {
     with(|kernel| {
         let timer = kernel.timers.remove(index);
@@ -719,6 +749,21 @@ pub fn succeed_with_wrong_count(index: usize, length: usize, counted: usize) {
 pub fn fail_transfer(index: usize, length: usize) {
     with(|kernel| kernel.event(Event::TransferFails { index, length }));
     end_run(index, UNSUCCESSFUL, length, length);
+}
+
+/// The bytes that the transfer `index` sends.
+pub fn sent(index: usize) -> Vec<u8> {
+    with(|kernel| {
+        let run = &kernel.runs[index];
+        kernel.check(!run.input, "the transfer does not send");
+
+        run.fields.buffer.map_or(Vec::new(), |buffer| {
+            // SAFETY: `UsbdQueueAsyncTransfer` has read the same bytes, and the
+            // driver does not write to them while the transfer runs.
+            unsafe { std::slice::from_raw_parts(buffer.as_ptr(), run.fields.length as usize) }
+                .to_vec()
+        })
+    })
 }
 
 /// The bytes that the transfer `index` asks for.
@@ -869,6 +914,9 @@ pub fn finish() {
     while with(|kernel| !kernel.due_calls.is_empty()) {
         call_due(0);
     }
+    while queued() != 0 {
+        call_queued();
+    }
 
     with(|kernel| {
         kernel.check(
@@ -898,9 +946,11 @@ enum Step {
     Expire(usize),
     ExpireLater(usize),
     CallDue(usize),
+    CallQueued,
+    Ask(usize),
 }
 
-fn possible_steps() -> Vec<Step> {
+fn possible_steps(requests: usize) -> Vec<Step> {
     const PORTS: usize = 2;
 
     with(|kernel| {
@@ -951,11 +1001,18 @@ fn possible_steps() -> Vec<Step> {
             steps.push(Step::CallDue(index));
         }
 
+        if queued() != 0 {
+            steps.push(Step::CallQueued);
+        }
+        for number in 0..requests {
+            steps.push(Step::Ask(number));
+        }
+
         steps
     })
 }
 
-fn make(step: Step) {
+fn make(step: Step, ask: impl Fn(usize)) {
     match step {
         Step::PlugIn(port) => plug_in(port, &[GAMEPAD]),
         Step::PlugInTwo(port) => plug_in(port, &[GAMEPAD, KEYBOARD, SECOND_GAMEPAD]),
@@ -978,6 +1035,11 @@ fn make(step: Step) {
         Step::Expire(index) => expire(index),
         Step::ExpireLater(index) => expire_later(index),
         Step::CallDue(index) => call_due(index),
+        Step::CallQueued => call_queued(),
+        Step::Ask(number) => {
+            with(|kernel| kernel.event(Event::Asked { number }));
+            ask(number);
+        }
     }
 }
 
@@ -993,6 +1055,17 @@ pub fn steps(default: usize) -> usize {
 /// and `reset` leave, and returns how many there are. `reset` drops what the
 /// driver kept over the removal of a device.
 pub fn run_sequences(steps: usize, reset: impl Fn()) -> usize {
+    run_sequences_with(steps, 0, |_| {}, reset)
+}
+
+/// As [`run_sequences`], where a step can also be one of `requests` things
+/// that other threads ask of the driver between its routines.
+pub fn run_sequences_with(
+    steps: usize,
+    requests: usize,
+    ask: impl Fn(usize),
+    reset: impl Fn(),
+) -> usize {
     let mut sequences = 0;
 
     CHOICES.with_borrow_mut(|choices| choices.exploring = true);
@@ -1000,8 +1073,8 @@ pub fn run_sequences(steps: usize, reset: impl Fn()) -> usize {
         CHOICES.with_borrow_mut(|choices| choices.place = 0);
         with(|kernel| kernel.events.clear());
         for _ in 0..steps {
-            let possible = possible_steps();
-            make(possible[choose(possible.len())]);
+            let possible = possible_steps(requests);
+            make(possible[choose(possible.len())], &ask);
         }
         finish();
         reset();
@@ -1167,8 +1240,16 @@ unsafe extern "C" fn KeInitializeDpc(
     routine: DeferredRoutine,
     context: *mut c_void,
 ) {
+    let is_queued = QUEUED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .any(|queued| queued.0.as_ptr() == call);
     with(|kernel| {
-        kernel.check(!kernel.in_driver, "a call is initialized while it is used");
+        kernel.check(
+            !is_queued && kernel.due_calls.iter().all(|due| due.as_ptr() != call),
+            "a call is initialized while the kernel has it",
+        );
         kernel.calls.retain(|other| other.call != call);
         kernel.calls.push(DeferredCall {
             call,
@@ -1186,6 +1267,47 @@ extern "C" fn KeInitializeTimerEx(timer: *mut Ktimer, _kind: TimerType, _process
         kernel.check(!kernel.in_driver, "a timer is initialized while it is used");
         kernel.initialized_timers.push(timer);
     });
+}
+
+/// On any thread.
+#[unsafe(no_mangle)]
+extern "C" fn KeInsertQueueDpc(call: *mut Kdpc, _argument1: u32, _argument2: u32) -> Boolean {
+    let call = NonNull::new(call).expect("a call");
+    let mut queued = QUEUED.lock().unwrap_or_else(PoisonError::into_inner);
+    let is_new = queued.iter().all(|other| other.0 != call);
+    if is_new {
+        queued.push(QueuedCall(call));
+    }
+
+    Boolean::from(is_new)
+}
+
+/// On any thread.
+#[unsafe(no_mangle)]
+unsafe extern "C" fn KfAcquireSpinLock(lock: *mut KspinLock) -> Irql {
+    // Far more than another thread needs for its work with the lock.
+    const PATIENCE: usize = 100_000_000;
+
+    // SAFETY: the driver passes a word that only these functions use.
+    let lock = unsafe { AtomicU32::from_ptr(lock.cast()) };
+    for _ in 0..PATIENCE {
+        if lock
+            .compare_exchange_weak(0, 1, Ordering::Acquire, Ordering::Relaxed)
+            .is_ok()
+        {
+            return Irql::DISPATCH;
+        }
+        std::thread::yield_now();
+    }
+
+    eprintln!("a spin lock that is never released");
+    std::process::abort();
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn KfReleaseSpinLock(lock: *mut KspinLock, _level: Irql) {
+    // SAFETY: as above.
+    unsafe { AtomicU32::from_ptr(lock.cast()) }.store(0, Ordering::Release);
 }
 
 #[unsafe(no_mangle)]

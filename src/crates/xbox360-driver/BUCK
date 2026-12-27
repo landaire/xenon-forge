@@ -38,9 +38,12 @@ rust_test(
     )
     for name in [
         "handles",
+        "kept_handles",
         "limits",
         "memory",
         "reports",
+        "senders",
+        "timers",
         "two_drivers",
     ]
 ]

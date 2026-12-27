@@ -21,6 +21,22 @@
 //!   do not mix. The kernel gives a transfer back to the driver that it
 //!   belongs to, and only that one knows the device and the buffer.
 //!
+//! # Time and other threads
+//!
+//! All routines of a driver run one at a time, so its state needs no lock.
+//! These come in the same order:
+//!
+//! - A [`Timer`] belongs to a device. It calls [`Driver::expired`].
+//! - A [`Mailbox`] takes small messages from every thread, for
+//!   [`Receiver::received`].
+//! - An [`Outlet`] takes data for an endpoint from every thread, such as the
+//!   frames of a network. It is copied once, into the buffer that the
+//!   controller reads.
+//!
+//! Who posts or sends never waits. It gets an error when no device is there
+//! or everything is full. `Ok` means accepted, not done: what waits when the
+//! device goes is dropped.
+//!
 //! # Misuse that does not compile
 //!
 //! The descriptors are gone after the offer:
@@ -146,6 +162,30 @@
 //! }
 //! ```
 //!
+//! An open mailbox is closed there too, and a message is one that may go to
+//! another thread:
+//!
+//! ```compile_fail,E0277
+//! # use xbox360_driver::usb::DriverStatic;
+//! # use xbox360_driver::usb::OpenMailbox;
+//! # use xbox360_driver::usb::Receiver;
+//! fn close<D: Receiver<u32> + DriverStatic>(mailbox: OpenMailbox<D, u32, 4>) {
+//!     std::thread::spawn(move || drop(mailbox));
+//! }
+//! ```
+//!
+//! ```compile_fail,E0599
+//! # use xbox360_driver::usb::DriverStatic;
+//! # use xbox360_driver::usb::Mailbox;
+//! # use xbox360_driver::usb::Receiver;
+//! fn post<D>(mailbox: &'static Mailbox<D, *mut u8, 4>, address: *mut u8)
+//! where
+//!     D: Receiver<*mut u8> + DriverStatic,
+//! {
+//!     let _ = mailbox.post(address);
+//! }
+//! ```
+//!
 //! The device is given back after the routine, so no reference to it stays:
 //!
 //! ```compile_fail
@@ -172,15 +212,20 @@
 
 mod block;
 mod code;
+mod deferred;
 pub(crate) mod descriptor;
 mod device;
 mod driver;
 mod handle;
+mod mailbox;
+mod outlet;
 mod pinned;
 #[doc(hidden)]
 pub mod raw;
 mod timer;
 
+#[doc(hidden)]
+pub use self::block::Link;
 pub use self::code::AlternateSetting;
 pub use self::code::ClassCode;
 pub use self::code::DeviceRelease;
@@ -213,6 +258,8 @@ pub use self::device::Request;
 pub use self::device::RequestKind;
 pub use self::driver::Driver;
 #[doc(hidden)]
+pub use self::driver::DriverStatic;
+#[doc(hidden)]
 pub use self::driver::Entries;
 pub use self::driver::Limits;
 #[doc(hidden)]
@@ -226,7 +273,19 @@ pub use self::handle::Output;
 pub use self::handle::Reason;
 pub use self::handle::TooLong;
 pub use self::handle::Transfer;
+pub use self::mailbox::Mailbox;
+pub use self::mailbox::OpenMailbox;
+pub use self::mailbox::PostError;
+pub use self::mailbox::Receiver;
+pub use self::outlet::NotOpened;
+pub use self::outlet::OpenOutlet;
+pub use self::outlet::Outlet;
+pub use self::outlet::OutletReason;
+pub use self::outlet::SendError;
+pub use self::outlet::Sender;
 pub use self::timer::Timer;
 pub use self::timer::TimerId;
 
 pub use crate::usb_driver as driver;
+pub use crate::usb_mailbox as mailbox;
+pub use crate::usb_outlet as outlet;

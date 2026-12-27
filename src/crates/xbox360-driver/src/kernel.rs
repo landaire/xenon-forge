@@ -8,8 +8,11 @@ use core::ffi::c_void;
 use core::ptr::NonNull;
 
 use xbox360_sys::status::NtStatus;
+use xbox360_sys::xboxkrnl::Boolean;
 use xbox360_sys::xboxkrnl::Boolean8;
+use xbox360_sys::xboxkrnl::Irql;
 use xbox360_sys::xboxkrnl::Kdpc;
+use xbox360_sys::xboxkrnl::KspinLock;
 use xbox360_sys::xboxkrnl::Ktimer;
 use xbox360_sys::xboxkrnl::PageProtection;
 use xbox360_sys::xboxkrnl::PoolTag;
@@ -66,6 +69,9 @@ functions! {
     fn KeQueryInterruptTime() -> u64;
     fn KeInitializeDpc(call: *mut Kdpc, routine: DeferredRoutine, context: *mut c_void) -> ();
     fn KeInitializeTimerEx(timer: *mut Ktimer, kind: TimerType, process: ProcessType) -> ();
+    fn KeInsertQueueDpc(call: *mut Kdpc, argument1: u32, argument2: u32) -> Boolean;
+    fn KfAcquireSpinLock(lock: *mut KspinLock) -> Irql;
+    fn KfReleaseSpinLock(lock: *mut KspinLock, level: Irql) -> ();
     fn KeSetTimerEx(timer: *mut Ktimer, due_time: i64, period: u32, call: *mut Kdpc) -> Boolean8;
     fn KeCancelTimer(timer: *mut Ktimer) -> Boolean8;
 

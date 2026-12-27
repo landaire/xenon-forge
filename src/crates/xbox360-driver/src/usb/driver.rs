@@ -105,6 +105,26 @@ pub trait Driver: Send + Sized + 'static {
     fn expired(&mut self, _device: &mut Connection<'_, Self>, _timer: TimerId) {}
 }
 
+/// How a mailbox or an outlet gets to the driver of its device.
+///
+/// # Safety
+///
+/// [`with_device`](Self::with_device) uses the storage of this driver.
+#[doc(hidden)]
+pub unsafe trait DriverStatic: Driver {
+    /// Runs `work` with the device of a slot. `false`, and it does not run,
+    /// when the device was removed.
+    ///
+    /// # Safety
+    ///
+    /// A routine of the driver calls, without a reference to the driver or to
+    /// a device. `link` is that of a slot of this driver.
+    unsafe fn with_device(
+        link: *const Link,
+        work: impl FnOnce(&mut Self, &mut Connection<'_, Self>),
+    ) -> bool;
+}
+
 /// The entries of a driver for the kernel.
 #[doc(hidden)]
 pub struct Entries {
@@ -170,6 +190,7 @@ where
 
     fn blocks(self: Pin<&'static Self>, node: NonNull<DeviceNode>) -> Blocks {
         Blocks {
+            link: self.link(),
             node,
             default: pinned::part(self, |slot| &slot.default),
             endpoints: pinned::part(self, |slot| slot.endpoints.as_slice()),
@@ -192,7 +213,7 @@ where
     /// Whether nothing is left of an earlier device, also no handle that the
     /// driver kept or forgot.
     fn is_free(&self) -> bool {
-        self.link.node.get().is_none()
+        self.link.is_free()
             && self.all_endpoints(EndpointBlock::is_free)
             && self.transfers.iter().all(TransferBlock::is_free)
             && self.timers.iter().all(TimerBlock::is_free)
@@ -509,6 +530,30 @@ where
         ))
     }
 
+    /// [`DriverStatic::with_device`], with its contract.
+    ///
+    /// # Safety
+    ///
+    /// As there.
+    pub unsafe fn with_device(
+        &'static self,
+        link: *const Link,
+        work: impl FnOnce(&mut D, &mut Connection<'_, D>),
+    ) -> bool {
+        // SAFETY: by the caller.
+        let served = unsafe {
+            let slot = Slot::<D, ENDPOINTS, TRANSFERS, TIMERS>::from_link(link);
+
+            self.served(slot)
+        };
+        let Some((driver, mut device)) = served else {
+            return false;
+        };
+        work(driver, &mut device);
+
+        true
+    }
+
     /// The routine of all timers.
     ///
     /// # Safety
@@ -650,6 +695,17 @@ macro_rules! usb_driver {
                 _argument2: u32,
             ) {
                 unsafe { STORAGE.expired(call) }
+            }
+
+            // SAFETY: this is the storage, and the function has the contract
+            // of that of the storage.
+            unsafe impl $crate::usb::DriverStatic for $driver {
+                unsafe fn with_device(
+                    link: *const $crate::usb::Link,
+                    work: impl FnOnce(&mut Self, &mut $crate::usb::Connection<'_, Self>),
+                ) -> bool {
+                    unsafe { STORAGE.with_device(link, work) }
+                }
             }
 
             // SAFETY: `prepare` has the contract of `Storage::prepare`.
