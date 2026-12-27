@@ -71,14 +71,32 @@ _misuse_test = rule(
     },
 )
 
-def xbox360_misuse_test(name: str, src: str, includes: list[str], **kwargs):
-    """Checks that each line of the C++ source `src` with an `expected-error` comment does not
-    compile, with that error, and that everything else does."""
+def xbox360_misuse_test(
+        name: str,
+        src: str,
+        includes: list[str],
+        language: str = "c++",
+        flags: list[str] = [],
+        **kwargs):
+    """Checks that each line of the source `src` with an `expected-error` comment does not compile
+    as `language`, "c" or "c++", with that error, and that everything else does."""
     _misuse_test(
         name = name,
         src = src,
-        flags = _CXX_FLAGS + includes,
+        flags = ["-x" + language] + (_CXX_FLAGS if language == "c++" else []) + includes + flags,
         **kwargs
+    )
+
+def xbox360_callback_misuse_test(name: str, src: str, language: str, console: bool):
+    """xbox360_misuse_test for <xbox360/callback.h>. With `console` it compiles 32-bit code of the
+    console, in which the lines with a `console-error` comment do not compile either."""
+    xbox360_misuse_test(
+        name = name,
+        src = src,
+        includes = _INCLUDES,
+        language = language,
+        flags = (["-std=gnu++20"] if language == "c++" else []) +
+                (["--target=powerpc-unknown-none-eabi", "-Xclang", "-verify=console"] if console else []),
     )
 
 def xbox360_usb_misuse_test(name: str, src: str, **kwargs):

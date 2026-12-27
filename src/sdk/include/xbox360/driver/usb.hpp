@@ -824,11 +824,11 @@ template <typename Driver> class Host {
                   "the buffers of the driver do not fit in memory");
 
 public:
-    XBOX360_DRIVER_CODE static bool Prepare(HANDLE Module, PUSBD_DRIVER_SUPPORTS_DEVICE Supports,
-                                            PUSBD_DRIVER_ADD_DEVICE Add,
-                                            PUSBD_DRIVER_REMOVE_DEVICE Remove,
-                                            PUSBD_ASYNC_TRANSFER_COMPLETION Completed,
-                                            PUSBD_CLOSE_ENDPOINT_COMPLETION Closed) {
+    XBOX360_DRIVER_CODE static bool Prepare(HANDLE Module, USBD_SUPPORTS_DEVICE_ENTRY Supports,
+                                            USBD_ADD_DEVICE_ENTRY Add,
+                                            USBD_REMOVE_DEVICE_ENTRY Remove,
+                                            USBD_ASYNC_TRANSFER_ENTRY Completed,
+                                            USBD_CLOSE_ENDPOINT_ENTRY Closed) {
         PUCHAR Buffer = static_cast<PUCHAR>(MmAllocatePhysicalMemory(
             MM_SYSTEM_REGION, kLimits.Devices * kLimits.Transfers * kLimits.TransferSize,
             PAGE_READWRITE));
@@ -1003,12 +1003,11 @@ private:
                                                                                                    \
             Host::PrepareTimers(XBOX360_CALLBACK_AS_OF(Host::TimerExpired, Driver##_expired));     \
             return Host::Prepare(Module,                                                           \
-                                 XBOX360_CALLBACK_AS_OF(Host::SupportsDevice, Driver##_supports),  \
-                                 XBOX360_CALLBACK_AS_OF(Host::AddDevice, Driver##_add),            \
-                                 XBOX360_CALLBACK_AS_OF(Host::RemoveDevice, Driver##_remove),      \
-                                 XBOX360_CALLBACK_AS_OF(Host::TransferCompleted,                   \
-                                                        Driver##_completed),                       \
-                                 XBOX360_CALLBACK_AS_OF(Host::EndpointClosed, Driver##_closed));   \
+                                 XBOX360_ENTRY_AS(Host::SupportsDevice, Driver##_supports),        \
+                                 XBOX360_ENTRY_AS(Host::AddDevice, Driver##_add),                  \
+                                 XBOX360_ENTRY_AS(Host::RemoveDevice, Driver##_remove),            \
+                                 XBOX360_ENTRY_AS(Host::TransferCompleted, Driver##_completed),    \
+                                 XBOX360_ENTRY_AS(Host::EndpointClosed, Driver##_closed));         \
         }                                                                                          \
     }
 

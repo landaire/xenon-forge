@@ -144,7 +144,8 @@ struct MethodEntry<Method> : detail::MethodCall<Method, const Class, Result, Arg
 /*
  * What a module does with a driver. The macro of the driver's kind, such as XBOX360_USB_DRIVER,
  * defines it: Prepare does everything that can fail, Discard takes that back, and Register gives
- * the driver to the kernel, which keeps it. A Register that can fail returns whether it did.
+ * the driver to the kernel, which keeps it. A Register that can still fail returns whether it
+ * worked. It is one that does not count when the module returns FALSE from its entry point.
  */
 template <typename Driver> struct Registration;
 
@@ -174,9 +175,6 @@ template <typename Driver> void RegisterSure() {
 template <typename... Drivers> BOOL LoadModule(HANDLE Module) {
     /* The kernel's list of drivers would not end if it got one twice. */
     static_assert(detail::AreDistinct<Drivers...>(), "a module lists a driver only once");
-    /* After one that has worked, the module cannot be unloaded when the other fails. */
-    static_assert((ULONG(detail::kCanRefuse<Drivers>) + ... + 0) <= 1,
-                  "a module has only one driver whose registration can fail, such as a volume");
     ULONG Prepared = 0;
     ULONG Index = 0;
 

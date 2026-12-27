@@ -329,7 +329,7 @@ static void EndRunCounting(ULONG Index, NTSTATUS Status, ULONG Length, ULONG Cou
     }
     Run.Request->TransferLengthCompleted = Counted;
     InDriver = TRUE;
-    Run.Copy.Transfer.CompletionRoutine(Run.Request, Status);
+    Run.Copy.Transfer.CompletionRoutine.Entry(Run.Request, Status);
     InDriver = FALSE;
 }
 
@@ -376,7 +376,7 @@ static void EndClose(const CLOSE *Close) {
         Close->Copy.EndpointHandle->Owner = NULL;
     }
     InDriver = TRUE;
-    Close->Copy.CompletionRoutine(Close->Request, STATUS_SUCCESS);
+    Close->Copy.CompletionRoutine.Entry(Close->Request, STATUS_SUCCESS);
     InDriver = FALSE;
 }
 
@@ -465,7 +465,7 @@ static void PlugIn(ULONG Port, const INTERFACE *const *Interfaces, ULONG Count) 
         Interface.bInterfaceProtocol = Offered->Protocol;
         for (Asked = 0; Asked < DriverCount; Asked++) {
             InDriver = TRUE;
-            Claimed = Drivers[Asked]->SupportsDevice(&Interface, &Device, Drivers[Asked]);
+            Claimed = Drivers[Asked]->SupportsDevice.Entry(&Interface, &Device, Drivers[Asked]);
             InDriver = FALSE;
             if (Claimed) {
                 break;
@@ -495,7 +495,7 @@ static void PlugIn(ULONG Port, const INTERFACE *const *Interfaces, ULONG Count) 
         Event("port %u: AddDevice, interface %u", Port, Number);
         Answers = 0;
         InDriver = TRUE;
-        Node->Driver->AddDevice(&Node->Node);
+        Node->Driver->AddDevice.Entry(&Node->Node);
         InDriver = FALSE;
         CHECK(Answers == 1, "AddDevice returned after %u answers", Answers);
     }
@@ -534,7 +534,7 @@ static void Unplug(ULONG Port) {
         if (Nodes[Index]->Port == Port && Nodes[Index]->Phase == SERVED) {
             Nodes[Index]->Phase = REMOVING;
             InDriver = TRUE;
-            Nodes[Index]->Driver->RemoveDevice(&Nodes[Index]->Node);
+            Nodes[Index]->Driver->RemoveDevice.Entry(&Nodes[Index]->Node);
             InDriver = FALSE;
         }
     }
@@ -559,7 +559,7 @@ static void RemoveAgain(ULONG Port) {
     for (Index = 0; Index < NodeCount; Index++) {
         if (Nodes[Index]->Port == Port && Nodes[Index]->Phase == REMOVING) {
             InDriver = TRUE;
-            Nodes[Index]->Driver->RemoveDevice(&Nodes[Index]->Node);
+            Nodes[Index]->Driver->RemoveDevice.Entry(&Nodes[Index]->Node);
             InDriver = FALSE;
         }
     }
@@ -864,7 +864,7 @@ static void CheckNoInterface(void) {
         LOGICAL Claimed;
 
         InDriver = TRUE;
-        Claimed = Drivers[Asked]->SupportsDevice(NULL, &Device, Drivers[Asked]);
+        Claimed = Drivers[Asked]->SupportsDevice.Entry(NULL, &Device, Drivers[Asked]);
         InDriver = FALSE;
         CHECK(!Claimed, "the driver claims a device without an interface");
     }
@@ -1141,8 +1141,8 @@ VOID UsbdRegisterDriverObject(PUSBD_DRIVER_OBJECT DriverObject) {
     }
     CHECK(DriverCount < DRIVERS_MAX, "too many drivers");
     CHECK(DriverObject->ListEntry.Flink == NULL && DriverObject->ListEntry.Blink == NULL &&
-              DriverObject->SupportsDevice != NULL && DriverObject->AddDevice != NULL &&
-              DriverObject->RemoveDevice != NULL,
+              DriverObject->SupportsDevice.Entry != NULL && DriverObject->AddDevice.Entry != NULL &&
+              DriverObject->RemoveDevice.Entry != NULL,
           "an incomplete driver object");
     Drivers[DriverCount++] = DriverObject;
 }
@@ -1269,7 +1269,7 @@ VOID UsbdQueueAsyncTransfer(PUSBD_DEVICE_NODE Device, PUSBD_ASYNC_TRANSFER Reque
 
     CHECK(RunCount < RUNS_MAX, "a sequence with too many transfers");
     CHECK(Node->Plugged, "a transfer for a removed device");
-    CHECK(Request->CompletionRoutine != NULL, "a transfer without a completion routine");
+    CHECK(Request->CompletionRoutine.Entry != NULL, "a transfer without a completion routine");
     memset(Run, 0, sizeof(*Run));
     Run->Request = Request;
     Run->Copy.Transfer = *Request;
@@ -1310,7 +1310,7 @@ static void QueueClose(NODE *Node, PUSBD_ASYNC_REQUEST Request, BOOL Default) {
     ULONG Index;
 
     CHECK(CloseCount < CLOSES_MAX, "a sequence with too many close requests");
-    CHECK(Request->CompletionRoutine != NULL, "a close without a completion routine");
+    CHECK(Request->CompletionRoutine.Entry != NULL, "a close without a completion routine");
     for (Index = 0; Index < CloseCount; Index++) {
         CHECK(Closes[Index].Request != Request, "a close request is used twice");
     }

@@ -187,6 +187,9 @@ XBOX360_EXTERN_C_END
  * `function` takes at most eight 32-bit integer or pointer arguments and
  * returns a 32-bit result or none.
  *
+ * Code of the powerpc64 generation (_XBOX_VER) follows the console's
+ * convention, so there the export is `function` itself.
+ *
  * The export is an 8-byte `.xexports` record, as `xbox360_sys::export!`
  * writes: the big-endian ordinal, then the address of the entry. xex-link
  * turns the records into the XEX export table.
@@ -194,6 +197,15 @@ XBOX360_EXTERN_C_END
 #define XBOX360_EXPORT(ordinal, function) \
     XBOX360_EXPORT_IMPL(ordinal, function, __xbox360_export_##ordinal)
 
+#ifdef _XBOX_VER
+#define XBOX360_EXPORT_IMPL(ordinal, function, name)                                \
+    _Static_assert((ordinal) >= 1 && (ordinal) <= 0xFFFF,                           \
+                   "export ordinals are 1 to 0xFFFF");                              \
+    __attribute__((used, retain, section(".xexports"))) static const struct {       \
+        ULONG Ordinal;                                                              \
+        __typeof__(function) *Entry;                                                \
+    } name##_record = {(ordinal), (function)}
+#else
 /* XBOX360_EXPORT with `name`, the symbol of the entry. */
 #define XBOX360_EXPORT_IMPL(ordinal, function, name)                                \
     _Static_assert((ordinal) >= 1 && (ordinal) <= 0xFFFF,                           \
@@ -228,5 +240,6 @@ XBOX360_EXTERN_C_END
             "blr\n"                                                                 \
             ".size " #name ", . - " #name "\n"                                      \
             ".popsection")
+#endif
 
 #endif

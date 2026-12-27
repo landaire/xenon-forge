@@ -4,7 +4,8 @@
  *
  * The kernel calls every routine of a driver at DISPATCH_LEVEL on hardware
  * thread 2, one at a time. A routine whose address it gets needs
- * XBOX360_CALLBACK.
+ * XBOX360_CALLBACK, and the fields for them take it from XBOX360_ENTRY or
+ * XBOX360_SET_ENTRY (<xbox360/callback.h>).
  */
 
 #ifndef XBOX360_XBOXKRNL_USBD_H
@@ -111,15 +112,15 @@ typedef struct _USBD_ENDPOINT USBD_ENDPOINT, *PUSBD_ENDPOINT;
 struct _USBD_ASYNC_REQUEST;
 struct _USBD_ASYNC_TRANSFER;
 
-typedef VOID (*PUSBD_CLOSE_ENDPOINT_COMPLETION)(struct _USBD_ASYNC_REQUEST *Request,
-                                                NTSTATUS Status);
-typedef VOID (*PUSBD_ASYNC_TRANSFER_COMPLETION)(struct _USBD_ASYNC_TRANSFER *Request,
-                                                NTSTATUS Status);
+XBOX360_ENTRY_TYPE(USBD_CLOSE_ENDPOINT_ENTRY, VOID, struct _USBD_ASYNC_REQUEST *Request,
+                   NTSTATUS Status);
+XBOX360_ENTRY_TYPE(USBD_ASYNC_TRANSFER_ENTRY, VOID, struct _USBD_ASYNC_TRANSFER *Request,
+                   NTSTATUS Status);
 
 /* A request of UsbdQueueCloseEndpoint. The kernel owns it until its completion routine runs. */
 typedef struct _USBD_ASYNC_REQUEST {
     PVOID CompletionContext;
-    PUSBD_CLOSE_ENDPOINT_COMPLETION CompletionRoutine;
+    USBD_CLOSE_ENDPOINT_ENTRY CompletionRoutine;
     PUSBD_ENDPOINT EndpointHandle;
     ULONG Reserved[2];
 } USBD_ASYNC_REQUEST, *PUSBD_ASYNC_REQUEST;
@@ -135,7 +136,7 @@ C_ASSERT(sizeof(USBD_ASYNC_REQUEST) == 0x14);
  */
 typedef struct _USBD_ASYNC_TRANSFER {
     PVOID CompletionContext;
-    PUSBD_ASYNC_TRANSFER_COMPLETION CompletionRoutine;
+    USBD_ASYNC_TRANSFER_ENTRY CompletionRoutine;
     PUSBD_ENDPOINT EndpointHandle;
     PVOID Reserved0C;
     UCHAR AllowShortTransfer; /* TRUE: less data than TransferLength is no error */
@@ -162,18 +163,19 @@ C_ASSERT(sizeof(USBD_CONTROL_TRANSFER) == 0x28);
 struct _USBD_DRIVER_OBJECT;
 
 /* Serves the device, and calls UsbdAddDeviceComplete with the result. */
-typedef VOID (*PUSBD_DRIVER_ADD_DEVICE)(PUSBD_DEVICE_NODE Device);
+XBOX360_ENTRY_TYPE(USBD_ADD_DEVICE_ENTRY, VOID, PUSBD_DEVICE_NODE Device);
 /* Ends its work with the device, and calls UsbdRemoveDeviceComplete when it is done. */
-typedef VOID (*PUSBD_DRIVER_REMOVE_DEVICE)(PUSBD_DEVICE_NODE Device);
+XBOX360_ENTRY_TYPE(USBD_REMOVE_DEVICE_ENTRY, VOID, PUSBD_DEVICE_NODE Device);
 /*
  * TRUE claims the interface: the kernel calls AddDevice for it next. The
  * kernel also asks for devices without an interface (InterfaceDescriptor NULL).
  */
-typedef LOGICAL (*PUSBD_DRIVER_SUPPORTS_DEVICE)(PUSB_INTERFACE_DESCRIPTOR InterfaceDescriptor,
-                                                PUSB_DEVICE_DESCRIPTOR DeviceDescriptor,
-                                                struct _USBD_DRIVER_OBJECT *DriverObject);
+XBOX360_ENTRY_TYPE(USBD_SUPPORTS_DEVICE_ENTRY, LOGICAL,
+                   PUSB_INTERFACE_DESCRIPTOR InterfaceDescriptor,
+                   PUSB_DEVICE_DESCRIPTOR DeviceDescriptor,
+                   struct _USBD_DRIVER_OBJECT *DriverObject);
 
-/* Reasons of PUSBD_DRIVER_EVENT_NOTIFY. */
+/* Reasons of USBD_EVENT_NOTIFY_ENTRY. */
 #define USBD_DEVICE_NOTIFICATION_ADD    1
 #define USBD_DEVICE_NOTIFICATION_REMOVE 2
 
@@ -181,7 +183,8 @@ typedef LOGICAL (*PUSBD_DRIVER_SUPPORTS_DEVICE)(PUSB_INTERFACE_DESCRIPTOR Interf
  * Follows AddDevice, with the configuration descriptor in Context, and
  * RemoveDevice, with the device extension.
  */
-typedef VOID (*PUSBD_DRIVER_EVENT_NOTIFY)(PUSBD_DEVICE_NODE Device, ULONG Reason, PVOID Context);
+XBOX360_ENTRY_TYPE(USBD_EVENT_NOTIFY_ENTRY, VOID, PUSBD_DEVICE_NODE Device, ULONG Reason,
+                   PVOID Context);
 
 /*
  * A driver of UsbdRegisterDriverObject, zero in the fields it does not use.
@@ -190,10 +193,10 @@ typedef VOID (*PUSBD_DRIVER_EVENT_NOTIFY)(PUSBD_DEVICE_NODE Device, ULONG Reason
 typedef struct _USBD_DRIVER_OBJECT {
     LIST_ENTRY ListEntry; /* the kernel's; zero before the driver is registered */
     ULONG Characteristics;
-    PUSBD_DRIVER_ADD_DEVICE AddDevice;
-    PUSBD_DRIVER_REMOVE_DEVICE RemoveDevice;
-    PUSBD_DRIVER_SUPPORTS_DEVICE SupportsDevice;
-    PUSBD_DRIVER_EVENT_NOTIFY EventNotify; /* or NULL */
+    USBD_ADD_DEVICE_ENTRY AddDevice;
+    USBD_REMOVE_DEVICE_ENTRY RemoveDevice;
+    USBD_SUPPORTS_DEVICE_ENTRY SupportsDevice;
+    USBD_EVENT_NOTIFY_ENTRY EventNotify; /* or empty */
 } USBD_DRIVER_OBJECT, *PUSBD_DRIVER_OBJECT;
 
 C_ASSERT(__builtin_offsetof(USBD_DRIVER_OBJECT, AddDevice) == 0x0C);
@@ -201,10 +204,14 @@ C_ASSERT(__builtin_offsetof(USBD_DRIVER_OBJECT, RemoveDevice) == 0x10);
 C_ASSERT(__builtin_offsetof(USBD_DRIVER_OBJECT, SupportsDevice) == 0x14);
 C_ASSERT(sizeof(USBD_DRIVER_OBJECT) == 0x1C);
 
+struct _USBD_TIMER;
+
+XBOX360_ENTRY_TYPE(USBD_TIMER_ENTRY, VOID, struct _USBD_TIMER *Timer);
+
 /* A timer of UsbdSetTimer. Its routine runs like the routines of a driver. */
 typedef struct _USBD_TIMER {
     PVOID TriggerContext;
-    VOID (*TriggerRoutine)(struct _USBD_TIMER *Timer);
+    USBD_TIMER_ENTRY TriggerRoutine;
     LIST_ENTRY ListEntry; /* the kernel's */
     ULONGLONG DueTime;    /* the kernel's */
 } USBD_TIMER, *PUSBD_TIMER;

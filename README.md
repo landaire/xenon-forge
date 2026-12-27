@@ -275,7 +275,7 @@ A USB driver is a system module that registers with the kernel. There are types 
 
 Both have timers, threads of a module, locks, and messages and data that other threads give a driver. In C++ those are in [`usb_threads.hpp`, `thread.hpp`, `lock.hpp` and `spin_lock.hpp`](/src/sdk/include/xbox360/driver) beside it.
 
-In C, call the kernel's functions in `<xbox360/xboxkrnl/usbd.h>`.
+In C, call the kernel's functions in `<xbox360/xboxkrnl/usbd.h>`. Its records take the routines of the driver from `XBOX360_SET_ENTRY` of `<xbox360/callback.h>`.
 
 `xbox360_usb_driver_test` runs a driver in C or C++ on your computer. A simulated kernel plugs devices in, pulls them out and ends transfers, in every order. The test fails when the driver breaks a rule of the kernel:
 

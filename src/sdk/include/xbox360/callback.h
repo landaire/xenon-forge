@@ -82,4 +82,47 @@ __asm__(".pushsection .text.__xbox360_callback_bridge, \"axG\", @progbits, "
         ".popsection");
 #endif
 
+/*
+ * A field of a record that holds a routine for the console to call. It takes no
+ * plain function, no PVOID and no NULL, so a forgotten entry does not compile:
+ *
+ *     XBOX360_ENTRY_TYPE(STEP_ENTRY, VOID, PVOID Context);
+ *     typedef struct _STEPS { STEP_ENTRY First; } STEPS;
+ *
+ *     XBOX360_CALLBACK(Walk);
+ *     static STEPS Steps = {.First = XBOX360_ENTRY(Walk)};
+ *     XBOX360_SET_ENTRY(Steps.First, Walk);
+ *
+ * XBOX360_ENTRY is for initializers, XBOX360_SET_ENTRY for assignments. The forms
+ * with _AS are for a function that has its entry from XBOX360_CALLBACK_AS.
+ * XBOX360_CLEAR_ENTRY empties the field, and a field that an initializer leaves
+ * out is empty. The field has the layout of a pointer. Who calls the routine
+ * finds it in the member Entry; a module never writes that itself, because
+ * nothing is checked there.
+ *
+ * An initializer without a name reaches the first member. C converts a PVOID to
+ * every pointer but to no enumeration, and C++ to no pointer.
+ */
+#ifdef __cplusplus
+struct XBOX360_USE_XBOX360_ENTRY;
+#define XBOX360_ENTRY_UNSET struct XBOX360_USE_XBOX360_ENTRY *
+#else
+enum XBOX360_USE_XBOX360_ENTRY { XBOX360_NO_ENTRY };
+#define XBOX360_ENTRY_UNSET enum XBOX360_USE_XBOX360_ENTRY
+#endif
+
+#define XBOX360_ENTRY_TYPE(name, result, ...) \
+    typedef union name {                      \
+        XBOX360_ENTRY_UNSET Unset;            \
+        result (*Entry)(__VA_ARGS__);         \
+    } name
+
+#define XBOX360_ENTRY(function)          {.Entry = XBOX360_CALLBACK_OF(function)}
+#define XBOX360_ENTRY_AS(function, name) {.Entry = XBOX360_CALLBACK_AS_OF(function, name)}
+
+#define XBOX360_SET_ENTRY(field, function) ((void)((field).Entry = XBOX360_CALLBACK_OF(function)))
+#define XBOX360_SET_ENTRY_AS(field, function, name) \
+    ((void)((field).Entry = XBOX360_CALLBACK_AS_OF(function, name)))
+#define XBOX360_CLEAR_ENTRY(field) ((void)((field).Entry = 0))
+
 #endif

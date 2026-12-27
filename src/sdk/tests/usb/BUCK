@@ -1,4 +1,9 @@
-load("//buck:usb_driver_test.bzl", "xbox360_usb_driver_test", "xbox360_usb_misuse_test")
+load(
+    "//buck:usb_driver_test.bzl",
+    "xbox360_callback_misuse_test",
+    "xbox360_usb_driver_test",
+    "xbox360_usb_misuse_test",
+)
 
 filegroup(
     name = "headers",
@@ -69,3 +74,18 @@ xbox360_usb_misuse_test(
     name = "misuse-test",
     src = "misuse.cpp",
 )
+
+# A routine without an entry does not go into a field for one, in C and in C++.
+[
+    xbox360_callback_misuse_test(
+        name = "callbacks-{}-test".format(name),
+        src = "callbacks.c",
+        console = console,
+        language = language,
+    )
+    for name, language, console in [
+        ("cpp", "c++", False),
+        ("console-c", "c", True),
+        ("console-cpp", "c++", True),
+    ]
+]

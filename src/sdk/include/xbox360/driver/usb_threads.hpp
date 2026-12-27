@@ -332,7 +332,7 @@ public:
     using Handle = OpenOutlet<Driver, kTransfers>;
 
     /* For XBOX360_USB_OUTLET: the entries of Run and Completed. */
-    constexpr Outlet(PKDEFERRED_ROUTINE Routine, PUSBD_ASYNC_TRANSFER_COMPLETION Ended)
+    constexpr Outlet(PKDEFERRED_ROUTINE Routine, USBD_ASYNC_TRANSFER_ENTRY Ended)
         : Calls(Routine), Completion(Ended) {}
 
     /*
@@ -581,8 +581,8 @@ private:
      */
     Connection<Driver> *Device = nullptr;
     detail::EndpointBlock *Endpoint = nullptr;
-    PUSBD_ASYNC_TRANSFER_COMPLETION Completion;
-    PUSBD_ASYNC_TRANSFER_COMPLETION Previous = nullptr; /* of transfers that the outlet has not */
+    USBD_ASYNC_TRANSFER_ENTRY Completion;
+    USBD_ASYNC_TRANSFER_ENTRY Previous = {}; /* of transfers that the outlet has not */
 };
 
 } // namespace xbox360::usb
@@ -603,6 +603,6 @@ private:
     XBOX360_CALLBACK_AS(Name##_outlet::Completed, Name##_completed);                               \
     XBOX360_CONSTINIT Name##_outlet Name(                                                          \
         XBOX360_CALLBACK_AS_OF(Name##_outlet::Run, Name##_run),                                    \
-        XBOX360_CALLBACK_AS_OF(Name##_outlet::Completed, Name##_completed))
+        XBOX360_ENTRY_AS(Name##_outlet::Completed, Name##_completed))
 
 #endif
