@@ -85,6 +85,7 @@ def xbox360_toolchains(
         xbox360_rustc_flags = [],
         xbox360_rustc_binary_flags = [],
         windows_cxx_tools: str | None = None,
+        linux_cxx_tools: str | None = None,
         ppc32_clang: str | None = None):
     """Declares the toolchains.
 
@@ -96,6 +97,10 @@ def xbox360_toolchains(
 
     `windows_cxx_tools` names a target with the prelude's CxxToolsInfo for
     Windows hosts, in place of the installed MSVC that vswhere finds.
+    `linux_cxx_tools` does the same for Linux hosts, in place of the clang of
+    the PPC64 LLVM on x86_64 and `c++` from PATH elsewhere. A Nix shell needs
+    `":linux-cxx-tools"`: its compiler wrapper adds the library directories
+    of the shell from `NIX_LDFLAGS`, which the plain clang does not read.
     `ppc32_clang` names the executable clang of the PPC32 console C, in place
     of the clang of the PPC64 LLVM, for hosts that the pin has no archive for.
 
@@ -301,7 +306,7 @@ def xbox360_toolchains(
     cxx_tools_info_toolchain(
         name = "cxx-host",
         cxx_tools_info = select({
-            "prelude//os:linux": select({
+            "prelude//os:linux": linux_cxx_tools or select({
                 "DEFAULT": ":linux-cxx-tools",
                 "prelude//cpu:x86_64": ":linux-x86_64-cxx-tools",
             }),
