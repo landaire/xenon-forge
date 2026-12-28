@@ -13,7 +13,7 @@ the tools there.
 load("@prelude//http_archive:http_archive.bzl", "http_archive_impl")
 load("@prelude//rules.bzl", "clone_rule")
 
-_RELEASE = "nightly-df998b8db64f"
+_RELEASE = "nightly-b90bae43d793"
 _RELEASE_URL = "https://github.com/landaire/openxbdm/releases/download/{}/".format(_RELEASE)
 
 # os -> cpu -> the release archive and the directory it holds.
@@ -21,7 +21,7 @@ _HOSTS = {
     "linux": {
         "x86_64": struct(
             archive = "xeedee-nightly-x86_64-unknown-linux-gnu.tar.gz",
-            sha256 = "4ddb63accdf846d0457835ac7efec221893b2548bfd68a561cdc344674aed581",
+            sha256 = "2710deb27cde097340028dfb097c13917d85c6aedb66df77861240c003f1c062",
             strip_prefix = "xeedee-nightly-x86_64-unknown-linux-gnu",
             type = "tar.gz",
         ),
@@ -29,7 +29,7 @@ _HOSTS = {
     "macos": {
         "arm64": struct(
             archive = "xeedee-nightly-aarch64-apple-darwin.tar.gz",
-            sha256 = "d7a54f50e087f57cbc2232627cc6eb6b313f3115df5f82acae5019785260165b",
+            sha256 = "c410c8f23a77594d7cb57091217687a382ded299748587aeae72a8d0ff054a40",
             strip_prefix = "xeedee-nightly-aarch64-apple-darwin",
             type = "tar.gz",
         ),
@@ -37,7 +37,7 @@ _HOSTS = {
     "windows": {
         "x86_64": struct(
             archive = "xeedee-nightly-x86_64-pc-windows-msvc.zip",
-            sha256 = "7e304ad3e66d7cd979e1a8320be1b9831a7deebcc2105096fe8fb99b4df0f91e",
+            sha256 = "bf6f14043bbb92d19d2d920abbf9d23583b64ef204a9d9b49f24de1873a409e6",
             strip_prefix = "xeedee-nightly-x86_64-pc-windows-msvc",
             type = "zip",
         ),
