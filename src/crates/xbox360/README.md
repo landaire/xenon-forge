@@ -11,9 +11,11 @@ Safe interfaces to the Xbox 360 kernel and XAM for Rust code built for the `powe
 
 ## Usage
 
+Version 0.3 is not on crates.io yet. Take it from this repository:
+
 ```toml
 [dependencies]
-xbox360 = "0.3"
+xbox360 = { git = "https://github.com/landaire/xenon-forge" }
 ```
 
 Print to the debug output:

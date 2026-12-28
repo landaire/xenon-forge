@@ -13,9 +13,11 @@ Raw bindings to the Xbox 360 kernel (`xboxkrnl.exe`) and XAM (`xam.xex`) for Rus
 
 ## Usage
 
+Version 0.3 is not on crates.io yet. Take it from this repository:
+
 ```toml
 [target.'cfg(target_os = "xbox360")'.dependencies]
-xbox360-sys = "0.3"
+xbox360-sys = { git = "https://github.com/landaire/xenon-forge" }
 ```
 
 Call an import in an `unsafe` block, and state why the arguments meet the requirements of the export:
