@@ -10,6 +10,6 @@ path = "src/main.rs"
 [dependencies]
 # The commit of the release in buck/openxbdm_tools.bzl. The crate is not on
 # crates.io under this name.
-openxbdm-client = { git = "https://github.com/landaire/openxbdm", rev = "b90bae43d793423f0ab10727c7212ede63ff961d", features = ["tokio"] }
+openxbdm-client = { git = "https://github.com/landaire/openxbdm", rev = "d894d912c7c3024cc39a1b1d1aab4d994a41fb3a", features = ["tokio"] }
 tokio = { version = "1", features = ["full"] }
 futures-util = { version = "0.3", features = ["std", "io"] }
